@@ -154,6 +154,8 @@ Claude 还在写代码，它可能先把笔记本合上，拿块饼干、刷一�
 
 等代码跑完的工夫，小螃蟹已经喝上咖啡了。如果它也给你带来过好心情，欢迎给项目点一颗 ⭐ **Star**，或是请我也喝一杯。
 
+我在 **[爱发电 · PrincessCirno9](https://afdian.com/a/PrincessCirno9)** 为 FlyingClawdPet 开了赞助页。可以选一杯咖啡（6 元）、一杯奶茶（12 元）或一顿饭（30 元）。按月赞助，选一个月就可以。也可以直接用微信扫下面的赞赏码。
+
 <p align="center">
   <a href=".github/wechat-reward.png"><img src=".github/wechat-reward.png" width="208" alt="微信赞赏码 · 请作者喝杯咖啡"></a><br>
   <sub>微信扫一扫 · 点击图片可放大</sub>
@@ -319,6 +321,8 @@ Session status is read locally. Speech bubbles can show session names and messag
 ### ☕ Buy me a coffee
 
 While your code runs, the little crab takes a coffee break. If it’s made you smile, give the project a ⭐ **Star** or treat me to a cup, too.
+
+You can support FlyingClawdPet on **[Afdian · PrincessCirno9](https://afdian.com/a/PrincessCirno9)**. Pick a coffee (¥6), milk tea (¥12) or a meal (¥30). A single month is fine. You can also scan the WeChat code below.
 
 <p align="center">
   <a href=".github/wechat-reward.png"><img src=".github/wechat-reward.png" width="208" alt="WeChat appreciation code to support the developer"></a><br>
