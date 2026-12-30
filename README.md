@@ -1,0 +1,61 @@
+# FlyingClawdPet
+
+[中文](#中文) · [English](#english)  |  Windows 10 / 11  |  **永久免费 · Free forever**
+
+## 中文
+
+一只会坐在窗口边钓鱼的小螃蟹。Claude 开始写代码时，它也会掏出笔记本。需要你批准操作时，它会举起小手。双击它，就能回到对应的会话。
+
+**目前仓库只发布了项目介绍和 MIT 许可证。源码和安装包尚未发布。**
+
+### 项目是怎么来的
+
+我是 [PrincessCirno9](https://github.com/PrincessCirno9)。一次更新 Claude Desktop 后，我在桌面客户端的 **FlyingClawd** 模块里看到了这只小螃蟹。我想让它飞出 Claude 的窗口，待在自己的 Windows 桌面上，于是做了 FlyingClawdPet。
+
+我保留了一部分原始动画，其余大多数动作都是我重新画的。现在它有 **42 个动作和 14 顶帽子**。我还给它加了些小习惯，比如坐在窗口边晃腿、被甩出去时打开降落伞、等你回复等得太久就打个盹。
+
+### 它能做什么
+
+- **一个会话一只小螃蟹。** 同时跟踪 Claude Desktop 和 Claude Code 命令行会话，最多显示 8 只。
+- **抬头就能看到进度。** 读文件、写代码、跑命令都有对应动作。气泡会提醒你是否需要回复、批准或查看结果。
+- **随手互动。** 拖动、轻点或给它换顶帽子。右键可以设置番茄钟、提醒和安静模式。
+- **随时找回来。** 左键单击系统托盘图标找回桌宠，右键可以隐藏全部桌宠或检查更新。
+- **中文和英文。** 安装程序和桌宠跟随 Windows 显示语言。
+
+### 隐私与支持
+
+桌宠在本机读取会话状态，气泡可能显示会话名和消息摘要，分享屏幕时请留意。默认每天向 GitHub 检查一次正式版本，可在“关于”菜单关闭。版本检查不会上传会话内容。
+
+官方版本永久免费。如果喜欢这只小螃蟹，欢迎给项目点一颗 **Star**。任何赞助都完全自愿。
+
+本项目为非官方个人作品。原创代码采用 [MIT 许可](LICENSE)。Clawd 形象归 Anthropic 所有。
+
+---
+
+## English
+
+A little pixel crab that fishes from the edge of a window. When Claude starts coding, your crab pulls out a laptop. When Claude needs approval, it raises a claw. Double-click the crab to return to its session.
+
+**This repository currently contains the project overview and MIT license only. The source code and installer have not been published yet.**
+
+### How it started
+
+I'm [PrincessCirno9](https://github.com/PrincessCirno9). After a Claude Desktop update, I spotted this little crab in the desktop app's **FlyingClawd** module. I wanted it to fly out of Claude's window and live on my Windows desktop. That's how FlyingClawdPet began.
+
+I kept some of the original animations and redrew most of the moves myself. The crab now has **42 actions and 14 hats**. It swings its legs on a window ledge, opens a parachute when tossed into the air, and nods off if it waits too long for your reply.
+
+### What it does
+
+- **One crab per session.** Follow Claude Desktop and Claude Code CLI sessions with up to eight crabs on screen.
+- **Progress at a glance.** Watch the crab read files, write code, or run commands. Speech bubbles tell you when to reply, approve an action, or review a result.
+- **Play and focus.** Drag, poke, or dress up your crab. Right-click for a focus timer, reminders, and quiet mode.
+- **Find your crabs.** Click the system tray icon to bring them back. Right-click to hide them all or check for updates.
+- **Chinese and English.** The installer and desktop pet follow your Windows display language.
+
+### Privacy and support
+
+Session status is read locally. Speech bubbles can show session names and message excerpts, so keep that in mind when sharing your screen. The app checks GitHub for stable releases once a day by default. You can turn this off under About. Update checks do not upload session content.
+
+The official app is free forever. If you enjoy the little crab, give the project a **Star**. Donations are entirely optional.
+
+This is an unofficial project. Original code is licensed under the [MIT License](LICENSE). The Clawd character belongs to Anthropic.
