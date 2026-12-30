@@ -12,7 +12,7 @@
 
 我是 [PrincessCirno9](https://github.com/PrincessCirno9)。一次更新 Claude Desktop 后，我在桌面客户端的 **FlyingClawd** 模块里看到了这只小螃蟹。我想让它飞出 Claude 的窗口，待在自己的 Windows 桌面上，于是做了 FlyingClawdPet。
 
-我保留了一部分原始动画，其余大多数动作都是我重新画的。现在它有 **42 个动作和 14 顶帽子**。我还给它加了些小习惯，比如坐在窗口边晃腿、被甩出去时打开降落伞、等你回复等得太久就打个盹。
+我保留了一部分原始动画，其余大多数动作都是我用 Claude 重新绘制的。现在它有 **42 个动作和 14 顶帽子**。我还给它加了些小习惯，比如坐在窗口边晃腿、被甩出去时打开降落伞、等你回复等得太久就打个盹。
 
 ### 它能做什么
 
@@ -61,7 +61,7 @@ A little pixel crab that fishes from the edge of a window. When Claude starts co
 
 I'm [PrincessCirno9](https://github.com/PrincessCirno9). After a Claude Desktop update, I spotted this little crab in the desktop app's **FlyingClawd** module. I wanted it to fly out of Claude's window and live on my Windows desktop. That's how FlyingClawdPet began.
 
-I kept some of the original animations and redrew most of the moves myself. The crab now has **42 actions and 14 hats**. It swings its legs on a window ledge, opens a parachute when tossed into the air, and nods off if it waits too long for your reply.
+I kept some of the original animations and used Claude to redraw most of the other moves. The crab now has **42 actions and 14 hats**. It swings its legs on a window ledge, opens a parachute when tossed into the air, and nods off if it waits too long for your reply.
 
 ### What it does
 
