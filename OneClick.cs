@@ -131,13 +131,13 @@ namespace FlyingClawd
             finally { try { if (!accepted) File.Delete(path); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         }
 
-        public static void Acknowledge(string[] args)
+        public static bool Acknowledge(string[] args)
         {
             Guid nonce;
-            if (args.Length != 2 || args[0] != "--update-ready" || !Guid.TryParseExact(args[1], "N", out nonce)) return;
+            if (args.Length != 2 || args[0] != "--update-ready" || !Guid.TryParseExact(args[1], "N", out nonce)) return false;
             try {
-                using (var ready = EventWaitHandle.OpenExisting(@"Local\FlyingClawd-started-" + args[1])) ready.Set();
-            } catch (WaitHandleCannotBeOpenedException) { }
+                using (var ready = EventWaitHandle.OpenExisting(@"Local\FlyingClawd-started-" + args[1])) return ready.Set();
+            } catch (WaitHandleCannotBeOpenedException) { return false; }
         }
 
         public static void CleanCache()
@@ -156,6 +156,12 @@ namespace FlyingClawd
 
     partial class Pet
     {
+        internal void ConfirmUpdate(string[] args)
+        {
+            if (!OneClick.Acknowledge(args)) return;
+            Say(Ui.T("我回来啦！\n已更新到 v", "I'm back!\nUpdated to v") + Project.Version, 12, "heart");
+        }
+
         static bool installing;
         static void BeginInstall(PetCard card, Release release, Button button)
         {
@@ -190,7 +196,7 @@ namespace FlyingClawd
                         installing = false;
                         bool stopped = cancel.IsCancellationRequested;
                         cancel.Dispose();
-                        if (failure == null) { Save(); Application.Exit(); return; }
+                        if (failure == null) { Application.Exit(); return; }
                         if (stopped) return;
                         card.Close();
                         var error = new PetCard(dpi, Ui.T("暂时没能更新", "Update interrupted"),

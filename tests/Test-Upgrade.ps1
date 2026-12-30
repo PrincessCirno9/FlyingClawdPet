@@ -13,7 +13,7 @@ $installer = Join-Path $project 'installer\FlyingClawd-Setup.exe'
 $version = [Reflection.AssemblyName]::GetAssemblyName($installer).Version.ToString(3)
 Copy-Item $installer "$root\setup.exe"
 if ($Mode -ne 'live') { Copy-Item "$installer.sig" "$root\setup.exe.sig" }
-$fake = (Get-Content (Join-Path $project 'Project.cs') -Raw).Replace('Version = "' + $version + '"', 'Version = "1.0.1"')
+$fake = (Get-Content (Join-Path $project 'Project.cs') -Raw).Replace('Version = "' + $version + '"', 'Version = "1.0.2"')
 Set-Content "$root\Project.cs" $fake -Encoding utf8
 Push-Location $project
 try {

@@ -1563,7 +1563,7 @@ namespace FlyingClawd
                 Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException); Application.ThreadException += (s, e) => Crash(e.Exception); AppDomain.CurrentDomain.UnhandledException += (s, e) => Crash(e.ExceptionObject as Exception); Pet.Setup();
                 Pet firstPet = new Pet(0);
                 firstPet.Shown += (sender, e) => {
-                    OneClick.Acknowledge(a);
+                    firstPet.ConfirmUpdate(a);
                     if (Environment.GetEnvironmentVariable("CLAWD_DEBUG") != "1")
                         ThreadPool.QueueUserWorkItem(delegate { OneClick.CleanCache(); });
                 };

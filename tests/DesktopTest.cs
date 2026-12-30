@@ -51,6 +51,13 @@ namespace FlyingClawd
             q.sessions.Add(new Session { Id = "test2", Seen = Now });
             Check(p.tray.Visible == showTray && p.tray.Icon != null && q.tray == null && p.menu == p.tray.ContextMenuStrip, "one tray icon, shared context menu");
             Check(p.tray.Text.Contains("v" + Project.Version) && p.tray.Text.Length <= 63, "tray tooltip includes the running version");
+            p.ConfirmUpdate(new string[0]);
+            Check(p.say == "", "ordinary launch does not claim an upgrade");
+            string nonce = Guid.NewGuid().ToString("N");
+            using (var ack = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.ManualReset, @"Local\FlyingClawd-started-" + nonce)) {
+                p.ConfirmUpdate(new[] { "--update-ready", nonce });
+                Check(ack.WaitOne(0) && p.say.Contains("v" + Project.Version), "successful update reports running version");
+            }
             Console.WriteLine("language=" + (Ui.Chinese ? "zh" : "en"));
             string speech = Talk.Doing("看 ReadMe.md");
             Check(speech.Contains("ReadMe.md") && System.Text.RegularExpressions.Regex.IsMatch(speech, @"[\u4E00-\u9FFF]") == Ui.Chinese, "localized work speech with filename intact");
