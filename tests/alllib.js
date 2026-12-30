@@ -1,0 +1,3 @@
+// every move, as the running program draws it: nine moments from start to end
+const {A}=require('../drawing/patch/audit.js');const names=Object.keys(A).filter(n=>!['lurk','walk'].includes(n)),dur=n=>A[n].f.reduce((a,x)=>a+x.ms,0);names.sort((a,b)=>dur(b)-dur(a));const groups=[[],[],[],[],[]],sum=[0,0,0,0,0];for(const n of names){const i=sum.indexOf(Math.min(...sum));groups[i].push(n);sum[i]+=dur(n)+700}
+exports.groups=groups;exports.run=(k,home)=>async t=>{t.set(home);t.session('all'+k,'全部动作 '+k,'idle',3);await t.go(async()=>{t.sig('t:near:none');await t.wait(6000);for(const n of groups[k]){t.sig('t:act:'+n);t.sig(`t:film:${n}:9:${Math.round((dur(n)+330)/9)}:0`);await t.wait(dur(n)+560)}await t.wait(200)})};

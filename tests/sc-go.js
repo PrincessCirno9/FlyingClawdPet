@@ -1,0 +1,4 @@
+module.exports=async t=>{t.set(0.72);const n=['方案','施工','验收','周报'].map((x,i)=>t.session('m'+i+i+i,x,i<2?'busy':'idle',1+i));await t.go(async()=>{t.sig('t:front:');t.sig('t:near:none');await t.wait(8200);
+ const say=async(from,to,text)=>{const id='s'+Math.random();n[from].add('assistant',[{type:'tool_use',id,name:'SendMessage',input:{to,summary:text,message:text}}]);await t.wait(250);n[from].add('user',[{type:'tool_result',tool_use_id:id,content:'sent'}])};
+ t.sig('t:go');await say(0,'local_m111-0000-1111','数值改好了，可以开工');for(let i=0;i<7;i++){await t.wait(1150);await t.dump('neighbours '+i)}
+ await say(1,'周报','施工完成了，写进周报吧');for(let i=0;i<9;i++){await t.wait(1150);await t.dump('across '+i)}})};

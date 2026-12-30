@@ -6,7 +6,7 @@
 
 一只会坐在窗口边钓鱼的小螃蟹。Claude 开始写代码时，它也会掏出笔记本。需要你批准操作时，它会举起小手。双击它，就能回到对应的会话。
 
-**[下载 Windows 安装包](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · 在 Assets 里选择以 `-Setup.exe` 结尾的文件。可以用同页的 `SHA256SUMS.txt` 核对下载文件。安装包暂未签名。仓库暂未发布源代码。
+**[下载 Windows 安装包](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · 在 Assets 里选择以 `-Setup.exe` 结尾的文件。安装包暂未签名，可用同页的 `SHA256SUMS.txt` 核对下载文件。
 
 ### 项目是怎么来的
 
@@ -22,13 +22,28 @@
 - **随时找回来。** 左键单击系统托盘图标找回桌宠，右键可以隐藏全部桌宠或检查更新。
 - **中文和英文。** 安装程序和桌宠跟随 Windows 显示语言。
 
-### 隐私与支持
+### 从源码构建
+
+在 Windows 上[下载完整工程](https://github.com/PrincessCirno9/FlyingClawdPet/archive/refs/heads/main.zip)并解压。在项目根目录运行以下命令，先编译桌宠，再生成安装包。
+
+```powershell
+.\build.cmd
+.\installer\build.cmd
+```
+
+已包含编译所需的动画和图标。只有重新生成美术资源或运行 JavaScript 测试时需要 Node.js。详见[开发文档](开发文档.md)和[动画绘制脚本](drawing/patch)。
+
+### 隐私
 
 桌宠在本机读取会话状态，气泡可能显示会话名和消息摘要，分享屏幕时请留意。默认每天向 GitHub 检查一次正式版本，可在“关于”菜单关闭。版本检查不会上传会话内容。
 
-官方版本永久免费。如果喜欢这只小螃蟹，欢迎给项目点一颗 **Star**。任何赞助都完全自愿。
+### 支持项目
 
-本项目为非官方个人作品。原创代码采用 [MIT 许可](LICENSE)。Clawd 形象归 Anthropic 所有。
+FlyingClawdPet 永久免费。如果喜欢这只小螃蟹，欢迎给项目点一颗 **Star**。赞助完全自愿。
+
+### 致谢与许可
+
+会话提醒机制参考了 [ClawdPet](https://github.com/JasperYubo/ClawdPet)。原创代码采用 [MIT 许可](LICENSE)。Clawd 形象归 Anthropic 所有。
 
 ---
 
@@ -36,7 +51,7 @@
 
 A little pixel crab that fishes from the edge of a window. When Claude starts coding, your crab pulls out a laptop. When Claude needs approval, it raises a claw. Double-click the crab to return to its session.
 
-**[Download for Windows](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · Under Assets, choose the file ending in `-Setup.exe`. Verify it against `SHA256SUMS.txt` on the same page. The installer is unsigned. Source code has not been published yet.
+**[Download for Windows](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · Under Assets, choose the file ending in `-Setup.exe`. The installer is unsigned. Verify it against `SHA256SUMS.txt` on the same page.
 
 ### How it started
 
@@ -52,10 +67,25 @@ I kept some of the original animations and redrew most of the moves myself. The 
 - **Find your crabs.** Click the system tray icon to bring them back. Right-click to hide them all or check for updates.
 - **Chinese and English.** The installer and desktop pet follow your Windows display language.
 
-### Privacy and support
+### Build from source
+
+[Download the full project](https://github.com/PrincessCirno9/FlyingClawdPet/archive/refs/heads/main.zip) and extract it on Windows. Run these commands from the project root to build the pet and then the installer.
+
+```powershell
+.\build.cmd
+.\installer\build.cmd
+```
+
+The animation data and icons are included. Node.js is only needed to regenerate the artwork or run the JavaScript tests. See the [drawing scripts](drawing/patch) and [development guide in Chinese](开发文档.md).
+
+### Privacy
 
 Session status is read locally. Speech bubbles can show session names and message excerpts, so keep that in mind when sharing your screen. The app checks GitHub for stable releases once a day by default. You can turn this off under About. Update checks do not upload session content.
 
-The official app is free forever. If you enjoy the little crab, give the project a **Star**. Donations are entirely optional.
+### Support the project
 
-This is an unofficial project. Original code is licensed under the [MIT License](LICENSE). The Clawd character belongs to Anthropic.
+FlyingClawdPet is free forever. If you enjoy the little crab, give the project a **Star**. Donations are entirely optional.
+
+### Credits and license
+
+[ClawdPet](https://github.com/JasperYubo/ClawdPet) inspired the session notification mechanism. Original code is licensed under the [MIT License](LICENSE). The Clawd character belongs to Anthropic.

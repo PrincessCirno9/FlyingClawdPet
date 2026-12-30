@@ -1,0 +1,1 @@
+param([string]$out,[string]$f) Add-Type -A System.Drawing; $im=($f -split ',')|%{[Drawing.Image]::FromFile($_)}; $w=($im|measure Width -Max).Maximum; $h=($im|measure Height -Sum).Sum; $b=New-Object Drawing.Bitmap ([int]$w),([int]$h); $g=[Drawing.Graphics]::FromImage($b); $y=0; foreach($i in $im){$g.DrawImage($i,0,$y,$i.Width,$i.Height);$y+=$i.Height}; $b.Save($out)

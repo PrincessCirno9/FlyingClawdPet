@@ -1,0 +1,21 @@
+# Local builds and runtime state
+*.exe
+*.pdb
+settings.ini
+crash.txt
+dump.txt
+*.sig
+*.key
+.env
+.env.*
+.vs/
+node_modules/
+*.zip
+*.log
+
+# Generated previews and local release archives
+/drawing/pet/*.png
+/drawing/audit/
+/*.png
+/tests/previews/
+/dist/

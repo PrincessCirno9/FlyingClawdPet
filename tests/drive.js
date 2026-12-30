@@ -1,0 +1,14 @@
+// 在一份隔离的副本里，用假会话跑一个场景：node drive.js <场景名>（sc-<场景名>.js）。结果打印出来，画面存在 %TEMP%\flyingclawd-tests\<场景名>
+// 只会动那个临时文件夹，不碰正在用的桌宠，也不碰 Claude 的设置。场景说明见 ../开发文档.md
+const fs=require('fs'),os=require('os'),path=require('path'),{spawn,spawnSync}=require('child_process');const which=process.argv[2],src=path.join(__dirname,'..'),dir=path.join(os.tmpdir(),'flyingclawd-tests',which);
+fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(path.join(dir,'cfg','sessions'),{recursive:true});fs.mkdirSync(path.join(dir,'cfg','projects','p'),{recursive:true});fs.copyFileSync(path.join(src,'FlyingClawd.exe'),path.join(dir,'FlyingClawd.exe'));
+const env={...process.env,CLAWD_DEBUG:'1',CLAWD_TEST:which,CLAUDE_CONFIG_DIR:path.join(dir,'cfg'),CLAWD_SHRINK:'0.12'},exe=path.join(dir,'FlyingClawd.exe'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+if(/^res/.test(which)){env.CLAWD_TERM=which.slice(3);env.CLAWD_CLAUDE=path.join(dir,'FakeClaude.exe')}if(which==='sand')env.CLAWD_IDLE='60'; // 恢复会话用替身代替 claude；沙坑把一小时缩成一分钟
+const sig=(c,o={})=>spawnSync(exe,['--signal',c],{env,input:JSON.stringify({session_id:'x',...o})});const note=t=>fs.appendFileSync(path.join(dir,'dump.txt'),'== '+t+'\r\n');const dump=async t=>{note(t);sig('dump');await wait(320)};
+const set=(home,more='')=>fs.writeFileSync(path.join(dir,'settings.ini'),`size=3\r\nhome=${home}\r\nscreen=\r\nquiet=1\r\n${more}`);const kids=[];
+// a session needs a live process id: use sleeping children of this script
+const session=(id,name,status,min=1)=>{const k=spawn(process.execPath,['-e','setTimeout(()=>{},240000)'],{stdio:'ignore'});kids.push(k);const t=Date.now()-min*6e4,file=path.join(dir,'cfg','sessions',k.pid+'.json'),log=path.join(dir,'cfg','projects','p',id+'.jsonl');
+  const save=(st)=>fs.writeFileSync(file,JSON.stringify({pid:k.pid,sessionId:id,cwd:'C:\\w\\'+id,name,hostSessionId:'local_'+id+'-0000-1111',status:st,promptedAt:t,statusUpdatedAt:Date.now()}));save(status);
+  const add=(type,blocks,ts=Date.now())=>fs.appendFileSync(log,JSON.stringify({type,isSidechain:false,timestamp:new Date(ts).toISOString(),message:{content:blocks}})+'\n');add('assistant',[{type:'text',text:'old line'}],t);return{save,add,close:()=>{fs.unlinkSync(file);k.kill()}}};
+const go=async(f)=>{const p=spawn(exe,[],{env,stdio:'ignore'});let died=null;p.on('exit',c=>died=c);try{await f({p})}finally{const alive=died===null;p.kill();kids.forEach(k=>k.kill());await wait(150);console.log('#### '+which+(alive?' (still running at the end)':' (EXITED EARLY '+died+')'));console.log(fs.readFileSync(path.join(dir,'dump.txt'),'utf8').replace(/leaving=False |hang=0 |look=0,0 |trip=- |peek=0 /g,'').replace(/\r/g,''));const c=path.join(dir,'crash.txt');if(fs.existsSync(c))console.log('!!!! '+fs.readFileSync(c,'utf8').slice(0,1500))}};
+module.exports={set,sig,wait,dump,note,session,go,dir};if(require.main===module)require('./sc-'+which+'.js')(module.exports);

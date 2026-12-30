@@ -1,0 +1,7 @@
+module.exports=async t=>{t.set(0.35);const a=t.session('aaa','修登录报错','busy'),b=t.session('bbb','写周报','busy',2);await t.go(async()=>{t.sig('t:front:');t.sig('t:near:none');await t.wait(7200);
+ a.add('assistant',[{type:'tool_use',id:'q1',name:'AskUserQuestion',input:{questions:[{question:'登录失败后要锁定账号吗？',options:[]}]}}]);await t.wait(1600);await t.dump('A asks you to choose');await t.wait(11500);await t.dump('long unanswered: small badge');
+ t.sig('t:near:aaa');await t.wait(900);await t.dump('pointer comes close: opens up again');t.sig('t:tap:aaa');await t.wait(500);await t.dump('click the bubble: jumps');t.sig('t:near:none');await t.wait(2600);await t.dump('pointer gone, still unanswered');
+ a.add('user',[{type:'tool_result',tool_use_id:'q1',content:'ok'}]);await t.wait(1200);await t.dump('answered: back to work');
+ b.add('assistant',[{type:'text',text:'周报写好了，放在桌面。\n\n要我顺便发给你的邮箱吗？'}]);await t.wait(300);t.sig('done',{session_id:'bbb'});b.save('idle');await t.wait(1500);await t.dump('B ends with a question');await t.wait(8200);await t.dump('B later: small ?');t.sig('t:front:写周报 — Claude');await t.wait(700);await t.dump('B viewed: keeps the small mark until you reply');
+ t.sig('thinking',{session_id:'bbb',prompt:'好的'});b.save('busy');await t.wait(900);await t.dump('B replied');
+ t.sig('t:front:');a.add('assistant',[{type:'text',text:'修好了。'}]);await t.wait(300);t.sig('done',{session_id:'aaa'});a.save('idle');await t.wait(13500);await t.dump('A done: small tick');t.sig('t:front:修登录报错 — Claude');await t.wait(700);await t.dump('A viewed: gone')})};

@@ -1,0 +1,2 @@
+// film the first and last moments of a list of moves
+module.exports=(list,home)=>async t=>{t.set(home);t.session('tr'+home*100,'过渡','idle',3);const {A}=require('../drawing/patch/audit.js');await t.go(async()=>{t.sig('t:near:none');await t.wait(6200);for(const n of list){const ms=A[n].f.reduce((a,x)=>a+x.ms,0);t.sig('t:act:'+n);t.sig('t:film:'+n+'A:9:62:0');await t.wait(ms-260);t.sig('t:film:'+n+'B:9:62:0');await t.wait(1150)}})};

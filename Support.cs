@@ -1,0 +1,123 @@
+using System;
+
+namespace FlyingClawd
+{
+    // 只记录本地计数，不保留会话标识、标题或内容。
+    sealed class SupportHistory
+    {
+        public bool Enabled = true, Coffee;
+        public int Day, Minutes, Days;
+        public long LastPrompt;
+        public void Read(string value)
+        {
+            var v = value.Split(',');
+            if (v.Length != 6) return;
+            Enabled = v[0] != "0";
+            Coffee = v[1] == "1";
+            int.TryParse(v[2], out Day);
+            int.TryParse(v[3], out Minutes);
+            int.TryParse(v[4], out Days);
+            long.TryParse(v[5], out LastPrompt);
+        }
+        public override string ToString()
+        {
+            return string.Join(",", new object[] { Enabled ? 1 : 0, Coffee ? 1 : 0, Day, Minutes, Days, LastPrompt });
+        }
+        public bool Minute(int today)
+        {
+            if (!Enabled || today < Day) return false;
+            if (Day != today) { Day = today; Minutes = 0; }
+            if (Minutes >= 30) return false;
+            if (++Minutes == 30) Days = Math.Min(21, Days + 1);
+            return Minutes % 5 == 0;
+        }
+        public bool Eligible(long utcTicks)
+        {
+            return Enabled && Days >= 21 && Minutes >= 30 && (LastPrompt <= 0 || utcTicks - LastPrompt >= 90 * TimeSpan.TicksPerDay);
+        }
+        public void Shown(long utcTicks)
+        {
+            LastPrompt = utcTicks; Days = 0; Coffee = !Coffee;
+        }
+    }
+
+    partial class Pet
+    {
+        static readonly SupportHistory support = new SupportHistory();
+        static bool projectOnline;
+        double sampleAt, supportUntil;
+        bool coffeeQuestion;
+
+        bool CanPrompt()
+        {
+            return !trayHidden && Visible && !hiddenFull && !away && !quiet &&
+                focusEnd == 0 && breakEnd == 0 && Now >= alarmUntil && !checking &&
+                available == null && updateWindow == null && atHome && Now >= muteUntil &&
+                !All.Exists(x => x.down || x.menu.Visible || x.hiddenFull || x.Pending() != null ||
+                    x.Busy() != null || x.sayUntil > Now || x.job != null);
+        }
+
+        bool RecentUse(double now)
+        {
+            return !trayHidden && !hiddenFull && !away && Visible &&
+                All.Exists(x => x.sessions.Exists(s => !s.Closed && now >= s.Seen && now - s.Seen < 300));
+        }
+
+        void PollSupport(double now)
+        {
+            if (debug || !support.Enabled || now < sampleAt + 60) return;
+            double elapsed = now - sampleAt;
+            sampleAt = now;
+            // 睡眠和挂后台的时间不补算，多只桌宠也只累计一次。
+            if (elapsed > 75 || !RecentUse(now)) return;
+            int today = (int)(DateTime.Today.Ticks / TimeSpan.TicksPerDay);
+            if (support.Minute(today)) Save();
+            long time = DateTime.UtcNow.Ticks;
+            if (now < 600 || !projectOnline || !support.Eligible(time) || !CanPrompt()) return;
+            if (trip != null || peek != 0 || hang != 0 || grip != 0 || InSand || Watching || walking ||
+                guest != null || fadeAt >= 0 || now < napUntil || todo.Count > 0 || cur != null) return;
+            AskSupport(support.Coffee, now);
+            support.Shown(time);
+            Save();
+        }
+
+        void AskSupport(bool coffee, double now)
+        {
+            coffeeQuestion = coffee;
+            supportUntil = now + 16;
+            nextIdle = supportUntil + 2;
+            todo.Enqueue(coffee ? "coffee" : "love");
+            Pop(coffee ? "heart" : "star", 2);
+        }
+
+        void DismissSupport()
+        {
+            if (supportUntil == 0) return;
+            supportUntil = 0;
+            bubble.Put("", "", 0, 0, dpi, System.Drawing.Rectangle.Empty);
+        }
+
+        bool DrawSupport(int cx, int bottom, double now)
+        {
+            if (supportUntil == 0) return false;
+            if (now >= supportUntil || !support.Enabled || !CanPrompt()) { DismissSupport(); return false; }
+            string line = coffeeQuestion ? Ui.T("我在喝咖啡呢～\n也请作者喝一杯，好吗？", "My coffee is ready!\nOne for my creator, too?") : Ui.T("喜欢我吗？\n可以给我点颗星吗？", "Enjoy my company?\nGive me a star?");
+            bubble.Put(line, coffeeQuestion ? "heart" : "done", cx, bottom, dpi, HomeScreen().WorkingArea,
+                false, Ui.T("点气泡去 GitHub · 右键收起", "Open GitHub · Right-click to hide"), true);
+            return true;
+        }
+
+        void BubbleClick()
+        {
+            if (supportUntil > 0)
+            {
+                bool open = Now < supportUntil && support.Enabled && CanPrompt();
+                DismissSupport();
+                if (open && !debug) { Pop("heart", 3); Visit(Project.Home); }
+                return;
+            }
+            Session u = Pending();
+            if (u != null) Open(u);
+        }
+    }
+}

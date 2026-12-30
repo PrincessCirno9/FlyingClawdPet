@@ -1,0 +1,188 @@
+using System;
+using System.IO;
+using System.Drawing;
+using System.Reflection;
+using System.Windows.Forms;
+
+namespace FlyingClawd
+{
+    static class DesktopTest
+    {
+        [STAThread]
+        static int Main(string[] args)
+        {
+            Environment.SetEnvironmentVariable("CLAWD_DEBUG", "1");
+            Environment.SetEnvironmentVariable("CLAWD_TEST", "tray" + Guid.NewGuid().ToString("N"));
+            Environment.SetEnvironmentVariable("CLAUDE_CONFIG_DIR", Path.Combine(Application.StartupPath, "cfg"));
+            if (args.Length == 2 && args[0] == "--test-culture")
+                System.Threading.Thread.CurrentThread.CurrentUICulture = new System.Globalization.CultureInfo(args[1]);
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            try { Pet.Setup(); Pet.TestDesktop(); return 0; }
+            catch (Exception e) { Console.Error.WriteLine(e); return 1; }
+            finally { if (Directory.Exists(Signal.Dir)) Directory.Delete(Signal.Dir); }
+        }
+    }
+
+    partial class Pet
+    {
+        static void Check(bool ok, string name)
+        {
+            if (!ok) throw new Exception(name);
+            Console.WriteLine("PASS " + name);
+        }
+
+        ToolStripMenuItem FindItem(string text)
+        {
+            FillMenu();
+            foreach (ToolStripItem it in tray.ContextMenuStrip.Items)
+                if (it.Text == text) return (ToolStripMenuItem)it;
+            throw new Exception("Missing menu item " + text);
+        }
+
+        public static void TestDesktop()
+        {
+            Pet p = new Pet(0);
+            bool showTray = Array.IndexOf(Environment.GetCommandLineArgs(), "--show-tray") >= 0;
+            if (!showTray) p.tray.Visible = false;
+            p.Show();
+            p.sessions.Add(new Session { Id = "test1", Seen = Now });
+            Pet q = Pick();
+            q.sessions.Add(new Session { Id = "test2", Seen = Now });
+            Check(p.tray.Visible == showTray && p.tray.Icon != null && q.tray == null && p.menu == p.tray.ContextMenuStrip, "one tray icon, shared context menu");
+            Check(p.tray.Text.Contains("v" + Project.Version) && p.tray.Text.Length <= 63, "tray tooltip includes the running version");
+            Console.WriteLine("language=" + (Ui.Chinese ? "zh" : "en"));
+            string speech = Talk.Doing("看 ReadMe.md");
+            Check(speech.Contains("ReadMe.md") && System.Text.RegularExpressions.Regex.IsMatch(speech, @"[\u4E00-\u9FFF]") == Ui.Chinese, "localized work speech with filename intact");
+            p.FillMenu();
+            p.Shot(p.menu, "tray.png");
+            p.Shot(p.FindItem(Ui.T("关于 FlyingClawdPet", "About FlyingClawdPet")).DropDown, "about.png");
+            p.FindItem(Ui.T("隐藏全部桌宠", "Hide all pets")).PerformClick();
+            Check(trayHidden && !p.Visible && !q.Visible && p.tray.Visible == showTray, "hide all, retain tray");
+            Pet r = Pick();
+            r.sessions.Add(new Session { Id = "test3", Seen = Now });
+            Check(!r.Visible && r.tray == null, "new session stays hidden");
+            p.FindItem(Ui.T("显示全部桌宠", "Show all pets")).PerformClick();
+            Check(!trayHidden && All.TrueForAll(x => x.Visible || x.hiddenFull), "restore all");
+            TogglePets();
+            typeof(NotifyIcon).GetMethod("OnMouseClick", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(p.tray, new object[] { new MouseEventArgs(MouseButtons.Left, 1, 0, 0, 0) });
+            Check(!trayHidden && p.say == Ui.T("我在呢~", "I'm here!"), "left click");
+            TogglePets();
+            Route("hello", "", "", "", "", "");
+            Check(!trayHidden && All.Count == 3, "second launch restores pets");
+            p.away = true; p.Hide(); ShowPets();
+            Check(!p.away && (p.Visible || p.hiddenFull), "recover after expiration");
+            q.Close(); r.Close();
+            Check(p.tray.Visible == showTray && All.Count == 1, "secondary close keeps tray");
+            p.TestUpdates();
+            p.TestSupport();
+            p.Close();
+            Check(p.tray == null && All.Count == 0, "dispose tray on exit");
+        }
+
+        void TestUpdates()
+        {
+            string sample = "{\"tag_name\":\"v1.10.0\",\"draft\":false,\"prerelease\":false,\"body\":\"## 新功能\\n- 左键点托盘图标，找回所有小螃蟹。\\n- 支持从右键菜单检查更新、跳过指定版本。\\n## 使用体验\\n- 隐藏桌宠后，新会话也会保持隐藏。\",\"html_url\":\"https://invalid.example/\"}";
+            if (!Ui.Chinese) sample = sample.Replace("## 新功能\\n- 左键点托盘图标，找回所有小螃蟹。\\n- 支持从右键菜单检查更新、跳过指定版本。\\n## 使用体验\\n- 隐藏桌宠后，新会话也会保持隐藏。", "## New features\\n- Click the tray icon to bring all your crabs back.\\n- Check for updates or skip a release from the menu.\\n## Improvements\\n- New crabs stay hidden when you hide all pets.");
+            Check(Release.LocalNotes("## 中文\n中文说明\n## English\nEnglish notes") == Ui.T("中文说明", "English notes"), "localized release notes");
+            Release release = Release.Parse(sample);
+            Check(release.Newer && release.Url == Project.Home + "/releases/tag/v1.10.0", "only open project release URLs");
+            Check(!Release.Parse(sample.Replace("1.10.0", Project.Version)).Newer && !Release.Parse(sample.Replace("v1.10.0", "0.9.0")).Newer, "no downgrade or repeated update");
+            foreach (string bad in new[] { sample.Replace("false", "true"), sample.Replace("v1.10.0", "v2.0.0-rc1"), sample.Replace("v1.10.0", "../"), "{}" })
+            {
+                bool rejected = false;
+                try { Release.Parse(bad); } catch (InvalidDataException) { rejected = true; }
+                Check(rejected, "reject non-stable or invalid metadata");
+            }
+            lastCheck = DateTime.UtcNow.Ticks;
+            Check(!Due(lastCheck + TimeSpan.TicksPerDay - 1) && Due(lastCheck + TimeSpan.TicksPerDay), "24 hour boundary");
+            FindItem(Ui.T("关于 FlyingClawdPet", "About FlyingClawdPet")).DropDownItems[1].PerformClick();
+            autoUpdate = true; LoadCfg();
+            Check(!autoUpdate && !Due(lastCheck + TimeSpan.TicksPerDay), "opt out persists");
+            autoUpdate = true;
+            checking = true;
+            FinishUpdate(null, false, "offline");
+            Check(!checking && updateWindow == null, "automatic failure stays silent");
+            FinishUpdate(release, true, "");
+            Form dialog = updateWindow;
+            ShowUpdate();
+            Check(dialog == updateWindow && dialog.Visible, "one update window");
+            using (var image = new Bitmap(dialog.Width, dialog.Height))
+            {
+                dialog.DrawToBitmap(image, new Rectangle(Point.Empty, image.Size));
+                image.Save(Path.Combine(Application.StartupPath, "update.png"));
+            }
+            dialog.CancelButton.PerformClick();
+            Check(updateWindow == null && skipped == "", "later does not skip");
+            ShowUpdate();
+            foreach (Control c in updateWindow.Controls)
+                if (c.Text == Ui.T("跳过此版本", "Skip version")) { ((Button)c).PerformClick(); break; }
+            skipped = ""; LoadCfg();
+            Check(skipped == "1.10.0" && updateWindow == null, "skipped version persists");
+            FinishUpdate(release, false, "");
+            Check(updateWindow == null, "skip automatic prompt");
+            FinishUpdate(release, true, "");
+            Check(updateWindow != null, "manual check overrides skip");
+            updateWindow.Close();
+            FinishUpdate(null, true, Ui.T("未找到公开的正式版本，请稍后再试。", "No public release found yet. Please try again later."));
+            Snapshot(updateWindow, "offline");
+            updateWindow.Close();
+            FinishUpdate(Release.Parse(sample.Replace("1.10.0", Project.Version)), true, "");
+            Snapshot(updateWindow, "current");
+            updateWindow.Close();
+        }
+
+        static void Snapshot(Form dialog, string name)
+        {
+            using (var image = new Bitmap(dialog.Width, dialog.Height))
+            {
+                dialog.DrawToBitmap(image, new Rectangle(Point.Empty, image.Size));
+                image.Save(Path.Combine(Application.StartupPath, name + ".png"));
+            }
+        }
+
+        void TestSupport()
+        {
+            var usage = new SupportHistory();
+            long time = DateTime.UtcNow.Ticks;
+            for (int d = 1; d <= 20; d++) for (int m = 0; m < 120; m++) usage.Minute(d);
+            Check(usage.Days == 20 && !usage.Eligible(time), "20 active days, max one credit each day");
+            for (int i = 0; i < 29; i++) usage.Minute(21);
+            Check(!usage.Eligible(time), "29 minutes insufficient");
+            string saved = usage.ToString();
+            usage = new SupportHistory(); usage.Read(saved); usage.Minute(21);
+            Check(usage.Eligible(time) && !usage.Coffee, "21 days after restart, star first");
+            usage.Shown(time);
+            for (int d = 22; d <= 42; d++) for (int m = 0; m < 30; m++) usage.Minute(d);
+            Check(!usage.Eligible(time + 90 * TimeSpan.TicksPerDay - 1), "90 day cooldown");
+            Check(usage.Eligible(time + 90 * TimeSpan.TicksPerDay) && usage.Coffee, "coffee next");
+            usage.Enabled = false;
+            Check(!usage.Eligible(time + 365 * TimeSpan.TicksPerDay), "disabled means never");
+            atHome = true; sayUntil = 0; quiet = false;
+            hiddenFull = true;
+            Check(!RecentUse(Now), "full-screen time does not count");
+            hiddenFull = false; Show();
+            Check(RecentUse(Now) && !RecentUse(Now + 301), "idle sessions do not count");
+            foreach (bool coffee in new[] { false, true })
+            {
+                string name = coffee ? "coffee" : "star";
+                AskSupport(coffee, Now);
+                Check(todo.Dequeue() == (coffee ? "coffee" : "love"), name + " action");
+                bubble.DebugFile = Path.Combine(Application.StartupPath, name + ".png");
+                Check(DrawSupport(320, 320, Now) && bubble.Visible, name + " uses existing bubble");
+                if (coffee) bubble.Dismissed(); else bubble.Clicked();
+                Check(supportUntil == 0 && !bubble.Visible, name + " dismissed");
+            }
+            AskSupport(true, Now);
+            Check(!DrawSupport(320, 320, Now + 17), "prompt expires without a click");
+            AskSupport(false, Now);
+            sessions[0].Working = true;
+            Check(!DrawSupport(320, 320, Now), "work preempts prompt");
+            sessions[0].Working = false;
+            FindItem(Ui.T("关于 FlyingClawdPet", "About FlyingClawdPet")).DropDownItems[2].PerformClick();
+            support.Enabled = true; LoadCfg();
+            Check(!support.Enabled, "opt out saved to settings");
+        }
+    }
+}

@@ -1,0 +1,14 @@
+// icon and header picture for the installer, taken from the pet's own art
+const fs=require('fs'),zlib=require('zlib'),path=require('path');const {A,hats,wear,W,H}=require('../drawing/patch/audit.js');
+const T=[...Array(256)].map((_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0}),crc=b=>{let c=~0;for(const x of b)c=T[(c^x)&255]^(c>>>8);return(~c)>>>0},ch=(t,d)=>{const b=Buffer.concat([Buffer.from(t),d]),l=Buffer.alloc(4),e=Buffer.alloc(4);l.writeUInt32BE(d.length);e.writeUInt32BE(crc(b));return Buffer.concat([l,b,e])};
+const png=(w,h,at)=>{const i=Buffer.alloc(13);i.writeUInt32BE(w);i.writeUInt32BE(h,4);i[8]=8;i[9]=6;const r=Buffer.alloc((w*4+1)*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=at(x,y);if(c){const v=parseInt(c,16),o=y*(w*4+1)+1+x*4;r[o]=v>>16;r[o+1]=v>>8&255;r[o+2]=v&255;r[o+3]=255}}return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),ch('IHDR',i),ch('IDAT',zlib.deflateSync(r,{level:9})),ch('IEND',Buffer.alloc(0))])};
+const crop=(px,x0,y0,w,h)=>(x,y)=>x<0||y<0||x>=w||y>=h?null:px[(y+y0)*W+x+x0];
+// standing Clawd: columns 15-38, rows 21-36 -> 24 x 16 cells
+const body=A.wave.f[0].px,face=crop(body,15,21,24,16);
+const icon=n=>{const k=Math.max(1,Math.floor(n/24)),w=24*k,h=16*k,ox=(n-w)>>1,oy=(n-h)>>1;return(x,y)=>{if(n<24){const X=Math.floor((x+.5)*24/n),Y=Math.floor((y-(n-16*n/24)/2+.5)*24/n);return face(X,Y)}return x<ox||y<oy?null:face(Math.floor((x-ox)/k),Math.floor((y-oy)/k))}};
+const dib=n=>{const at=icon(n),m=Math.ceil(n/32)*4,b=Buffer.alloc(40+n*n*4+m*n);b.writeUInt32LE(40);b.writeInt32LE(n,4);b.writeInt32LE(n*2,8);b.writeUInt16LE(1,12);b.writeUInt16LE(32,14);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const c=at(x,n-1-y),o=40+(y*n+x)*4;if(c){const v=parseInt(c,16);b[o]=v&255;b[o+1]=v>>8&255;b[o+2]=v>>16;b[o+3]=255}else b[40+n*n*4+y*m+(x>>3)]|=128>>(x&7)}return b};
+const sizes=[16,24,32,48,64,256],imgs=sizes.map(n=>n===256?png(n,n,icon(n)):dib(n)),hd=Buffer.alloc(6+16*sizes.length);hd.writeUInt16LE(1,2);hd.writeUInt16LE(sizes.length,4);let off=hd.length;sizes.forEach((n,i)=>{const o=6+i*16;hd[o]=n&255;hd[o+1]=n&255;hd.writeUInt16LE(1,o+4);hd.writeUInt16LE(32,o+6);hd.writeUInt32LE(imgs[i].length,o+8);hd.writeUInt32LE(off,o+12);off+=imgs[i].length});
+fs.writeFileSync(path.join(__dirname,'clawd.ico'),Buffer.concat([hd,...imgs]));
+// header: three crabs with different hats, one waving
+const show=[['snack',42,'party'],['wave',0,'tophat'],['snack',42,'straw',1]],w=36*3,h=34,cells=Array(w*h).fill(null);show.forEach(([n,i,hat,flip],q)=>{const f=A[n].f[i],px=wear(f.px,hats[hat],f.head,n);for(let y=0;y<h;y++)for(let x=0;x<34;x++){const c=px[(y+3)*W+(flip?43-x:x+10)];if(c)cells[y*w+q*36+x]=c}});
+fs.writeFileSync(path.join(__dirname,'head.png'),png(w,h,(x,y)=>cells[y*w+x]));console.log('icon',fs.statSync(path.join(__dirname,'clawd.ico')).size,'header',w+'x'+h);

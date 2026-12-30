@@ -1,0 +1,1 @@
+const {spawn}=require('child_process'),path=require('path');module.exports=(title,x,y,w,h,steps)=>spawn(path.join(__dirname,'tools','TestWin.exe'),[title,x,y,w,h,...steps].map(String),{stdio:'ignore'});

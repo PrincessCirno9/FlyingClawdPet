@@ -1,0 +1,1 @@
+module.exports=async t=>{t.set(0.6);for(let i=0;i<5;i++)t.session('chu'+i,'第 '+(i+1)+' 个','idle',2+i);await t.go(async()=>{t.sig('t:near:none');await t.wait(9500);for(let i=0;i<5;i++)t.sig(`letgo:${i}:${1000+i*330}:420:0`);for(let k=1;k<=6;k++){await t.wait(1150);await t.dump('after '+k)}})};
