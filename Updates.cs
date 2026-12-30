@@ -14,7 +14,7 @@ namespace FlyingClawd
 {
     sealed class Release
     {
-        public string Tag, Notes;
+        public string Tag, Notes; public bool SignedPackage;
         public Version Number;
         public string Url { get { return Project.Home + "/releases/tag/" + Tag; } }
         public bool Newer { get { return Number > new Version(Project.Version); } }
@@ -32,7 +32,19 @@ namespace FlyingClawd
                 || !Version.TryParse(((string)tag).TrimStart('v'), out number))
                 throw new InvalidDataException("Invalid stable release");
             data.TryGetValue("body", out body);
-            return new Release { Tag = (string)tag, Number = number, Notes = Signal.Clip((body as string ?? "").Trim(), 3000) };
+            var result = new Release { Tag = (string)tag, Number = number, Notes = Signal.Clip((body as string ?? "").Trim(), 8000) };
+            object assets;
+            if (data.TryGetValue("assets", out assets) && assets is System.Collections.IEnumerable) {
+                var names = new HashSet<string>(StringComparer.Ordinal);
+                foreach (object asset in (System.Collections.IEnumerable)assets) {
+                    var fields = asset as IDictionary<string, object>;
+                    object name;
+                    if (fields != null && fields.TryGetValue("name", out name) && name is string) names.Add((string)name);
+                }
+                string file = OneClick.Asset(result);
+                result.SignedPackage = names.Contains(file) && names.Contains(file + ".sig");
+            }
+            return result;
         }
 
         public static string LocalNotes(string notes)
@@ -45,7 +57,24 @@ namespace FlyingClawd
             return notes;
         }
 
-        public static Release Fetch()
+        internal static T Retry<T>(Func<T> action, CancellationToken token)
+        {
+            for (int attempt = 0; ; attempt++) {
+                token.ThrowIfCancellationRequested();
+                try { return action(); }
+                catch (WebException e) {
+                    var response = e.Response as HttpWebResponse;
+                    if (attempt >= 2 || (response != null && (int)response.StatusCode < 500)) throw;
+                    if (response != null) response.Close();
+                }
+                catch (IOException) { if (attempt >= 2) throw; }
+                if (token.WaitHandle.WaitOne(600 * (attempt + 1))) token.ThrowIfCancellationRequested();
+            }
+        }
+
+        public static Release Fetch() { return Retry(FetchOnce, CancellationToken.None); }
+
+        static Release FetchOnce()
         {
             // .NET Framework 旧版默认协议不一定包含 GitHub 要求的 TLS 1.2。
             if (ServicePointManager.SecurityProtocol != 0)
@@ -54,7 +83,7 @@ namespace FlyingClawd
             request.UserAgent = "FlyingClawdPet/" + Project.Version;
             request.Accept = "application/vnd.github+json";
             request.AllowAutoRedirect = false;
-            request.Timeout = request.ReadWriteTimeout = 8000;
+            request.Timeout = request.ReadWriteTimeout = 15000;
             using (var response = (HttpWebResponse)request.GetResponse())
             using (var reader = new StreamReader(response.GetResponseStream(), Encoding.UTF8))
             {
@@ -90,7 +119,7 @@ namespace FlyingClawd
 
         void CheckUpdate(bool manual)
         {
-            if (checking || debug) return;
+            if (checking || installing || debug) return;
             checking = true;
             lastCheck = DateTime.UtcNow.Ticks;
             Save();
@@ -120,7 +149,7 @@ namespace FlyingClawd
                 if (manual) ShowStatus(result == null ? error : null);
                 return;
             }
-            if (manual) { if (updateWindow != null) updateWindow.Close(); ShowUpdate(); }
+            if (manual && !installing) { if (updateWindow != null) updateWindow.Close(); ShowUpdate(); }
             else if (skipped != result.Number.ToString() && !trayHidden && !hiddenFull)
             {
                 tray.ShowBalloonTip(10000, Ui.T("FlyingClawdPet 有新版本 v", "FlyingClawdPet v") + result.Number, Ui.T("点击查看更新内容，不会自动安装。", "Click for details. Nothing will be installed automatically."), ToolTipIcon.Info);
@@ -139,7 +168,7 @@ namespace FlyingClawd
             if (available != null && skipped != available.Number.ToString())
                 menu.Items.Add(Img(Item(Ui.T("查看新版本 v", "See what's new in v") + available.Number, false, ShowUpdate), Ico("done")));
             var check = Item(checking ? Ui.T("正在检查更新…", "Checking for updates…") : Ui.T("检查更新", "Check for updates"), false, () => All[0].CheckUpdate(true));
-            check.Enabled = !checking;
+            check.Enabled = !checking && !installing;
             menu.Items.Add(check);
             var about = Img(Sub(Ui.T("关于 FlyingClawdPet", "About FlyingClawdPet")), Ico("heart"));
             about.DropDownItems.Add(Item("v" + Project.Version + Ui.T(" · 永久免费", " · Free forever"), false, () =>
@@ -171,7 +200,12 @@ namespace FlyingClawd
             card.Notes(Release.LocalNotes(release.Notes));
             card.ActionButton(Ui.T("跳过此版本", "Skip version"), 14, 114, 0, () => { skipped = release.Number.ToString(); Save(); });
             card.ActionButton(Ui.T("稍后提醒", "Later"), 207, 104, 1, null);
-            card.ActionButton(Ui.T("前往 GitHub 下载", "Get it on GitHub"), 324, 151, 2, () => Visit(release.Url));
+            if (release.SignedPackage && (OneClick.Installed || debug)) {
+                var update = card.ActionButton(Ui.T("立即更新并重启", "Update & restart"), 324, 151, 2, null);
+                update.UseMnemonic = false;
+                update.Click += (s, e) => { if (!debug || OneClick.TestRoot != null) BeginInstall(card, release, update); };
+            }
+            else card.ActionButton(Ui.T("前往 GitHub 下载", "Get it on GitHub"), 324, 151, 2, () => Visit(release.Url));
             return card;
         }
 

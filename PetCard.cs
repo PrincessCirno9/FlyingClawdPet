@@ -84,7 +84,7 @@ namespace FlyingClawd
             b.FlatAppearance.BorderSize = style == 1 ? Math.Max(1, P(1)) : 0;
             b.FlatAppearance.BorderColor = Color.FromArgb(202, 182, 162);
             b.FlatAppearance.MouseOverBackColor = style == 2 ? Color.FromArgb(148, 55, 30) : Look.Warm;
-            b.Click += (s, e) => { if (click != null) click(); Close(); };
+            if (click != null || style != 2) b.Click += (s, e) => { if (click != null) click(); Close(); };
             Controls.Add(b);
             if (style == 1) { CancelButton = b; ActiveControl = b; }
             return b;

@@ -1560,7 +1560,14 @@ namespace FlyingClawd
                 try { if (!Native.SetProcessDpiAwarenessContext(new IntPtr(-4))) Native.SetProcessDPIAware(); } catch (EntryPointNotFoundException) { Native.SetProcessDPIAware(); }
                 Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
                 // 出了小错就记到 crash.txt 里接着跑，别整个退出
-                Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException); Application.ThreadException += (s, e) => Crash(e.Exception); AppDomain.CurrentDomain.UnhandledException += (s, e) => Crash(e.ExceptionObject as Exception); Pet.Setup(); Application.Run(new Pet(0)); GC.KeepAlive(m);
+                Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException); Application.ThreadException += (s, e) => Crash(e.Exception); AppDomain.CurrentDomain.UnhandledException += (s, e) => Crash(e.ExceptionObject as Exception); Pet.Setup();
+                Pet firstPet = new Pet(0);
+                firstPet.Shown += (sender, e) => {
+                    OneClick.Acknowledge(a);
+                    if (Environment.GetEnvironmentVariable("CLAWD_DEBUG") != "1")
+                        ThreadPool.QueueUserWorkItem(delegate { OneClick.CleanCache(); });
+                };
+                Application.Run(firstPet); GC.KeepAlive(m);
             }
             return 0;
         }

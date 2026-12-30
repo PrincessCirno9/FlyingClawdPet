@@ -6,7 +6,7 @@
 
 一只会坐在窗口边钓鱼的小螃蟹。Claude 开始写代码时，它也会掏出笔记本。需要你批准操作时，它会举起小手。双击它，就能回到对应的会话。
 
-**[下载 Windows 安装包](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · 在 Assets 里选择以 `-Setup.exe` 结尾的文件。安装包暂未签名，可用同页的 `SHA256SUMS.txt` 核对下载文件。
+**[下载 Windows 安装包](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · 在 Assets 里选择以 `-Setup.exe` 结尾的文件。安装包没有 Windows Authenticode 签名，可用同页的 `SHA256SUMS.txt` 核对下载文件。
 
 ### 项目是怎么来的
 
@@ -21,6 +21,10 @@
 - **随手互动。** 拖动、轻点或给它换顶帽子。右键可以设置番茄钟、提醒和安静模式。
 - **随时找回来。** 左键单击系统托盘图标找回桌宠，右键可以隐藏全部桌宠或检查更新。
 - **中文和英文。** 安装程序和桌宠跟随 Windows 显示语言。
+
+### 一键更新
+
+从 v1.0.2 起，安装版发现带签名的新版本后，点击 **立即更新并重启** 即可下载、验签、安装并重新打开桌宠。下载时可以取消。更新保留个人设置、开机启动和 Claude 提醒。v1.0.0 和 v1.0.1 用户需先手动安装一次新版。直接运行的便携版仍通过浏览器下载。
 
 ### 从源码构建
 
@@ -51,7 +55,7 @@ FlyingClawdPet 永久免费。如果喜欢这只小螃蟹，欢迎给项目点�
 
 A little pixel crab that fishes from the edge of a window. When Claude starts coding, your crab pulls out a laptop. When Claude needs approval, it raises a claw. Double-click the crab to return to its session.
 
-**[Download for Windows](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · Under Assets, choose the file ending in `-Setup.exe`. The installer is unsigned. Verify it against `SHA256SUMS.txt` on the same page.
+**[Download for Windows](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · Under Assets, choose the file ending in `-Setup.exe`. The installer does not have a Windows Authenticode signature. Verify it against `SHA256SUMS.txt` on the same page.
 
 ### How it started
 
@@ -66,6 +70,10 @@ I kept some of the original animations and redrew most of the moves myself. The 
 - **Play and focus.** Drag, poke, or dress up your crab. Right-click for a focus timer, reminders, and quiet mode.
 - **Find your crabs.** Click the system tray icon to bring them back. Right-click to hide them all or check for updates.
 - **Chinese and English.** The installer and desktop pet follow your Windows display language.
+
+### One-click updates
+
+Starting with v1.0.2, choose **Update & restart** in an installed copy to download, verify and install the next signed release. You can cancel during download. The app reopens with your preferences, startup choice and Claude hooks intact. Users on v1.0.0 or v1.0.1 need to install the new version manually once. Portable copies still use the browser.
 
 ### Build from source
 

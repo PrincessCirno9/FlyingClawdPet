@@ -21,7 +21,7 @@ namespace FlyingClawd
             };
             tray.MouseClick += (sender, e) => { if (e.Button == MouseButtons.Left) ShowPets(); };
             tray.BalloonTipClicked += (sender, e) => ShowUpdate();
-            tray.Visible = true;
+            tray.Visible = !debug || Array.IndexOf(Environment.GetCommandLineArgs(), "--show-tray") >= 0;
         }
 
         static void TogglePets()

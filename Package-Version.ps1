@@ -29,8 +29,10 @@ try {
     $name = "FlyingClawdPet-$tag-Setup.exe"
     Copy-Item -LiteralPath $setup.FullName -Destination (Join-Path $out $name)
     Copy-Item -LiteralPath $app.FullName -Destination $out
+    & (Join-Path $PSScriptRoot 'Sign-Update.ps1') -Installer (Join-Path $out $name)
     $digest = (Get-FileHash -LiteralPath (Join-Path $out $name)).Hash.ToLowerInvariant()
-    "$digest  $name" | Set-Content -LiteralPath (Join-Path $out 'SHA256SUMS.txt') -Encoding ascii
+    $sigHash = (Get-FileHash -LiteralPath (Join-Path $out "$name.sig")).Hash.ToLowerInvariant()
+    @("$digest  $name", "$sigHash  $name.sig") | Set-Content -LiteralPath (Join-Path $out 'SHA256SUMS.txt') -Encoding ascii
     git tag -a $tag $revision -m "FlyingClawdPet $tag" -m "Windows installer SHA-256 $digest" -m "Application SHA-256 $embedded"
     if ($LASTEXITCODE -ne 0) { throw 'Tag creation failed' }
     Write-Output "$tag $revision $digest"

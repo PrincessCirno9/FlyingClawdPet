@@ -7,7 +7,7 @@ Using your pet
 Each active Claude session gets a crab. Click to play, drag to move, or double-click to return to a session. Right-click to change hats, set a reminder or turn on quiet mode. Click the notification area icon to bring your pets back. It may be under the up arrow.
 
 Privacy and updates
-Setup installs to %USERPROFILE%\FlyingClawd. Connecting to Claude Code adds four hooks after backing up settings.json. The pet reads session activity locally. Speech bubbles may show session names and message excerpts. Release checks contact GitHub daily by default and never upload session content. Under About, you can disable automatic checks or occasional support requests. Updates are never installed automatically.
+Setup installs to %USERPROFILE%\FlyingClawd. Connecting to Claude Code adds four hooks after backing up settings.json. The pet reads session activity locally. Speech bubbles may show session names and message excerpts. Release checks contact GitHub daily by default and never upload session content. Under About, you can disable automatic checks or occasional support requests. Starting with v1.0.2, choose Update & restart to download and verify the next signed installer, install it and reopen your pet. You can cancel the download.
 
 Uninstall
 Open Windows Settings, select Apps, then uninstall FlyingClawd. The installer removes the hooks it added.

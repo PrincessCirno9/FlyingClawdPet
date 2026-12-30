@@ -87,6 +87,11 @@ namespace FlyingClawd
             if (!Ui.Chinese) sample = sample.Replace("## 新功能\\n- 左键点托盘图标，找回所有小螃蟹。\\n- 支持从右键菜单检查更新、跳过指定版本。\\n## 使用体验\\n- 隐藏桌宠后，新会话也会保持隐藏。", "## New features\\n- Click the tray icon to bring all your crabs back.\\n- Check for updates or skip a release from the menu.\\n## Improvements\\n- New crabs stay hidden when you hide all pets.");
             Check(Release.LocalNotes("## 中文\n中文说明\n## English\nEnglish notes") == Ui.T("中文说明", "English notes"), "localized release notes");
             Release release = Release.Parse(sample);
+            Check(!release.SignedPackage, "older release keeps browser fallback");
+            string asset = OneClick.Asset(release);
+            string signed = sample.TrimEnd('}') + ",\"assets\":[{\"name\":\"" + asset + "\"},{\"name\":\"" + asset + ".sig\"}]}";
+            release = Release.Parse(signed);
+            Check(release.SignedPackage, "detect installer and detached signature");
             Check(release.Newer && release.Url == Project.Home + "/releases/tag/v1.10.0", "only open project release URLs");
             Check(!Release.Parse(sample.Replace("1.10.0", Project.Version)).Newer && !Release.Parse(sample.Replace("v1.10.0", "0.9.0")).Newer, "no downgrade or repeated update");
             foreach (string bad in new[] { sample.Replace("false", "true"), sample.Replace("v1.10.0", "v2.0.0-rc1"), sample.Replace("v1.10.0", "../"), "{}" })

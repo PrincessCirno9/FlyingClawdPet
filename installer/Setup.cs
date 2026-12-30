@@ -276,6 +276,7 @@ namespace FlyingClawdSetup
         {
             bool remove = Array.IndexOf(a, "--uninstall") >= 0; string auto = null, shot = null;
             for (int i = 0; i + 1 < a.Length; i++) { if (a[i] == "--root") Where.Root = Path.GetFullPath(a[i + 1]); if (a[i] == "--auto") auto = a[i + 1]; if (a[i] == "--shot") shot = a[i + 1]; }
+            if (a.Length > 0 && a[0] == "--apply-update") return ApplyUpdate.Run(a);
             if (auto != null)
             {
                 string log = Path.Combine(Where.Root ?? Path.GetTempPath(), "setup-log.txt"), note; try { note = auto == "uninstall" ? Work.Uninstall() : Work.Install(Array.IndexOf(a, "--no-hooks") < 0, Array.IndexOf(a, "--boot") >= 0, false); } catch (Exception e) { File.AppendAllText(log, auto + " failed: " + e + "\r\n"); return 1; }
