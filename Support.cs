@@ -107,13 +107,18 @@ namespace FlyingClawd
             return true;
         }
 
+        string SupportUrl()
+        {
+            return coffeeQuestion ? Project.Home + Ui.T("#support", "#support-en") : Project.Home;
+        }
+
         void BubbleClick()
         {
             if (supportUntil > 0)
             {
                 bool open = Now < supportUntil && support.Enabled && CanPrompt();
                 DismissSupport();
-                if (open && !debug) { Pop("heart", 3); Visit(Project.Home); }
+                if (open && !debug) { Pop("heart", 3); Visit(SupportUrl()); }
                 return;
             }
             Session u = Pending();

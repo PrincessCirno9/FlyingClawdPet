@@ -1,12 +1,14 @@
 # FlyingClawdPet
 
-[中文](#中文) · [English](#english)  |  Windows 10 / 11  |  **永久免费 · Free forever**
+[中文](#中文) · [English](#english)  |  Windows 10 / 11  |  **永久免费 · Free forever**  |  [GPL-3.0](LICENSE)
 
 ## 中文
 
 一只会坐在窗口边钓鱼的小螃蟹。Claude 开始写代码时，它也会掏出笔记本。需要你批准操作时，它会举起小手。双击它，就能回到对应的会话。
 
-**[下载 Windows 安装包](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · 在 Assets 里选择以 `-Setup.exe` 结尾的文件。安装包没有 Windows Authenticode 签名，可用同页的 `SHA256SUMS.txt` 核对下载文件。
+**[下载 Windows 安装包](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)**　·　[问题反馈](https://github.com/PrincessCirno9/FlyingClawdPet/issues)　·　[☕ 请作者喝杯咖啡](#support)
+
+在 Assets 里选择以 `-Setup.exe` 结尾的文件。安装包没有 Windows Authenticode 签名，可用同页的 `SHA256SUMS.txt` 核对下载文件。
 
 ### 项目是怎么来的
 
@@ -41,13 +43,24 @@
 
 桌宠在本机读取会话状态，气泡可能显示会话名和消息摘要，分享屏幕时请留意。默认每天向 GitHub 检查一次正式版本，可在“关于”菜单关闭。版本检查不会上传会话内容。
 
-### 支持项目
+<a name="support"></a>
 
-FlyingClawdPet 永久免费。如果喜欢这只小螃蟹，欢迎给项目点一颗 **Star**。赞助完全自愿。
+### ☕ 请作者喝杯咖啡
+
+等代码跑完的工夫，小螃蟹已经喝上咖啡了。如果它也给你带来过好心情，欢迎给项目点一颗 ⭐ **Star**，或是请我也喝一杯。
+
+<p align="center">
+  <a href=".github/wechat-reward.png"><img src=".github/wechat-reward.png" width="208" alt="微信赞赏码 · 请作者喝杯咖啡"></a><br>
+  <sub>微信扫一扫 · 点击图片可放大</sub>
+</p>
+
+你的支持能帮我继续画新动作、添新帽子、修复小问题。**赞赏完全自愿，所有功能和后续更新永久免费。** 谢谢你给这只小螃蟹留了个桌面上的位置。🦀
 
 ### 致谢与许可
 
-会话提醒机制参考了 [ClawdPet](https://github.com/JasperYubo/ClawdPet)。原创代码采用 [MIT 许可](LICENSE)。Clawd 形象归 Anthropic 所有。
+会话提醒机制参考了 [ClawdPet](https://github.com/JasperYubo/ClawdPet)。本项目是非官方个人作品，与 Anthropic 无隶属关系。
+
+原创代码 © 2026 PrincessCirno9，采用 [GNU GPL 第 3 版](LICENSE)（`GPL-3.0-only`）。Clawd 形象及官方动画归 Anthropic 所有，美术素材不在代码许可范围内。历史版本以对应标签中的许可证为准。
 
 ---
 
@@ -55,7 +68,9 @@ FlyingClawdPet 永久免费。如果喜欢这只小螃蟹，欢迎给项目点�
 
 A little pixel crab that fishes from the edge of a window. When Claude starts coding, your crab pulls out a laptop. When Claude needs approval, it raises a claw. Double-click the crab to return to its session.
 
-**[Download for Windows](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · Under Assets, choose the file ending in `-Setup.exe`. The installer does not have a Windows Authenticode signature. Verify it against `SHA256SUMS.txt` on the same page.
+**[Download for Windows](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · [Report an issue](https://github.com/PrincessCirno9/FlyingClawdPet/issues) · [☕ Buy me a coffee](#support-en)
+
+Under Assets, choose the file ending in `-Setup.exe`. The installer does not have a Windows Authenticode signature. Verify it against `SHA256SUMS.txt` on the same page.
 
 ### How it started
 
@@ -90,10 +105,21 @@ The animation data and icons are included. Node.js is only needed to regenerate 
 
 Session status is read locally. Speech bubbles can show session names and message excerpts, so keep that in mind when sharing your screen. The app checks GitHub for stable releases once a day by default. You can turn this off under About. Update checks do not upload session content.
 
-### Support the project
+<a name="support-en"></a>
 
-FlyingClawdPet is free forever. If you enjoy the little crab, give the project a **Star**. Donations are entirely optional.
+### ☕ Buy me a coffee
+
+While your code runs, the little crab takes a coffee break. If it’s made you smile, give the project a ⭐ **Star** or treat me to a cup, too.
+
+<p align="center">
+  <a href=".github/wechat-reward.png"><img src=".github/wechat-reward.png" width="208" alt="WeChat appreciation code to support the developer"></a><br>
+  <sub>Scan with WeChat · Click the image to enlarge</sub>
+</p>
+
+Your support helps me draw new moves, make tiny hats and fix bugs. **Tips are entirely optional.** Every feature and future update stays free for everyone. Thanks for giving this little crab a home on your desktop. 🦀
 
 ### Credits and license
 
-[ClawdPet](https://github.com/JasperYubo/ClawdPet) inspired the session notification mechanism. Original code is licensed under the [MIT License](LICENSE). The Clawd character belongs to Anthropic.
+[ClawdPet](https://github.com/JasperYubo/ClawdPet) inspired the session notifications. This is an unofficial fan project with no affiliation with Anthropic.
+
+Original code © 2026 PrincessCirno9, licensed under the [GNU GPL version 3](LICENSE) (`GPL-3.0-only`). Anthropic owns the Clawd character and the official animations. The code license excludes artwork. For earlier releases, see the license at the corresponding tag.

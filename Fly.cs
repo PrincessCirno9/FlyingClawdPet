@@ -1,5 +1,5 @@
 // Flying Clawd 桌宠：住在任务栏上，拎走后自己飞回家。
-// 造型和飞行规则照 Claude 桌面版 Code 页的 Clawd（形象归 Anthropic），仅供个人使用。
+// 造型和飞行规则参考 Claude 桌面版 Code 页的 Clawd。形象归 Anthropic，不在代码许可范围内。
 // 只依赖 Windows 自带的 .NET Framework 4。编译见 build.cmd。
 // 每一格（cell）固定占 K×K 个屏幕像素，K 是整数，所以没有糊边。
 using System;

@@ -84,6 +84,13 @@ namespace FlyingClawd
             Check(p.tray.Visible == showTray && All.Count == 1, "secondary close keeps tray");
             p.TestUpdates();
             p.TestSupport();
+            using (var license = LicenseDialog())
+            {
+                string body = license.Controls[0].Text;
+                Check(license.Text.Contains("GPL-3.0-only") && body.Contains(Project.Author) &&
+                    body.Contains("Version 3, 29 June 2007") && body.Contains("END OF TERMS AND CONDITIONS"),
+                    "GPL v3 license available offline");
+            }
             p.Close();
             Check(p.tray == null && All.Count == 0, "dispose tray on exit");
         }
@@ -180,6 +187,8 @@ namespace FlyingClawd
             {
                 string name = coffee ? "coffee" : "star";
                 AskSupport(coffee, Now);
+                string expected = coffee ? Project.Home + (Ui.Chinese ? "#support" : "#support-en") : Project.Home;
+                Check(SupportUrl() == expected, name + " link in the selected language");
                 Check(todo.Dequeue() == (coffee ? "coffee" : "love"), name + " action");
                 bubble.DebugFile = Path.Combine(Application.StartupPath, name + ".png");
                 Check(DrawSupport(320, 320, Now) && bubble.Visible, name + " uses existing bubble");

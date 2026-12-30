@@ -172,15 +172,38 @@ namespace FlyingClawd
             menu.Items.Add(check);
             var about = Img(Sub(Ui.T("关于 FlyingClawdPet", "About FlyingClawdPet")), Ico("heart"));
             about.DropDownItems.Add(Item("v" + Project.Version + Ui.T(" · 永久免费", " · Free forever"), false, () =>
-                MessageBox.Show("FlyingClawdPet v" + Project.Version + Ui.T(" · 永久免费\n作者  ", " · Free forever\nBy ") + Project.Author + Ui.T("\n\n代码采用 MIT 许可。\nClawd 形象归 Anthropic 所有。\n\n", "\n\nCode licensed under MIT.\nClawd belongs to Anthropic.\n\n") + Project.Home, Ui.T("关于 FlyingClawdPet", "About FlyingClawdPet"))));
+                MessageBox.Show("FlyingClawdPet v" + Project.Version + Ui.T(" · 永久免费\n作者  ", " · Free forever\nBy ") + Project.Author + Ui.T("\n\n原创代码采用 GPL-3.0-only 许可，不提供任何担保。\nClawd 形象归 Anthropic 所有。\n\n", "\n\nOriginal code licensed under GPL-3.0-only, without warranty.\nClawd belongs to Anthropic.\n\n") + Project.Home, Ui.T("关于 FlyingClawdPet", "About FlyingClawdPet"))));
             about.DropDownItems.Add(Item(Ui.T("自动检查更新（每天一次）", "Check for updates daily"), autoUpdate, () => { autoUpdate = !autoUpdate; Save(); }));
             about.DropDownItems.Add(Item(Ui.T("偶尔提醒支持作者", "Occasional support requests"), support.Enabled, () => {
                 support.Enabled = !support.Enabled;
                 All[0].DismissSupport();
                 Save();
             }));
+            about.DropDownItems.Add(Item(Ui.T("查看 GPL-3.0 许可", "View GPL-3.0 license"), false, () => {
+                using (var dialog = LicenseDialog()) dialog.ShowDialog();
+            }));
             about.DropDownItems.Add(Item(Ui.T("项目主页", "Project home"), false, () => Visit(Project.Home)));
             about.DropDownItems.Add(Item(Ui.T("问题反馈", "Report an issue"), false, () => Visit(Project.Home + "/issues")));
+        }
+
+        static Form LicenseDialog()
+        {
+            var form = new Form {
+                Text = Ui.T("原创代码许可", "Original code license") + " · FlyingClawdPet · GPL-3.0-only",
+                StartPosition = FormStartPosition.CenterScreen, Size = new Size(720, 550),
+                MaximizeBox = true, MinimizeBox = false, ShowIcon = false
+            };
+            using (var license = new StreamReader(typeof(Pet).Assembly.GetManifestResourceStream("LICENSE")))
+            {
+                var text = new TextBox {
+                    Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical,
+                    Text = "FlyingClawdPet  Copyright (C) 2026 " + Project.Author + "\r\n" + Project.Home +
+                        "\r\n\r\n" + license.ReadToEnd().Replace("\r\n", "\n").Replace("\n", "\r\n")
+                };
+                text.Select(0, 0);
+                form.Controls.Add(text);
+            }
+            return form;
         }
 
         static void ShowUpdate()
