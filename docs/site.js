@@ -15,7 +15,7 @@ const text = (zh, en) => english ? en : zh;
 const strings = () => [
  ['<b>'+text('上下文用量','Context used')+'　68%</b><i></i><span>'+text('缓存约剩 23 分钟','Cache · about 23 min left')+'</span>', '❯  npm run build',text('点点螃蟹，或者选「闹蟹灾」试试。这里用的是示例数据。','Tap the crab or try “All eight”. This demo uses sample data.')],
  [text('没摸鱼，真的！','Just a tiny break!'), '❯  npm test  ···',text('Claude 还在跑测试，它已经摸出手机了。','Claude is still testing. Someone is already scrolling.')],
- [text('悄悄告诉你，测试过啦。','Psst… the tests passed.'),'❯  SendMessage',text('会话之间有消息时，小螃蟹也会凑过来说两句。','A message between sessions becomes a little whisper.')],
+ [text('悄悄告诉你，测试过啦。','Psst… the tests passed.'),'❯  SendMessage',text('两只螃蟹挨得近，就走过去说悄悄话。','A message between sessions becomes a little whisper.')],
  [text('沙子里暖和～','Cozy down here…'),'◷  idle  ·  55 min',text('约 55 分钟没动静，它就开始挖沙。这里把时间调快了。','After about 55 idle minutes, it burrows. Time sped up here.')],
  [text('窗口关了，双击接着聊。','Double-click to resume.'),'❯  claude --resume …',text('在桌宠上双击可尝试恢复。网页演示不会打开你的终端。','Double-click the desktop pet to try resuming. This demo never opens your terminal.')],
  [text('怎么一下来了八只？','Eight of us?!'),'❯  8 sessions',text('最多同时显示 8 只。仔细看看，有几只在认真干活？','Up to eight at once. How many are actually working?')]
@@ -50,19 +50,24 @@ function sprite(canvas,k,t,x,y,zoom,flip=false) {
 }
 function render(){
  const t=time-start; const ctx=stage.getContext('2d');ctx.clearRect(0,0,660,390);
- if(treat>=0 && (time-treat<2700 || paused))sprite(stage,'love_bow',paused?1200:time-treat,330,300,5);
+ if(key!==5) {
+  if(key!==2) sprite(stage,'read_grad',time,116,300,2);
+  sprite(stage,'flower_straw',time+2510,513,300,2);
+
+ }
+ if(treat>=0 && (time-treat<2700 || paused))sprite(stage,'love_bow',paused?1200:time-treat,330,300,2);
  else {
   if(treat>=0){treat=-1;speech.innerHTML=strings()[key][0];}
   switch(key){
-   case 0:sprite(stage,'laptop_beanie',1400+(t%1100),330,300,6);break;
-   case 1:sprite(stage,t%8500<4800?'coffee_beanie':'phone_cap',t%8500<4800?t%8500:t%8500-4800,330,300,6);break;
+   case 0:sprite(stage,'laptop_beanie',1400+(t%1100),330,300,2);break;
+   case 1:sprite(stage,t%8500<4800?'coffee_beanie':'phone_cap',t%8500<4800?t%8500:t%8500-4800,330,300,2);break;
    case 2:{
-    const phase=(t+1800)%6800, left=phase<2000?145+phase/20:phase>5500?245-(phase-5500)/13:245;
-    sprite(stage,phase<2000||phase>5500?'walk_beanie':'whisper_beanie',t,left,300,5,phase>5500);
-    sprite(stage,'listen_cap',t,421,300,5,true);break;
+    const phase=(t+1800)%6800, left=phase<2000?115+phase/11:phase>5500?297-(phase-5500)/7:297;
+    sprite(stage,phase<2000||phase>5500?'walk_beanie':'whisper_beanie',t,left,300,2,phase>5500);
+    sprite(stage,'listen_cap',t,366,300,2,true);break;
    }
-   case 3:sprite(stage,'sand_straw',paused?3100:t+300,330,300,6);break;
-   case 4:sprite(stage,t%4300<2300?'wave_cap':'happy_straw',t%4300<2300?t:t%4300-2300,330,300,5);break;
+   case 3:sprite(stage,'sand_straw',paused?3100:t+300,330,300,2);break;
+   case 4:sprite(stage,t%4300<2300?'wave_cap':'happy_straw',t%4300<2300?t:t%4300-2300,330,300,2);break;
    case 5:{ if(!paused) break;
     ctx.fillStyle='#28292d';
     ctx.fillRect(65,159,514,67);ctx.fillStyle='#fff9e9';ctx.fillRect(68,162,508,61);
