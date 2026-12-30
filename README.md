@@ -1,4 +1,4 @@
-# FlyingClawdPet · Claude 桌宠 / Claude Pet
+# FlyingClawdPet · Claude 桌面宠物 / Claude Pet
 
 [中文](#中文) · [English](#english)  |  Windows 10 / 11  |  **永久免费 · Free forever**  |  [GPL-3.0](LICENSE)
 
@@ -8,11 +8,11 @@
 
 **一只住在窗口边的像素小螃蟹，帮你看着 Claude Desktop 和 Claude Code 的会话。**
 
-你在写代码，它也抱着笔记本敲。需要你做决定，它会举起小钳子。双击它就能回到对应的会话。有时你忙了半天，回头却发现它在编辑器上钓鱼。
+你在写代码，它也抱着笔记本敲。需要你做决定，它会举起小钳子。双击它，试着切回对应会话。有时你忙了半天，回头却发现它坐在 Claude 的窗口边钓鱼。
 
-**[下载 Windows 安装包](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)**　·　[看实际界面](#screens)　·　[问题反馈](https://github.com/PrincessCirno9/FlyingClawdPet/issues)　·　[☕ 请作者喝杯咖啡](#support)
+**[在线逗逗它](https://princesscirno9.github.io/FlyingClawdPet/)**　·　**[下载 Windows 安装包](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)**　·　[看实际界面](#screens)　·　[问题反馈](https://github.com/PrincessCirno9/FlyingClawdPet/issues)　·　[☕ 请作者喝杯咖啡](#support)
 
-<a href="#community"><img src=".github/qq-group.png" width="28" height="28" align="absmiddle" alt="小螃蟹交流群头像"></a>　**QQ 交流群**　`1139689914`　 ·　[看横版短片](https://raw.githubusercontent.com/PrincessCirno9/FlyingClawdPet/main/docs/media/FlyingClawdPet.mp4)　·　[手机看竖版](https://raw.githubusercontent.com/PrincessCirno9/FlyingClawdPet/main/docs/media/FlyingClawdPet-vertical.mp4)
+<a href="#community"><img src=".github/qq-group.png" width="28" height="28" align="absmiddle" alt="小螃蟹交流群头像"></a>　**QQ 交流群**　`1139689914`　 ·　[B 站看短片](https://www.bilibili.com/video/BV1FK21zfEJC/)　·　[手机看竖版](https://princesscirno9.github.io/FlyingClawdPet/?film=vertical#film)
 
 <sub>在 Releases 的 Assets 里下载以 `-Setup.exe` 结尾的文件。安装包没有 Windows Authenticode 签名，可用同页的 `SHA256SUMS.txt` 核对。</sub>
 
@@ -22,7 +22,7 @@
 
 ![桌宠的实际界面，从左到右为修改 Pet.cs、等待确认是否运行单元测试、提醒查看结果](.github/screens/sessions-zh.png)
 
-<sub>Windows 桌宠界面截图拼图，使用示例会话。短片和动图是动画演示。</sub>
+<sub>Windows 桌宠界面截图拼图，使用示例会话。横版短片含 Windows 实机桌宠画面，Claude 会话与背景为演示场景。</sub>
 
 左边正在改 `Pet.cs`，鼠标停上去就能看到上下文用了 **68%**。中间那只在等你决定要不要跑测试。右边的文档已经改好了，它正等着你去看。
 
@@ -30,7 +30,7 @@
 
 每开一个新的 Claude Code 会话，就有一只小螃蟹撑着降落伞落到桌面。给它们戴上不同的帽子，哪只在改首页，哪只在跑测试，久了你就认得了。
 
-![小螃蟹陆续撑伞降落，分散在编辑器和终端上](docs/media/airdrop.gif)
+![小螃蟹陆续撑伞降落，分散在 Claude Desktop 和 Claude Code CLI 窗口上](docs/media/airdrop.gif)
 
 通常一个会话一只，**最多同时出现 8 只**。再开新会话会优先复用空闲最久的那只。全都忙着时，几个会话也能挤在同一只身上。
 
@@ -102,7 +102,7 @@ Claude 还在写代码，它可能先把笔记本合上，拿块饼干、刷一�
 
 ### 第一次用
 
-没有 Claude 也能把它当普通桌宠玩。要跟踪工作，使用本机 Claude Desktop 的 Code 会话或 Claude Code CLI。安装到 `%USERPROFILE%\FlyingClawd`，勾选“接上 Claude Code”会写入 4 条提醒钩子，已有设置会先备份。钩子的参数需要 Claude Code 2.1.139 或更高版本。卸载时会移除本程序添加的钩子。
+想领养一只回去陪你写代码？装好后打开 FlyingClawd，它就会打着伞落下来。没有 Claude 也能当普通桌宠玩。要跟踪工作，使用本机 Claude Desktop 的 Code 会话或 Claude Code CLI。安装到 `%USERPROFILE%\FlyingClawd`，勾选“接上 Claude Code”会写入 4 条提醒钩子，已有设置会先备份。钩子的参数需要 Claude Code 2.1.139 或更高版本。卸载时会移除本程序添加的钩子。
 
 <details>
 <summary>展开看 Windows 安装界面</summary>
@@ -186,11 +186,11 @@ Claude 还在写代码，它可能先把笔记本合上，拿块饼干、刷一�
 
 **A tiny pixel crab that keeps an eye on your Claude Desktop and Claude Code sessions on Windows.**
 
-When you code, it gets out a laptop. When Claude needs a decision, it raises a claw. Double-click the crab to return to its session. Sometimes, while you’re hard at work, you’ll catch it fishing off the edge of your editor.
+When you code, it gets out a laptop. When Claude needs a decision, it raises a claw. Double-click the crab to try returning to its session. Sometimes, while you’re hard at work, you’ll catch it fishing off the edge of Claude's window.
 
-**[Download for Windows](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · [See the app](#screens-en) · [Report an issue](https://github.com/PrincessCirno9/FlyingClawdPet/issues) · [☕ Buy me a coffee](#support-en)
+**[Try the demo](https://princesscirno9.github.io/FlyingClawdPet/?lang=en)** · **[Download for Windows](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · [See the app](#screens-en) · [Report an issue](https://github.com/PrincessCirno9/FlyingClawdPet/issues) · [☕ Buy me a coffee](#support-en)
 
-<img src=".github/qq-group.png" width="28" height="28" align="absmiddle" alt="Crab community icon">　**QQ group** `1139689914`　·　[Watch the film](https://raw.githubusercontent.com/PrincessCirno9/FlyingClawdPet/main/docs/media/FlyingClawdPet.mp4) · [Vertical short](https://raw.githubusercontent.com/PrincessCirno9/FlyingClawdPet/main/docs/media/FlyingClawdPet-vertical.mp4)
+<img src=".github/qq-group.png" width="28" height="28" align="absmiddle" alt="Crab community icon">　**QQ group** `1139689914`　·　[Watch on Bilibili](https://www.bilibili.com/video/BV1FK21zfEJC/) · [Vertical short](https://princesscirno9.github.io/FlyingClawdPet/?lang=en&film=vertical#film)
 
 <sub>In release assets, choose the file ending in `-Setup.exe`. The installer has no Windows Authenticode signature. Verify it against `SHA256SUMS.txt` on the same page.</sub>
 
@@ -200,7 +200,7 @@ When you code, it gets out a laptop. When Claude needs a decision, it raises a c
 
 ![The Windows app editing Pet.cs, waiting for a decision about unit tests and flagging a completed task](.github/screens/sessions-en.png)
 
-<sub>Windows app screenshots arranged side by side with sample sessions. The videos and GIFs are animated demos.</sub>
+<sub>Windows app screenshots arranged side by side with sample sessions. The landscape film includes footage from the Windows pet. The Claude sessions and window backgrounds are illustrative.</sub>
 
 The crab on the left is editing `Pet.cs`. Hover to see how much context it’s used, here **68%**. The middle crab is waiting for you to decide whether to run the tests. The one on the right has finished the docs and wants you to take a look.
 
@@ -208,7 +208,7 @@ The crab on the left is editing `Pet.cs`. Hover to see how much context it’s u
 
 Start a new Claude Code session and a little crab parachutes in. I give them different hats so I can tell which one is fixing the homepage and which one is running tests.
 
-![Crabs parachuting onto the editor and terminal](docs/media/airdrop.gif)
+![Crabs parachuting onto Claude Desktop and Claude Code CLI](docs/media/airdrop.gif)
 
 You normally get one crab per session, up to **eight on screen**. The app then reuses the longest-idle crab first. If they're all busy, sessions can share a crab.
 

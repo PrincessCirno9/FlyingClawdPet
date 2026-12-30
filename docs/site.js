@@ -30,7 +30,7 @@ function select(n) {
 }
 function labels() {
  document.documentElement.lang = english ? 'en' : 'zh-CN';
- document.title = text('Claude 桌宠 · FlyingClawdPet','FlyingClawdPet · A Claude Pet for Windows');
+ document.title = text('Claude 桌面宠物 · FlyingClawdPet','FlyingClawdPet · A Claude Pet for Windows');
  nodes.forEach(el => el.textContent=english ? el.dataset.en : el.dataset.zh);
  $('#lang').textContent=text('English','中文'); $('#lang').lang=text('en','zh');
  $('#switch').textContent=portrait?text('切回横版 ↗','Play landscape film ↗'):text('换竖版看抓鼠标 ↗','Play vertical short ↗');
@@ -106,4 +106,10 @@ $('#switch').onclick=()=>{
  movie.src=portrait?'media/FlyingClawdPet-vertical.mp4':'media/FlyingClawdPet.mp4';
  movie.play().catch(()=>{});movie.scrollIntoView({block:'center'});labels();
 };
+if (new URLSearchParams(location.search).get('film')==='vertical') {
+ portrait=true;
+ movie.closest('.screen').classList.add('vertical');
+ movie.poster='media/vertical.jpg';
+ movie.src='media/FlyingClawdPet-vertical.mp4';
+}
 labels();requestAnimationFrame(tick);
