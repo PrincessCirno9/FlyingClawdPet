@@ -6,7 +6,7 @@
 
 一只会坐在窗口边钓鱼的小螃蟹。Claude 开始写代码时，它也会掏出笔记本。需要你批准操作时，它会举起小手。双击它，就能回到对应的会话。
 
-**目前仓库只发布了项目介绍和 MIT 许可证。源码和安装包尚未发布。**
+**[下载 Windows 安装包](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · 在 Assets 里选择以 `-Setup.exe` 结尾的文件。可以用同页的 `SHA256SUMS.txt` 核对下载文件。安装包暂未签名。仓库暂未发布源代码。
 
 ### 项目是怎么来的
 
@@ -36,7 +36,7 @@
 
 A little pixel crab that fishes from the edge of a window. When Claude starts coding, your crab pulls out a laptop. When Claude needs approval, it raises a claw. Double-click the crab to return to its session.
 
-**This repository currently contains the project overview and MIT license only. The source code and installer have not been published yet.**
+**[Download for Windows](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · Under Assets, choose the file ending in `-Setup.exe`. Verify it against `SHA256SUMS.txt` on the same page. The installer is unsigned. Source code has not been published yet.
 
 ### How it started
 
