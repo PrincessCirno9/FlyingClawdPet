@@ -164,20 +164,38 @@ namespace FlyingClawd
         void TestSupport()
         {
             var usage = new SupportHistory();
-            long time = DateTime.UtcNow.Ticks;
-            for (int d = 1; d <= 20; d++) for (int m = 0; m < 120; m++) usage.Minute(d);
-            Check(usage.Days == 20 && !usage.Eligible(time), "20 active days, max one credit each day");
-            for (int i = 0; i < 29; i++) usage.Minute(21);
-            Check(!usage.Eligible(time), "29 minutes insufficient");
-            string saved = usage.ToString();
-            usage = new SupportHistory(); usage.Read(saved); usage.Minute(21);
-            Check(usage.Eligible(time) && !usage.Coffee, "21 days after restart, star first");
-            usage.Shown(time);
-            for (int d = 22; d <= 42; d++) for (int m = 0; m < 30; m++) usage.Minute(d);
-            Check(!usage.Eligible(time + 90 * TimeSpan.TicksPerDay - 1), "90 day cooldown");
-            Check(usage.Eligible(time + 90 * TimeSpan.TicksPerDay) && usage.Coffee, "coffee next");
-            usage.Enabled = false;
-            Check(!usage.Eligible(time + 365 * TimeSpan.TicksPerDay), "disabled means never");
+            int[] due = { 7, 14, 35, 56, 77 };
+            int count = 0;
+            for (int day = 1; day <= 77; day++)
+            {
+                for (int minute = 0; minute < 29; minute++) usage.Minute(day);
+                if (usage.Eligible()) throw new Exception("early reminder before 30 minutes");
+                string saved = usage.ToString();
+                usage = new SupportHistory();
+                usage.Read(saved);
+                for (int minute = 29; minute < 120; minute++) usage.Minute(day);
+                if (day != due[count])
+                {
+                    if (usage.Eligible()) throw new Exception("early reminder on day " + day);
+                    continue;
+                }
+                Check(usage.Eligible() && usage.Coffee == (count % 2 == 1), "correct reminder on active day " + day);
+                usage.Shown();
+                usage.Minute(day);
+                Check(!usage.Eligible() && usage.Days == 0, "no second credit on day " + day);
+                count++;
+            }
+            var old = new SupportHistory();
+            old.Read("1,0,11,30,7,0");
+            Check(old.Eligible() && !old.Coffee, "upgrade retains active days before first star");
+            old.Read("1,1,19,30,7,638000000000000000");
+            Check(old.Eligible() && old.Coffee, "upgrade after first star keeps coffee next");
+            old.Read("1,0,40,30,20,638000000000000000");
+            Check(!old.Eligible(), "upgrade after first pair waits 21 active days");
+            for (int i = 0; i < 30; i++) old.Minute(80);
+            Check(old.Eligible() && !old.Coffee, "gaps in usage do not reset the count");
+            old.Read("0,1,44,30,21,638000000000000000");
+            Check(!old.Eligible() && !old.Minute(45) && old.Day == 44, "old opt-out prevents prompts and counting");
             atHome = true; sayUntil = 0; quiet = false;
             hiddenFull = true;
             Check(!RecentUse(Now), "full-screen time does not count");
@@ -204,6 +222,12 @@ namespace FlyingClawd
             FindItem(Ui.T("关于 FlyingClawdPet", "About FlyingClawdPet")).DropDownItems[2].PerformClick();
             support.Enabled = true; LoadCfg();
             Check(!support.Enabled, "opt out saved to settings");
+            var about = FindItem(Ui.T("关于 FlyingClawdPet", "About FlyingClawdPet"));
+            var star = Ui.T("去 GitHub 点个 Star", "Star on GitHub");
+            bool found = false;
+            foreach (ToolStripItem item in about.DropDownItems)
+                if (item.Text == star && item.Enabled && item.Available && item.Image != null) found = true;
+            Check(found, "GitHub star link remains available with reminders off");
         }
     }
 }

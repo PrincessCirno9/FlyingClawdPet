@@ -7,37 +7,44 @@ namespace FlyingClawd
     {
         public bool Enabled = true, Coffee;
         public int Day, Minutes, Days;
-        public long LastPrompt;
+        long lastPrompt;
+        bool bothShown;
+        const int FirstInterval = 7, RepeatInterval = 21;
         public void Read(string value)
         {
             var v = value.Split(',');
-            if (v.Length != 6) return;
+            if (v.Length != 6 && v.Length != 7) return;
             Enabled = v[0] != "0";
             Coffee = v[1] == "1";
             int.TryParse(v[2], out Day);
             int.TryParse(v[3], out Minutes);
             int.TryParse(v[4], out Days);
-            long.TryParse(v[5], out LastPrompt);
+            long.TryParse(v[5], out lastPrompt);
+            // 旧版只记下一次问什么。问过且下次点星，表示已经走完一轮。
+            bothShown = v.Length == 7 ? v[6] == "1" : lastPrompt > 0 && !Coffee;
         }
         public override string ToString()
         {
-            return string.Join(",", new object[] { Enabled ? 1 : 0, Coffee ? 1 : 0, Day, Minutes, Days, LastPrompt });
+            return string.Join(",", new object[] { Enabled ? 1 : 0, Coffee ? 1 : 0, Day, Minutes, Days, lastPrompt, bothShown ? 1 : 0 });
         }
         public bool Minute(int today)
         {
             if (!Enabled || today < Day) return false;
             if (Day != today) { Day = today; Minutes = 0; }
             if (Minutes >= 30) return false;
-            if (++Minutes == 30) Days = Math.Min(21, Days + 1);
+            if (++Minutes == 30) Days = Math.Min(RepeatInterval, Days + 1);
             return Minutes % 5 == 0;
         }
-        public bool Eligible(long utcTicks)
+        public bool Eligible()
         {
-            return Enabled && Days >= 21 && Minutes >= 30 && (LastPrompt <= 0 || utcTicks - LastPrompt >= 90 * TimeSpan.TicksPerDay);
+            return Enabled && Minutes >= 30 && Days >= (bothShown ? RepeatInterval : FirstInterval);
         }
-        public void Shown(long utcTicks)
+        public void Shown()
         {
-            LastPrompt = utcTicks; Days = 0; Coffee = !Coffee;
+            if (Coffee) bothShown = true;
+            lastPrompt = DateTime.UtcNow.Ticks;
+            Days = 0;
+            Coffee = !Coffee;
         }
     }
 
@@ -72,12 +79,11 @@ namespace FlyingClawd
             if (elapsed > 75 || !RecentUse(now)) return;
             int today = (int)(DateTime.Today.Ticks / TimeSpan.TicksPerDay);
             if (support.Minute(today)) Save();
-            long time = DateTime.UtcNow.Ticks;
-            if (now < 600 || !projectOnline || !support.Eligible(time) || !CanPrompt()) return;
+            if (now < 600 || !projectOnline || !support.Eligible() || !CanPrompt()) return;
             if (trip != null || peek != 0 || hang != 0 || grip != 0 || InSand || Watching || walking ||
                 guest != null || fadeAt >= 0 || now < napUntil || todo.Count > 0 || cur != null) return;
             AskSupport(support.Coffee, now);
-            support.Shown(time);
+            support.Shown();
             Save();
         }
 
@@ -101,7 +107,7 @@ namespace FlyingClawd
         {
             if (supportUntil == 0) return false;
             if (now >= supportUntil || !support.Enabled || !CanPrompt()) { DismissSupport(); return false; }
-            string line = coffeeQuestion ? Ui.T("我在喝咖啡呢～\n也请作者喝一杯，好吗？", "My coffee is ready!\nOne for my creator, too?") : Ui.T("喜欢我吗？\n可以给我点颗星吗？", "Enjoy my company?\nGive me a star?");
+            string line = coffeeQuestion ? Ui.T("我在喝咖啡呢～\n也请作者喝一杯，好吗？", "My coffee is ready!\nOne for my creator, too?") : Ui.T("喜欢我吗？\n去 GitHub 点个 Star 吧！", "Enjoy my company?\nStar me on GitHub?");
             bubble.Put(line, coffeeQuestion ? "heart" : "done", cx, bottom, dpi, HomeScreen().WorkingArea,
                 false, Ui.T("点气泡去 GitHub · 右键收起", "Open GitHub · Right-click to hide"), true);
             return true;

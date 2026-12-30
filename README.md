@@ -6,17 +6,27 @@
 
 ![Claude Pet · FlyingClawdPet](docs/media/hero.gif)
 
-我本来只想在桌面上看一眼 Claude 的上下文。后来多开了几个会话，回头一看，一只在跑测试，一只在刷手机，还有一只坐在我的编辑器上钓鱼。
+**一只住在窗口边的像素小螃蟹，帮你看着 Claude Desktop 和 Claude Code 的会话。**
 
-**[▶ 看 52 秒横版](https://raw.githubusercontent.com/PrincessCirno9/FlyingClawdPet/main/docs/media/FlyingClawdPet.mp4)**　·　**[手机看 29 秒竖版](https://raw.githubusercontent.com/PrincessCirno9/FlyingClawdPet/main/docs/media/FlyingClawdPet-vertical.mp4)**
+你在写代码，它也抱着笔记本敲。需要你做决定，它会举起小钳子。双击它就能回到对应的会话。有时你忙了半天，回头却发现它在编辑器上钓鱼。
 
-<sub>用项目里的桌宠动画和示例会话演示。支持 Windows 上的 Claude Desktop Code 会话和 Claude Code CLI。</sub>
+**[下载 Windows 安装包](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)**　·　[看实际界面](#screens)　·　[问题反馈](https://github.com/PrincessCirno9/FlyingClawdPet/issues)　·　[☕ 请作者喝杯咖啡](#support)
 
-**[下载 Windows 安装包](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)**　·　[问题反馈](https://github.com/PrincessCirno9/FlyingClawdPet/issues)　·　[☕ 请作者喝杯咖啡](#support)
+<a href="#community"><img src=".github/qq-group.png" width="28" height="28" align="absmiddle" alt="小螃蟹交流群头像"></a>　**QQ 交流群**　`1139689914`　 ·　[看横版短片](https://raw.githubusercontent.com/PrincessCirno9/FlyingClawdPet/main/docs/media/FlyingClawdPet.mp4)　·　[手机看竖版](https://raw.githubusercontent.com/PrincessCirno9/FlyingClawdPet/main/docs/media/FlyingClawdPet-vertical.mp4)
 
-在 Assets 里选择以 `-Setup.exe` 结尾的文件。安装包没有 Windows Authenticode 签名，可用同页的 `SHA256SUMS.txt` 核对下载文件。
+<sub>在 Releases 的 Assets 里下载以 `-Setup.exe` 结尾的文件。安装包没有 Windows Authenticode 签名，可用同页的 `SHA256SUMS.txt` 核对。</sub>
 
-### 我开了八个会话，桌面开始闹蟹灾
+<a name="screens"></a>
+
+### 哪个会话在等我？
+
+![桌宠的实际界面，从左到右为修改 Pet.cs、等待确认是否运行单元测试、提醒查看结果](.github/screens/sessions-zh.png)
+
+<sub>Windows 桌宠界面截图拼图，使用示例会话。短片和动图是动画演示。</sub>
+
+左边正在改 `Pet.cs`，鼠标停上去就能看到上下文用了 **68%**。中间那只在等你决定要不要跑测试。右边的文档已经改好了，它正等着你去看。
+
+### 开到第八个会话，桌面开始闹蟹灾
 
 每开一个新的 Claude Code 会话，就有一只小螃蟹撑着降落伞落到桌面。给它们戴上不同的帽子，哪只在改首页，哪只在跑测试，久了你就认得了。
 
@@ -79,7 +89,9 @@ Claude 还在写代码，它可能先把笔记本合上，拿块饼干、刷一�
 右键选 **服装**，给它固定一顶、随机换一顶，或者干脆不戴。**做个动作** 可以点播当前场景适合的动作。冬天会堆雪人、滑冰，12 月 31 日到 1 月 2 日还会玩仙女棒。
 
 <details>
-<summary><b>右键菜单、番茄钟和托盘</b></summary>
+<summary><b>展开看实际菜单 · 换装、番茄钟和托盘</b></summary>
+
+![Windows 桌宠右键菜单、帽子列表、专注倒计时和关于菜单](.github/screens/controls-zh.png)
 
 - **大小与安静模式**　支持 1–6 倍像素大小。想让它少跑两步就选“安静点”，工作提醒还在。
 - **番茄钟和提醒**　在主宠或托盘设置 25 / 50 分钟专注，结束后休息 5 分钟。也能单独设 10 / 30 / 60 分钟后的提醒。
@@ -92,7 +104,24 @@ Claude 还在写代码，它可能先把笔记本合上，拿块饼干、刷一�
 
 没有 Claude 也能把它当普通桌宠玩。要跟踪工作，使用本机 Claude Desktop 的 Code 会话或 Claude Code CLI。安装到 `%USERPROFILE%\FlyingClawd`，勾选“接上 Claude Code”会写入 4 条提醒钩子，已有设置会先备份。钩子的参数需要 Claude Code 2.1.139 或更高版本。卸载时会移除本程序添加的钩子。
 
-这是第一版，我会继续更新。你想让它学会什么新动作？[来告诉我](https://github.com/PrincessCirno9/FlyingClawdPet/issues)。
+<details>
+<summary>展开看 Windows 安装界面</summary>
+
+![安装选项，包含 Claude Code 会话提醒与开机启动](.github/screens/setup-zh.png)
+
+</details>
+
+<a name="community"></a>
+
+### 一起养螃蟹
+
+<img src=".github/qq-group.png" width="80" height="80" align="left" alt="戴皇冠的小螃蟹">
+
+**QQ 交流群　`1139689914`** · 在 QQ 里搜索群号加入。
+
+你给它戴了哪顶帽子？还想让它学会什么动作？欢迎来群里晒图、聊想法。遇到问题可以[提交反馈](https://github.com/PrincessCirno9/FlyingClawdPet/issues)，附上版本号和复现步骤。发图前记得遮住会话内容。
+
+<br clear="left">
 
 ### 项目是怎么来的
 
@@ -130,7 +159,16 @@ Claude 还在写代码，它可能先把笔记本合上，拿块饼干、刷一�
   <sub>微信扫一扫 · 点击图片可放大</sub>
 </p>
 
-你的支持能帮我继续画新动作、添新帽子、修复小问题。**赞赏完全自愿，所有功能和后续更新永久免费。** 谢谢你给这只小螃蟹留了个桌面上的位置。🦀
+你的支持能帮我继续画新动作、添新帽子、修复小问题。**赞赏完全自愿，所有功能和后续更新永久免费。** 谢谢你在桌面上给这只小螃蟹留了个位置。🦀
+
+<details>
+<summary>小螃蟹什么时候会问我要不要点 Star？</summary>
+
+每天使用满 30 分钟算一个活跃日。前 7 个活跃日后，它会问你愿不愿意点一颗 Star。再过 7 个活跃日，它会端起咖啡。之后两种提醒每隔 21 个活跃日轮流出现。只在空闲时提醒，右键气泡就能收起。
+
+在 **关于 FlyingClawdPet** 里可以关闭「偶尔提醒支持作者」。即使关了提醒，「去 GitHub 点个 Star」也一直都在。
+
+</details>
 
 ### 致谢与许可
 
@@ -144,15 +182,25 @@ Claude 还在写代码，它可能先把笔记本合上，拿块饼干、刷一�
 
 ![Claude Pet · FlyingClawdPet](docs/media/hero-en.gif)
 
-All I wanted was a quick peek at Claude's context usage. A few sessions later, one crab was running tests, another was scrolling on its phone, and a third was fishing off the edge of my editor.
+**A tiny pixel crab that keeps an eye on your Claude Desktop and Claude Code sessions on Windows.**
 
-**[▶ Watch the 52-second film](https://raw.githubusercontent.com/PrincessCirno9/FlyingClawdPet/main/docs/media/FlyingClawdPet.mp4)**　·　**[29-second vertical short](https://raw.githubusercontent.com/PrincessCirno9/FlyingClawdPet/main/docs/media/FlyingClawdPet-vertical.mp4)**
+When you code, it gets out a laptop. When Claude needs a decision, it raises a claw. Double-click the crab to return to its session. Sometimes, while you’re hard at work, you’ll catch it fishing off the edge of your editor.
 
-<sub>Animated demos with sample sessions and Chinese captions. Supports local Claude Desktop Code sessions and Claude Code CLI on Windows.</sub>
+**[Download for Windows](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · [See the app](#screens-en) · [Report an issue](https://github.com/PrincessCirno9/FlyingClawdPet/issues) · [☕ Buy me a coffee](#support-en)
 
-**[Download for Windows](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · [Report an issue](https://github.com/PrincessCirno9/FlyingClawdPet/issues) · [☕ Buy me a coffee](#support-en)
+<img src=".github/qq-group.png" width="28" height="28" align="absmiddle" alt="Crab community icon">　**QQ group** `1139689914`　·　[Watch the film](https://raw.githubusercontent.com/PrincessCirno9/FlyingClawdPet/main/docs/media/FlyingClawdPet.mp4) · [Vertical short](https://raw.githubusercontent.com/PrincessCirno9/FlyingClawdPet/main/docs/media/FlyingClawdPet-vertical.mp4)
 
-Under Assets, choose the file ending in `-Setup.exe`. The installer does not have a Windows Authenticode signature. Verify it against `SHA256SUMS.txt` on the same page.
+<sub>In release assets, choose the file ending in `-Setup.exe`. The installer has no Windows Authenticode signature. Verify it against `SHA256SUMS.txt` on the same page.</sub>
+
+<a name="screens-en"></a>
+
+### Which session needs me?
+
+![The Windows app editing Pet.cs, waiting for a decision about unit tests and flagging a completed task](.github/screens/sessions-en.png)
+
+<sub>Windows app screenshots arranged side by side with sample sessions. The videos and GIFs are animated demos.</sub>
+
+The crab on the left is editing `Pet.cs`. Hover to see how much context it’s used, here **68%**. The middle crab is waiting for you to decide whether to run the tests. The one on the right has finished the docs and wants you to take a look.
 
 ### Eight sessions later, my desktop was full of crabs
 
@@ -215,7 +263,9 @@ Clicking an idle crab can put it in watch mode. There's a 35% chance it starts c
 Right-click **Hats** to pick one, shuffle or go bareheaded. The **Actions** menu offers moves that suit the current spot. Watch for snowmen and ice skating in winter, and sparklers from December 31 through January 2.
 
 <details>
-<summary><b>Tray controls, focus timer and reminders</b></summary>
+<summary><b>See the menus · Hats, focus timer and tray controls</b></summary>
+
+![The Windows menus for hats, focus sessions and app settings](.github/screens/controls-en.png)
 
 - Choose 1–6× pixel size. Quiet mode cuts back on wandering while keeping work alerts.
 - Set a 25- or 50-minute focus timer with a five-minute break, or a reminder in 10, 30 or 60 minutes.
@@ -228,7 +278,16 @@ Right-click **Hats** to pick one, shuffle or go bareheaded. The **Actions** menu
 
 The pet works on its own without Claude. For session tracking, use local Claude Desktop Code sessions or Claude Code CLI. Setup installs to `%USERPROFILE%\FlyingClawd`. Connecting Claude Code adds four notification hooks after backing up existing settings. Hook arguments require Claude Code 2.1.139 or later. Uninstalling removes the hooks added by the app.
 
-This is the first release series. I'll keep updating it. [What should the crab learn next?](https://github.com/PrincessCirno9/FlyingClawdPet/issues)
+<details>
+<summary>See the Windows installer</summary>
+
+![Windows installation options](.github/screens/setup-en.png)
+
+</details>
+
+### Meet the community
+
+Search QQ for group `1139689914` to share a screenshot or suggest a new move. You can also [report an issue](https://github.com/PrincessCirno9/FlyingClawdPet/issues). Include your app version and steps to reproduce the problem. Hide private session details in screenshots.
 
 ### How it started
 
@@ -267,6 +326,15 @@ While your code runs, the little crab takes a coffee break. If it’s made you s
 </p>
 
 Your support helps me draw new moves, make tiny hats and fix bugs. **Tips are entirely optional.** Every feature and future update stays free for everyone. Thanks for giving this little crab a home on your desktop. 🦀
+
+<details>
+<summary>When will my crab ask for a Star?</summary>
+
+Each day with at least 30 minutes of activity counts once. After 7 active days, your crab may ask for a Star. After 7 more, it may ask for coffee. The two prompts then alternate every 21 active days, only during idle moments. Right-click to dismiss one.
+
+To turn them off, uncheck **Occasional support requests** under **About FlyingClawdPet**. **Star on GitHub** stays available either way.
+
+</details>
 
 ### Credits and license
 

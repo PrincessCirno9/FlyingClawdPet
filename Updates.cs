@@ -182,7 +182,7 @@ namespace FlyingClawd
             about.DropDownItems.Add(Item(Ui.T("查看 GPL-3.0 许可", "View GPL-3.0 license"), false, () => {
                 using (var dialog = LicenseDialog()) dialog.ShowDialog();
             }));
-            about.DropDownItems.Add(Item(Ui.T("项目主页", "Project home"), false, () => Visit(Project.Home)));
+            about.DropDownItems.Add(Img(Item(Ui.T("去 GitHub 点个 Star", "Star on GitHub"), false, () => Visit(Project.Home)), Ico("done")));
             about.DropDownItems.Add(Item(Ui.T("问题反馈", "Report an issue"), false, () => Visit(Project.Home + "/issues")));
         }
 
