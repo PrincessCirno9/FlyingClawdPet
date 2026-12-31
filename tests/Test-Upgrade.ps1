@@ -17,7 +17,7 @@ $fake = (Get-Content (Join-Path $project 'Project.cs') -Raw).Replace('Version = 
 Set-Content "$root\Project.cs" $fake -Encoding utf8
 Push-Location $project
 try {
-    & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /define:UPGRADE_TEST /target:exe /main:FlyingClawd.UpgradeClient /codepage:65001 /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Core.dll /resource:art.txt,art.txt /resource:LICENSE,LICENSE /resource:update-public-key.txt,update.pub "/out:$exe" Fly.cs Pet.cs Activity.cs Tray.cs "$root\Project.cs" Language.cs Updates.cs OneClick.cs Support.cs PetCard.cs tests\UpgradeClient.cs
+    & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /define:UPGRADE_TEST /target:exe /main:FlyingClawd.UpgradeClient /codepage:65001 /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Core.dll /resource:art.txt,art.txt /resource:LICENSE,LICENSE /resource:update-public-key.txt,update.pub "/out:$exe" Fly.cs Pet.cs Activity.cs Scene.cs AgentPets.cs Dialogue.cs Tray.cs "$root\Project.cs" Language.cs Updates.cs OneClick.cs Support.cs PetCard.cs tests\UpgradeClient.cs
     if ($LASTEXITCODE -ne 0) { throw 'Failed to compile disposable client' }
     Copy-Item $exe $un
     $baseline = (Get-FileHash $exe).Hash

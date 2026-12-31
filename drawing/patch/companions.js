@@ -1,11 +1,14 @@
 // Action ideas credited to Clawd 400 by 风花叶 (CC BY 4.0). See README.md.
 // Original pixel choreography for the owner's desktop sprite. The standing silhouette
 // is 24×16 including two 4×4 hands. The same foot line and hat anchors as art.js.
-module.exports = (A, { blank, rect, B, D, K }) => {
+module.exports = (A, { blank, rect, body:rawBody, B, D, K }) => {
   const colors = { B, D, K, X:'30302e', N:'5e5d59', G:'8b8b8b', W:'faf9f5',
     C:'ebdbbc', S:'d2d1c7', Y:'f2b84b', T:'c98a2e', R:'c6413f', P:'e79ab0',
     J:'2f4a7c', U:'6a9bcc', I:'c2d9f0', V:'9ec5f4', L:'7a9a5b', M:'9c4a2e', Z:'5a3a22' };
+  const festivals=require('./festivals.js');
+  Object.assign(colors,festivals.colors);
   const names=[], loops={};
+  const stage=require('./stage.js');
   const wave=(i,n)=>Math.sin(i*2*Math.PI/n), round=Math.round;
   function add(name, count, ms, draw, hat, loop){
     const frames = A[name]=[];
@@ -46,6 +49,12 @@ module.exports = (A, { blank, rect, B, D, K }) => {
         }
         const edge=Math.min(i,count-1-i);
         const drawFrame={box,stamp,star,line,crab,hand};
+        if(i===2 && !j && stage.shared[name]){
+          // Capture a complete resting object without the crab's hands, notes or effects.
+          draw({...drawFrame,crab:()=>{},hand:()=>{},rest:true},0,count-4,0,0);
+          frames.rest=q.map(row=>row.slice());
+          for(const row of q)row.fill(null);
+        }
         if(!edge)crab();
         else if(edge===1)crab({bob:1,shut:true});
         else draw(drawFrame,i-2,count-4,Math.min(time,count-5-time),time);
@@ -65,6 +74,7 @@ module.exports = (A, { blank, rect, B, D, K }) => {
         }
       }
     }
+    if(!loop)stage.prepare(name,frames,{blank,rect,body:rawBody,B,D,K});
   }
   // Work. Information on props is decorative, never copied from a transcript.
   add('logs',26,108,({box,crab,hand},i,n,e,u)=>{
@@ -201,9 +211,9 @@ module.exports = (A, { blank, rect, B, D, K }) => {
     hand(35+round(3*reach),24+round(reach*(y-27)));
   });
   add('fishbowl',28,112,({box,crab,stamp},i,n,e,u)=>{
-    const x=round(44+3*wave(u,24)), y=29+round(wave(u,12));
+    const x=round(45+3*wave(u,24)), y=29+round(wave(u,12));
     crab({x:x<44?0:1,y:1,shut:i===15});
-    stamp(38,22,['..UUUUUUUUUUUU..','...U........U...','..U..........U..','.U............U.','UIIIIIIIIIIIIIIU','UIVVVVVVVVVVVVIU','UIVVVVVVVVVVVVIU','UIVVVVVVVVVVVVIU','UIVVVVVVVVVVVVIU','.UVVVVVVVVVVVVU.','.UVVVVVVVVVVVVU.','..UVVVVVVVVVVU..','...UYYYYYYYYU...','....UUUUUUUU....','...JJJJJJJJJJ...']);
+    stamp(39,22,['..UUUUUUUUUUUU..','...U........U...','..U..........U..','.U............U.','UIIIIIIIIIIIIIIU','UIVVVVVVVVVVVVIU','UIVVVVVVVVVVVVIU','UIVVVVVVVVVVVVIU','UIVVVVVVVVVVVVIU','.UVVVVVVVVVVVVU.','.UVVVVVVVVVVVVU.','..UVVVVVVVVVVU..','...UYYYYYYYYU...','....UUUUUUUU....','...JJJJJJJJJJ...']);
     const dir=i>=6&&i<18?-1:1;
     box('R',x,y,4,3);box('Y',x+1,y-1,2);box('Y',x+(dir===1?-2:4),y,2,3);
     box('X',x+(dir===1?3:0),y);box('W',x+1,26-Math.floor((u*1.4)%3));
@@ -284,5 +294,6 @@ module.exports = (A, { blank, rect, B, D, K }) => {
   },'grad');
   require('./pastimes.js')(add,wave,round);
   require('./diversions.js')(add,wave,round);
+  festivals.moves(add,wave,round);
   return {names,loops};
 };

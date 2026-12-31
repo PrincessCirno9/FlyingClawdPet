@@ -146,6 +146,7 @@ namespace FlyingClawd
         void ResetActivity()
         {
             Cue = null; reads = 0; edited = commandId = ""; completed.Clear();
+            ForegroundAgents.Clear();
             writes = 0; chartStep = -1;
             readBack = toolStarted = commandShown = hourglassShown = false;
         }
@@ -154,6 +155,9 @@ namespace FlyingClawd
         {
             if (history || !Working) return;
             double now = Pet.Now;
+            if(!HasAgentHooks && (name=="Agent" || name=="Task") && id.Length>0 &&
+                !true.Equals(Get(input,"run_in_background")))
+                ForegroundAgents[id]=new AgentCall { Earliest=now+.65,Identity=Signal.Clip(Str(input,"resume"),120) };
             if (!toolStarted && now - Start >= 12) Cue = "idea";
             toolStarted = true;
             string path = Str(input,"file_path");
@@ -253,7 +257,9 @@ namespace FlyingClawd
             {"burger",new Ui.Phrase("叠汉堡","Stack a burger")}, {"violin",new Ui.Phrase("拉小提琴","Play violin")},
             {"umbrella",new Ui.Phrase("给小苗撑伞","Shelter a seedling")}, {"channels",new Ui.Phrase("电视换台","Switch channels")},
             {"steamer",new Ui.Phrase("揭蒸笼","Open a steamer")}, {"balloon",new Ui.Phrase("牵爱心气球","Heart balloon")},
-            {"lantern",new Ui.Phrase("放孔明灯","Sky lantern")}, {"tumbleweed",new Ui.Phrase("风滚草路过","Tumbleweed")}
+            {"lantern",new Ui.Phrase("放孔明灯","Sky lantern")}, {"tumbleweed",new Ui.Phrase("风滚草路过","Tumbleweed")},
+            {"ingot",new Ui.Phrase("捧金元宝","Offer a gold ingot")}, {"gift",new Ui.Phrase("拆圣诞礼物","Open a present")},
+            {"fireworks",new Ui.Phrase("放跨年烟花","New Year fireworks")}
         };
         internal static void RegisterCompanions(Dictionary<string,Ui.Phrase> names)
         {
@@ -307,6 +313,12 @@ namespace FlyingClawd
             if (!CompanionCatalog.CompanionNames.ContainsKey(name)) return true;
             if (LedgeOnly(name) && (perch == IntPtr.Zero || grip > 0)) return false;
             if (GroundOnly(name) && perch != IntPtr.Zero) return false;
+            Anim action=Art.Anims[name];
+            if(action.Scene!=null)
+            {
+                Prop item; bool right;
+                return ChooseStation(action,out item,out right);
+            }
             Rectangle area = HomeScreen().WorkingArea;
             double x = HomePx(), y = Home().Y * F;
             int margin = name == "juggle" ? 22 : NeedsRoomOnLeft(name) ? 27 : 14;
@@ -348,7 +360,7 @@ namespace FlyingClawd
         static bool NeedsRoomOnLeft(string name)
         {
             return name=="wish" || name=="tumbleweed" || name=="skipRope" || name=="meditate" ||
-                name=="blush" || name=="fireflies";
+                name=="blush" || name=="fireflies" || name=="fireworks";
         }
         void BeginFocus(int minutes)
         {
@@ -383,7 +395,19 @@ namespace FlyingClawd
         void AddBreaks(List<string> pool, double now, int month)
         {
             double idle = now - lastActive;
+            // A nearby idle pet gets a chance to use an existing item before it fades.
+            if(idle>=6)foreach(Prop item in Prop.All)
+            {
+                if(item.Motion==null || !item.Free || !SameSurface(item) || !Ready(item.Motion.Name,now,300))continue;
+                Prop nearest; bool right;
+                if(ChooseStation(item.Motion,out nearest,out right) && nearest==item)
+                    pool.AddRange(new[]{item.Motion.Name,item.Motion.Name});
+            }
             if (idle >= 20 && perch != IntPtr.Zero && now - movedAt >= 20 && Ready("fishbowl",now,300)) pool.Add("fishbowl");
+            // Each festive outfit can show off its own trick year-round.
+            if (idle >= 20)
+                foreach(string move in new[]{"ingot","gift","fireworks"})
+                    if(Ready(move,now,180) && CanShowProp(move))pool.Add(move);
             if (idle >= 45 && Ready("jelly",now,300)) pool.Add("jelly");
             if (idle >= 45 && Ready("pancake",now,300)) pool.Add("pancake");
             if (idle >= 60 && Ready("juggle",now,300)) pool.Add("juggle");

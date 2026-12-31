@@ -118,3 +118,25 @@ html[lang="en"] #actions h2 span+span{margin-left:.22em}
 .batchTabs [aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .batchTabs [aria-pressed=false]:hover{background:#ffcf9f}
 @media(max-width:650px){.batchTabs{gap:6px}.batchTabs button{font-size:12px;line-height:1.5;padding:6px 2px;flex:1}.batchTabs button:before{display:block;margin-right:0}}
+
+#agents,#sharing{border-bottom:1px solid var(--line)}
+.sharingLayout{display:grid;grid-template-columns:61% 1fr;gap:38px;align-items:center}
+.sharedPlayer{border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#f7f0df;box-shadow:5px 5px var(--ink)}
+.sharedStage{aspect-ratio:2.9;position:relative;background:#c6e5f5 url(media/sky.png) center/cover;image-rendering:pixelated;border-bottom:3px solid var(--ink)}
+#shareCanvas{position:absolute;left:0;bottom:0;width:100%;height:auto;image-rendering:pixelated}
+#sharePhase,#agentPhase{position:absolute;top:7%;left:50%;transform:translateX(-50%);white-space:nowrap;border:2px solid var(--ink);border-radius:6px;box-shadow:2px 2px var(--ink);font-size:clamp(12px,1.2vw,15px);font-weight:650;padding:3px 12px;background:var(--paper)}
+#shareOptions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+#shareOptions button{border:1px solid var(--ink);border-radius:6px;padding:4px 12px;font-weight:650;font-size:15px}
+#shareOptions [aria-pressed=true]{background:#ffcf9f;box-shadow:2px 2px var(--ink)}
+#agentCanvas{position:absolute;width:100%;height:auto;bottom:0;transform:translateY(3.125%);left:0;image-rendering:pixelated}
+#agentPhase{z-index:1}
+#agents .sharedStage{aspect-ratio:2.35}
+.sharingText p+p{margin-top:12px}
+#actionGrid.festive{grid-template-columns:repeat(3,minmax(0,1fr))}
+.spotlight.night{background:#1c3544 radial-gradient(ellipse at bottom,#344a61,transparent 90%)}
+#actionGrid.festive canvas{width:100%}
+#actionGrid.festive button{padding:12px 0}
+@media(max-width:540px){#agents .sharedStage{aspect-ratio:2.05}}
+.sharingText small{line-height:1.6; margin-top:12px}
+@media(max-width:990px){.sharingLayout{grid-template-columns:1fr;gap:24px}.sharedPlayer{max-width:780px}.sharedStage{aspect-ratio:2.65}}
+@media(max-width:540px){.sharedStage{aspect-ratio:2.2}#sharePhase,#agentPhase{top:11%;padding:2px 8px}#shareOptions button{font-size:14px;padding:4px 10px}}

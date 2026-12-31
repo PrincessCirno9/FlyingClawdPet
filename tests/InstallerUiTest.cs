@@ -59,15 +59,24 @@ namespace FlyingClawdSetup
                 bool created;
                 string original = "{\"hooks\":{\"PreCompact\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"other.exe\"}]}]},\"keep\":true}";
                 File.WriteAllText(Where.Settings,original);
-                string note = Hooks.Change(true,false,out created,true);
+                string note = Hooks.Change(true,false,out created,Hooks.Selection.Compact);
                 string merged = File.ReadAllText(Where.Settings);
                 Verify(!created && note == "" && merged.Contains("other.exe") && merged.Contains("precompact") &&
                     merged.Contains("postcompact") && !merged.Contains("UserPromptSubmit") && !merged.Contains("SessionEnd"),
                     "upgrade opt-in only adds the two compaction hooks");
-                Verify(Hooks.Change(true,false,out created,true)=="" && merged == File.ReadAllText(Where.Settings),
+                Verify(Hooks.Change(true,false,out created,Hooks.Selection.Compact)=="" && merged == File.ReadAllText(Where.Settings),
                     "compaction hook opt-in is idempotent");
                 Verify(Hooks.Change(false,false,out created)=="" && Json.Flat(Json.Parse(original)) == Json.Flat(Json.Parse(File.ReadAllText(Where.Settings))),
                     "uninstall preserves other compaction handlers");
+                Verify(Hooks.Change(true,false,out created,Hooks.Selection.Agents)=="","connect subagents on an existing install");
+                string connected = File.ReadAllText(Where.Settings);
+                Verify(connected.Contains("SubagentStart") && connected.Contains("SubagentStop") &&
+                    connected.Contains("agent-start") && connected.Contains("agent-stop") && connected.Contains("other.exe") &&
+                    !connected.Contains("UserPromptSubmit") && !connected.Contains("precompact") &&
+                    Hooks.Change(true,false,out created,Hooks.Selection.Agents)=="" && connected==File.ReadAllText(Where.Settings),
+                    "opt-in only adds two subagent hooks once");
+                Verify(Hooks.Change(false,false,out created)=="" && Json.Flat(Json.Parse(original))==Json.Flat(Json.Parse(File.ReadAllText(Where.Settings))),
+                    "subagent opt-in uninstalls independently");
                 Ui.Select(Ui.Auto);
                 using (var box = new Box(false))
                 {

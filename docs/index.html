@@ -8,13 +8,13 @@
 <meta property="og:title" content="Claude 桌面宠物 · FlyingClawdPet">
 <meta property="og:image" content="https://princesscirno9.github.io/FlyingClawdPet/media/cover.jpg">
 <meta name="theme-color" content="#fffaf0">
-<link rel="icon" href="media/crab.png"><link rel="stylesheet" href="style.css?v=108">
-<script defer src="poses.js"></script><script defer src="action-data.js?v=108"></script><script defer src="site.js"></script><script defer src="action-gallery.js?v=108"></script>
+<link rel="icon" href="media/crab.png"><link rel="stylesheet" href="style.css?v=109">
+<script defer src="poses.js"></script><script defer src="action-data.js?v=109"></script><script defer src="site.js"></script><script defer src="action-gallery.js?v=109"></script><script defer src="sharing.js?v=109"></script>
 </head>
 <body>
 <header><div class="bar wrap">
 <a class="brand" href="./"><img width="36" height="24" src="media/crab.png" alt="">FlyingClawdPet</a>
-<nav><a href="#try" data-en="Try it">逗逗它</a><a href="#actions" data-en="60 new moves">60 个新动作</a><a href="#film" data-en="Watch">看短片</a><a href="#guide" data-en="Guide">怎么玩</a><a href="https://github.com/PrincessCirno9/FlyingClawdPet">GitHub ↗</a></nav>
+<nav><a href="#try" data-en="Try it">逗逗它</a><a href="#actions" data-en="63 moves">63 个动作</a><a href="#film" data-en="Watch">看短片</a><a href="#guide" data-en="Guide">怎么玩</a><a href="https://github.com/PrincessCirno9/FlyingClawdPet">GitHub ↗</a></nav>
 <button id="lang" type="button" lang="en">English</button>
 </div></header>
 <main>
@@ -25,7 +25,7 @@
 <p data-en="Open a Claude session and a little crab parachutes in. Hover to check context, double-click to pick up where you left off. It has a coffee break while you wait.">新开一个 Claude 会话，桌上就空降一只小螃蟹。鼠标放上去看上下文，双击接着聊。等代码跑完的工夫，它可能已经喝了三杯咖啡。</p>
 <div class="cta"><a class="primary" href="https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M1 4l9-1v8H1zM12 2.8L23 1v10H12zM1 13h9v8l-9-1zM12 13h11v10l-11-1.8z"/></svg><span data-en="Get it for Windows">下载 Windows 版</span></a><a href="#film" class="play"><span aria-hidden="true">▶</span> <b data-en="Watch the film">看它摸鱼</b></a></div>
 <small data-en="Free forever · Open source · Chinese and English">永久免费　·　开源　·　中文 / English</small>
-<a class="newlink" href="#actions" data-en="Try 60 moves, from blanket naps to feeding birds ↓">盖被子、喂小鸟，点播 60 个新动作 ↓</a>
+<a class="newlink" href="#agents" data-en="See who turns up when Claude calls for help ↓">Claude 喊帮手的时候，桌上会多出谁？ ↓</a>
 </div>
 <div class="demo">
 <div class="rail"><span class="dots"><i></i><i></i><i></i></span><span data-en="Try the demo">桌面小剧场</span><button id="pause" type="button" aria-label="暂停动画">Ⅱ</button></div>
@@ -52,13 +52,63 @@
 <div><h3 data-en="Hover to check context">鼠标一停，上下文还剩多少？</h3><p data-en="See estimated context use and cache time from local activity. When the limit is known, expect a heads-up at 85% and 95%.">它会根据本机记录估算上下文用量和缓存剩余时间。能读到上限时，用到 85% 和 95% 各提醒一次。</p></div>
 <div><h3 data-en="Closed your terminal?">终端关了，螃蟹还在。</h3><p data-en="Double-click to try resuming a CLI session used within the past hour, in its original folder. Desktop crabs try to reopen the matching Code session.">最近一小时用过的 CLI 会话，关掉窗口后双击还能尝试在原目录接着聊。Desktop 的小螃蟹会尝试跳回对应的 Code 会话。</p></div>
 </div></div></section>
+<section class="wrap" id="agents">
+  <div class="eyebrow" data-en="SUBAGENTS  /  TINY HELPERS">子 Agent　/　小小帮手</div>
+  <h2 data-en="A little crab for every helper.">大螃蟹喊来小帮手。</h2>
+  <div class="sharingLayout">
+    <div class="sharedPlayer">
+      <div class="sharedStage">
+        <output id="agentPhase"></output>
+        <canvas width="784" height="256" id="agentCanvas" aria-label="两只小帮手，一个留下，一个回家 / Two helpers, one stays and one goes home"></canvas>
+      </div>
+      <div class="player">
+        <button type="button" id="agentPlay"></button>
+        <input id="agentTime" type="range" min="0" value="0" step="1" aria-label="小帮手演示进度 / Helper timeline">
+        <button type="button" id="agentReplay" data-en="Replay">重播</button>
+      </div>
+    </div>
+    <div class="sharingText">
+      <p data-en="Each subagent gets a tiny crab. It can wander off, and you can drag it away. Click it once to return to its parent session.">每个子 Agent 都有一只小螃蟹。它会自己溜达，也能让你拎到别处。无论跑了多远，点它一下，就能找回对应的主会话。</p>
+      <p data-en="After work it stays for five minutes. Call the same helper back and it stays on. Otherwise it hops home and vanishes in a puff.">干完活它会再待 5 分钟。像右边这只，再叫它帮忙就接着干。左边那只等够了，就蹦回大螃蟹身边，噗，收工！</p>
+      <small data-en="This demo skips the five-minute wait. After an upgrade, choose About → Connect subagent hooks for start and stop events. Without them, only some foreground tasks are visible.">演示快进了 5 分钟的等待。旧版升级后，在「关于 FlyingClawdPet → 接入子 Agent 提醒」启用开始和结束提醒。未接入时只能识别部分前台任务。</small>
+    </div>
+  </div>
+</section>
+<section class="wrap" id="sharing">
+  <div class="eyebrow" data-en="TAKING TURNS  /  FOUR SHARED PROPS">轮到我啦　/　四种共享道具</div>
+  <h2 data-en="One piano. Two players.">你弹完了？那换我来。</h2>
+  <div class="sharingLayout">
+    <div class="sharedPlayer">
+      <div class="sharedStage">
+        <output id="sharePhase"></output>
+        <canvas width="784" height="168" id="shareCanvas" aria-label="两只桌宠轮流使用道具 / Two crabs sharing one prop"></canvas>
+      </div>
+      <div class="player">
+        <button type="button" id="sharePlay"></button>
+        <input id="shareTime" type="range" min="0" value="0" step="1" aria-label="共享道具进度 / Sharing timeline">
+        <button type="button" id="shareReplay" data-en="Replay">重播</button>
+      </div>
+    </div>
+    <div class="sharingText">
+      <div id="shareOptions" role="group" aria-label="道具 / Shared prop">
+        <button type="button" data-prop="piano" data-en="Piano">钢琴</button>
+        <button type="button" data-prop="channels" data-en="TV">电视</button>
+        <button type="button" data-prop="fishbowl" data-en="Fishbowl">鱼缸</button>
+        <button type="button" data-prop="dj" data-en="DJ deck">打碟机</button>
+      </div>
+      <p data-en="The first crab leaves the prop in place. A nearby crab can walk up and use it next. They need to be on the same desktop floor or window ledge. After about 80 idle seconds the prop vanishes in a puff of smoke.">第一只用完，道具先留在原地。同一块屏幕底边或同一扇窗沿上，附近的小螃蟹可以走过来接着用。约 80 秒没人再用，道具才会噗地一声化成一团小烟。</p>
+      <small data-en="Rendered by the app. The demo skips the idle wait. Fishbowls need a window ledge. DJ decks need a baseball cap.">取自程序渲染的画面，演示跳过了闲置等待。鱼缸需要窗沿，打碟机需要棒球帽。动画没有音效。</small>
+    </div>
+  </div>
+</section>
 <section class="wrap" id="actions">
-<div class="eyebrow" data-en="60 NEW MOVES  /  CLICK TO PLAY">60 个新动作　/　点一个看看</div>
+<div class="eyebrow" data-en="63 MOVES  /  CLICK TO PLAY">63 个动作　/　点一个看看</div>
 <h2><span data-en="What’s your crab ">等 Claude 的时候，</span><span data-en="up to?">它在忙什么？</span></h2>
 <div class="batchTabs" role="group" aria-label="动作集 / Collections">
   <button type="button" data-batch="1" data-range="01–20" data-en="Blanket naps">盖被子睡觉</button>
   <button type="button" data-batch="2" data-range="21–40" data-en="Feeding birds">窗沿喂小鸟</button>
   <button type="button" data-batch="3" data-range="41–60" data-en="Kite flying">窗沿放风筝</button>
+  <button type="button" data-batch="4" data-range="61–63" data-en="Festive hats">节日装扮</button>
 </div>
 <div class="showcase">
   <div class="projector">
@@ -88,7 +138,7 @@
 <p data-en="Random outfits follow the hat your crab is actually wearing. Changing hats ends an incompatible move. Seasonal and location rules still apply to automatic play.">随机换装按每只当前实际戴的帽子判断。换掉帽子会结束对应的专属动作，自动播放还要看季节和位置。</p></details>
 <details><summary data-en="When does it sleep?">什么时候会盖被子？</summary>
 <p data-en="While a manual or active automatic compaction is pending, your pet takes a nap. The new count and savings come from the local session record. A precomputed idle result appears on resume without another nap. After upgrading from an earlier version, choose About → Connect compaction hooks to enable the start and end events.">手动压缩或工作中自动压缩需要等待时才睡觉。结束后按本地记录显示前后用量和减少的 token 数。闲置预压缩在继续会话时直接刷新，不补睡。旧版升级后，可在「关于」选择「接入压缩提醒」，补上开始与结束事件。</p></details>
-<small class="thanks"><span data-en="Action ideas from ">动作创意参考 </span><a href="https://github.com/khiqwq/clawd-400">Clawd 400 by 风花叶</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <span data-en="Redrawn for this pet with square eyes, layered hats and new timing.">按本项目方眼、分层帽子和动作节奏重新绘制。</span></small>
+<small class="thanks"><span data-en="The first 60 moves draw on ">前 60 个点播动作的创意参考 </span><a href="https://github.com/khiqwq/clawd-400">Clawd 400 by 风花叶</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/khiqwq/clawd-400/blob/main/NOTICE.md">NOTICE</a> · <span data-en="Redrawn for this pet with square eyes, layered hats and new timing.">按本项目方眼、分层帽子和动作节奏重新绘制。</span></small>
 </section>
 <section class="wrap film" id="film">
 <div class="eyebrow">02 &nbsp; / &nbsp; <span data-en="Meet the crabs">看看它们怎么过一天</span></div>
@@ -105,19 +155,20 @@
 <div><h3 data-en="It might grab your cursor.">它盯上你的鼠标了</h3><p data-en="Click when it's idle and slowly move the pointer away. It may follow, jump up and hang on. Rub back and forth to see hearts.">趁它闲着点一下，再慢慢挪开鼠标。它会盯着看，偶尔追上来抱住指针。来回摸摸它，还会冒出爱心。</p></div>
 <div><h3 data-en="Hold on tight!">抓稳了，别掉下去</h3><p data-en="It can fly up to fish on a window ledge. Move the window and it clings to the edge. Too fast? It can lose its grip and open a parachute.">它会自己飞上窗沿钓鱼。挪动窗口，它就扒住边沿来回晃。拖太快，可能只剩一只手挂着，最后掉下来开伞。</p></div>
 <div><h3 data-en="A well-earned break">老板没在看吧？</h3><p data-en="While Claude works, your crab might sneak a snack or check its phone. After 55 idle minutes it starts to burrow. At 60 minutes it fades into the sand or flies away if it's still above ground.">Claude 还在工作，小螃蟹已经开始偷吃饼干、刷手机。会话闲置约 55 分钟，它会找机会卧沙。满 60 分钟，卧沙的淡出，没卧沙的就飞走。</p></div>
-<div><h3 data-en="Pick a hat, or leave it to luck.">今天戴哪一顶？</h3><p data-en="102 moves and 14 hats. In winter try the blue beanie for skating or the Santa hat for snowmen. The party hat brings out sparklers at New Year.">102 个动作，14 顶帽子。冬天戴蓝色毛线帽滑冰、戴圣诞帽堆雪人。跨年时试试派对帽和仙女棒。</p></div>
+<div><h3 data-en="Pick a hat, or leave it to luck.">今天戴哪一顶？</h3><p data-en="105 moves, 17 hats and 26 outfit specials. Try antlers to unwrap a present, celebrate with fireworks, or dress up as the God of Wealth and offer a gold ingot.">105 个动作，17 款头饰，26 个服装专属动作。戴上鹿角拆礼物，换上礼花帽放烟花。想讨个好彩头，就请小财神捧一只金元宝。</p></div>
 </div>
-<img class="wide" src="media/wardrobe.gif" width="900" height="316" alt="14 hats for your pixel crab">
+<img class="wide" src="media/wardrobe.gif" width="900" height="316" alt="Some of the hats for your pixel crab">
+<a href="?batch=4#actions" id="festivalLink"><img class="wide" src="media/festivals.gif" width="900" height="225" loading="lazy" alt="财神爷、圣诞驯鹿、跨年礼花帽 / God of Wealth, reindeer and fireworks"></a>
 </div></section>
 <section class="wrap bottom"><div class="eyebrow">04 &nbsp; / &nbsp; <span data-en="Getting started">把螃蟹带回桌面</span></div>
 <h2 data-en="Take a little crab home?">想领养一只，陪你等 Claude 吗？</h2>
 <details open><summary data-en="How do I install it?">怎么下载和安装？</summary><p data-en="In Releases, open Assets and run the file ending in -Setup.exe. The Windows installer has no Authenticode signature. Compare the file with SHA256SUMS.txt. No Claude installation is required to play with the crab.">在 Releases 下的 Assets 选择以 -Setup.exe 结尾的文件。安装包没有 Windows Authenticode 签名，可对照 SHA256SUMS.txt 校验。没有安装 Claude，也能单独玩桌宠。</p></details>
 <details><summary data-en="How do I change the language?">怎么切换中英文？</summary><p data-en="Choose a language in Setup or right-click a crab or the tray icon and open 语言 / Language. Pick System default, 简体中文 or English. All crabs switch immediately and remember your choice.">安装时可在左下角选语言。装好后右键任意小螃蟹或托盘图标，打开“语言 / Language”，选择跟随系统、简体中文或 English。所有小螃蟹立即切换，下次启动也记得。</p></details>
-<details><summary data-en="Which sessions can it follow?">支持哪些会话？</summary><p data-en="Local Claude Desktop Code sessions and Claude Code CLI. Up to eight pets can appear. Optional Claude Code hooks require 2.1.139 or later. Switching depends on local records and Desktop links. Terminal tabs may need a manual click.">支持本机的 Claude Desktop Code 会话和 Claude Code CLI，最多同时显示 8 只。可选的 Claude Code 提醒钩子要求 2.1.139 以上。跳转依赖本地记录和客户端链接，同一终端的多个标签可能要自己选。</p></details>
+<details><summary data-en="Which sessions can it follow?">支持哪些会话？</summary><p data-en="Local Claude Desktop Code sessions and Claude Code CLI. Up to eight main crabs can appear, plus their subagents. Optional Claude Code hooks require 2.1.139 or later. Switching depends on local records and Desktop links. Terminal tabs may need a manual click.">支持本机的 Claude Desktop Code 会话和 Claude Code CLI，最多 8 只主螃蟹，小帮手另算。可选的 Claude Code 提醒钩子要求 2.1.139 以上。跳转依赖本地记录和客户端链接，同一终端的多个标签可能要自己选。</p></details>
 <details><summary data-en="Can I hide them while I work?">想专心工作时怎么办？</summary><p data-en="Right-click for quiet mode, a focus timer or Hide all pets. Hidden pets still track sessions. Click the tray icon to bring them back.">右键可以切到安静模式，设 25 或 50 分钟番茄钟，或隐藏所有桌宠。隐藏时仍跟踪会话，左键点托盘图标就能找回来。</p></details>
 <details><summary data-en="What stays on my computer?">会话会上传吗？</summary><p data-en="Session activity is read locally. Bubbles can show names and excerpts. Hide them before sharing your screen. Daily GitHub update checks do not include session data. Disable them in About.">桌宠在本机读取会话状态，气泡可能显示会话名和消息摘要，分享屏幕前可以先隐藏。默认每天向 GitHub 检查更新，可在“关于”里关闭。更新请求不带会话内容。</p></details>
 <div class="cta"><a class="primary" href="https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest" data-en="Download for Windows">下载 Windows 版</a><a class="link" href="https://github.com/PrincessCirno9/FlyingClawdPet#readme" data-en="Full guide on GitHub ↗">到 GitHub 看完整介绍 ↗</a></div>
 </section>
 </main>
-<footer><div class="wrap"><a href="https://www.bilibili.com/video/BV1FK21zfEJC/" data-en="Watch on Bilibili ↗">B 站看短片 ↗</a><a href="https://afdian.com/a/PrincessCirno9" data-en="Support on Afdian ↗">爱发电 ↗</a><strong>FlyingClawdPet</strong> <span data-en="An early release by PrincessCirno9. More little habits to come.">PrincessCirno9 做的第一版。以后还会继续给它添点小习惯。</span><a href="https://github.com/PrincessCirno9/FlyingClawdPet/issues" data-en="Send feedback ↗">提个想法 ↗</a></div></footer>
+<footer><div class="wrap"><a href="https://www.bilibili.com/video/BV1FK21zfEJC/" data-en="Watch on Bilibili ↗">B 站看短片 ↗</a><a href="https://afdian.com/a/PrincessCirno9" data-en="Support on Afdian ↗">爱发电 ↗</a><strong>FlyingClawdPet</strong> <span data-en="Made by PrincessCirno9. More little habits to come.">PrincessCirno9 制作。以后还会继续给它添点小习惯。</span><a href="https://github.com/PrincessCirno9/FlyingClawdPet/issues" data-en="Send feedback ↗">提个想法 ↗</a></div></footer>
 </body></html>

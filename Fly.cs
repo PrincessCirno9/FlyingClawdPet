@@ -260,6 +260,7 @@ namespace FlyingClawd
         }
 
         // 变出 / 收起手里的东西时冒的一小团烟；box 是那样东西在画面里占的地方
+        public const double PoofSeconds = .34;
         public void Poof(Rectangle box, bool flip, double t)
         {
             double cx = box.Left + box.Width / 2.0 - Art.Mid, cy = box.Top + box.Height / 2.0 - Art.H; if (flip) cx = -cx;

@@ -186,13 +186,14 @@ module.exports = (add, wave, round) => {
     box('M',43,33,7,4);box('T',42,33,9);
     box('V',53,20+Math.floor((u*1.5)%14),1,2);
   });
-  add('channels',38,90,({crab,box,stamp,line,hand},i,n,e,u)=>{
+  add('channels',38,90,({crab,box,stamp,line,hand,rest},i,n,e,u)=>{
     const channel=Math.floor(i/11);
     crab({x:1,shut:i%11===0,right:null});
     line('N',41,13,46,19);line('N',50,14,46,19);
-    box('Z',38,19,17,15);box('T',39,20,15,12);
+    box('Z',39,19,16,15);box('T',40,20,14,12);
     box('J',40,21,12,10);box('W',53,22);box('R',53,25);
     box('Z',40,34,2,3);box('Z',51,34,2,3);
+    if(rest)return;
     if(i%11<2)for(let k=0;k<5;k++)box(k%2?'W':'V',40+round(2+2*wave(u+k,3)),21+2*k,8);
     else if(channel===0){
       box('V',40,21,12,10);box('Y',42+round(5*(i/11)),23,3,3);box('L',40,28,12,3);

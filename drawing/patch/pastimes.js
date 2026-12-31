@@ -112,13 +112,14 @@ module.exports = (add, wave, round) => {
   add('piano',32,92,(d,i,n,e,u)=>{
     const {crab,box,hand}=d;
     crab({x:1,y:1,shut:i%9>6,bob:round(wave(u,7)),right:null});
-    box('X',35,26,20,6);box('Z',37,32,2,5);box('Z',51,32,2,5);
-    const key=round(3+3*wave(u,9));
-    for(let k=0;k<9;k++){
-      box(k===key?'V':'W',36+2*k,27,2,4);
-      if(k<8&&k%4!==2)box('X',37+2*k,27,1,2);
+    box('X',39,26,16,6);box('Z',40,32,2,5);box('Z',52,32,2,5);
+    const key=round(2+2*wave(u,9));
+    for(let k=0;k<7;k++){
+      box(!d.rest && k===key?'V':'W',40+2*k,27,2,4);
+      if(k<6&&k!==2&&k!==3)box('X',41+2*k,27,1,2);
     }
-    hand(35+round(key*.66),24+(i%3===0?1:0));
+    if(d.rest)return;
+    hand(37+key,24+(i%3===0?1:0));
     for(let j=0;j<2;j++){const t=(u+6*j)%13;note(d,39+j*8+round(wave(t,8)),18-round(t),j?'U':'M')}
   });
   add('yoyo',32,84,({crab,box,line,hand},i,n,e,u)=>{
@@ -174,14 +175,16 @@ module.exports = (add, wave, round) => {
   add('dj',32,85,(d,i,n,e,u)=>{
     const {crab,stamp,box,hand}=d;
     crab({x:1,shut:i%8>=5,bob:round(wave(u,7)),right:null});
-    box('J',35,24,20,10);box('X',35,33,20,2);
-    stamp(36,24,['..XXXX...','.XGGXXX..','XXGXXXXX.','XXXPPXXX.','XXXPPXXX.','XXXXXXXX.','.XXXXXX..','..XXXX...']);
-    box('W',40+round(3*wave(u,9)),28+round(3*wave(u+2,9)));
+    box('J',39,24,16,10);box('X',39,33,16,2);
+    box('N',40,35,2,2);box('N',52,35,2,2);
+    stamp(39,24,['..XXXX...','.XGGXXX..','XXGXXXXX.','XXXPPXXX.','XXXPPXXX.','XXXXXXXX.','.XXXXXX..','..XXXX...']);
+    box('W',43+round(3*wave(u,9)),28+round(3*wave(u+2,9)));
     for(let j=0;j<3;j++){
-      const h=round(3+2*wave(u+j*2,8));
-      box(j===1?'Y':'L',46+j*3,32-h,2,h);
+      const h=d.rest?1:round(3+2*wave(u+j*2,8));
+      box(j===1?'Y':'L',48+j*2,32-h,1,h);
     }
-    hand(35+round(1+wave(u,6)),23);
+    if(d.rest)return;
+    hand(37+round(1+wave(u,6)),24);
     note(d,41,15-round(4*wave(u,15)),'M');note(d,48,10+round(3*wave(u,9)),'U');
   },'cap');
   add('bee',32,100,({crab,box,stamp,hand},i,n,e,u)=>{

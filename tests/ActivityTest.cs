@@ -57,6 +57,9 @@ namespace FlyingClawd
                         var canvas=new Canvas();
                         canvas.DrawFrame(f,false,false);
                         canvas.Wear(Art.Hat(hat));
+                        int index=at-start;
+                        if(a.Vanish>=0 && index>=a.Vanish && index<a.Vanish+10)
+                            canvas.Poof(a.F[a.Vanish-1].Props,false,(index-a.Vanish)/10.0);
                         for(int y=0;y<Art.H;y++) for(int x=0;x<Art.W;x++)
                         {
                             int px=canvas.Px[(y+Canvas.FY-Art.H)*Canvas.W+x+Canvas.FX-Art.Mid];
@@ -96,11 +99,14 @@ namespace FlyingClawd
                 atlas.Save(OutFile("actions.png"),ImageFormat.Png);
             }
             File.WriteAllText(OutFile("actions.json"),new JavaScriptSerializer().Serialize(meta));
-            VerifyActivity(meta.Count==60 && Art.Anims.Count==102 && Art.Hats.Count==14,
+            VerifyActivity(meta.Count==63 && Art.Anims.Count==105 && Art.Hats.Count==17,
                 count+" frames, "+checkedFrames+" hat/frame checks and square or closed eyes");
         }
         void ResetDemo()
         {
+            CancelVisit();
+            Prop.ClearSurfaceItems();
+            if(perch==new IntPtr(1)) { perchR=new Rectangle(40,400,700,200);perchOff=330; }
             cur=null; held=false; special=null; specialSession=null; fish=null; peek=0; trip=null; walking=false;
             workAct="think"; workSince=-99; todo.Clear(); poofs.Clear(); sayUntil=napUntil=actUntil=nearUntil=0;
             focusEnd=alarmUntil=0; nextIdle=nextNudge=nextPoll=nextFull=double.PositiveInfinity;
@@ -120,7 +126,7 @@ namespace FlyingClawd
                     if(OutfitAllows(n))allowed++;
                 }
                 WearHat(null);
-                if(allowed!=(a.OnlyHat==null?14:1) || OutfitAllows(n)!=(a.OnlyHat==null))throw new Exception(n+" outfit filter");
+                if(allowed!=(a.OnlyHat==null?Art.Hats.Count:1) || OutfitAllows(n)!=(a.OnlyHat==null))throw new Exception(n+" outfit filter");
                 if(a.OnlyHat!=null)
                 {
                     if(Play(n,Now))throw new Exception(n+" played without its hat");
@@ -128,6 +134,7 @@ namespace FlyingClawd
                     todo.Enqueue(n); todo.Enqueue("wave");
                     WearHat(null);
                     if(cur!=null||todo.Count!=1||todo.Peek()!="wave")throw new Exception(n+" failed to clear on change");
+                    Prop.ClearSurfaceItems();
                     WearHat(a.OnlyHat); todo.Clear();
                     ToolStripItem found=FindAction(n);
                     if(found==null)throw new Exception("matching hat menu "+n);
@@ -184,7 +191,16 @@ namespace FlyingClawd
                     if (OutfitAllows(a.Name) != (h.Name == a.OnlyHat)) throw new Exception("wardrobe "+a.Name);
                 }
             }
-            VerifyActivity(count == 23, "14 new and 9 previous outfit actions");
+            VerifyActivity(count == 26, "17 new and 9 previous outfit actions");
+            WearHat("straw");
+            foreach(string name in new[]{"ingot","gift","fireworks"})
+            {
+                WearHat(Art.Anims[name].OnlyHat); lastSpecial.Clear(); lastActive=Now-21;
+                var choices=new List<string>();AddBreaks(choices,Now,6);
+                VerifyActivity(Offers(name) && choices.Contains(name),"seasonal outfit, menu and idle move "+name);
+                Play(name,Now);WearHat("cap");
+                VerifyActivity(cur==null && !Offers(name),"outfit change ends "+name);
+            }
             WearHat("straw");
             VerifyActivity(!Offers("sit") && !Offers("fishing") && !Offers("fishbowl"),"ledge actions require a window");
             perch = new IntPtr(1); perchR = new Rectangle(40,400,700,200); perchOff = 330;
@@ -403,10 +419,11 @@ namespace FlyingClawd
         }
         public static void TestActivity()
         {
+            TestDialogue();
             TestAtlas();
             var pet=new Pet(0);pet.Show();pet.timer.Stop();fakeFront="none";
             try { pet.Stay(Screen.PrimaryScreen,Screen.PrimaryScreen.WorkingArea.Left+Screen.PrimaryScreen.WorkingArea.Width*.5);
-                pet.TestTransitions();pet.TestWardrobe();pet.TestBlanketLoop();pet.TestCompaction();pet.TestCues();
+                pet.TestTransitions();pet.TestWardrobe();pet.TestAgents();pet.TestSharing();pet.TestSmoke();pet.TestBlanketLoop();pet.TestCompaction();pet.TestCues();
             } finally {pet.Close();}
         }
     }

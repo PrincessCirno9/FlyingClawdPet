@@ -70,8 +70,10 @@ namespace FlyingClawd
         {
             if (trayHidden || All[0].away) { ShowPets(); return; }
             trayHidden = true;
+            Mini.HideAll();
             foreach (Pet pet in All)
             {
+                pet.CancelVisit();
                 pet.DismissSupport(); pet.EndHang();
                 pet.bubble.Put("", "", 0, 0, dpi, Rectangle.Empty);
                 pet.Hide();
@@ -99,7 +101,7 @@ namespace FlyingClawd
                 if (pet.away) pet.ComeBack();
                 else pet.Visible = !pet.hiddenFull;
             }
-            main.Say(Ui.T("我在呢~", "I'm here!"), 2.5);
+            main.Say(Talk.Say("back", ""), 2.5);
         }
 
         void DisposeTray()

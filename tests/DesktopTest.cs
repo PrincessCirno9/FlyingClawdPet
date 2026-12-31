@@ -63,11 +63,20 @@ namespace FlyingClawd
             Check(speech.Contains("ReadMe.md") && System.Text.RegularExpressions.Regex.IsMatch(speech, @"[\u4E00-\u9FFF]") == Ui.Chinese, "localized work speech with filename intact");
             p.FillMenu();
             p.Shot(p.menu, "tray.png");
-            p.Shot(p.FindItem(Ui.T("关于 FlyingClawdPet", "About FlyingClawdPet")).DropDown, "about.png");
+            var installedAbout=p.FindItem(Ui.T("关于 FlyingClawdPet", "About FlyingClawdPet"));
+            p.AddConnectionItems(installedAbout);
+            Check(installedAbout.DropDownItems[6].Text==Ui.T("接入压缩提醒…","Connect compaction hooks…") &&
+                installedAbout.DropDownItems[7].Text==Ui.T("接入子 Agent 提醒…","Connect subagent hooks…"),
+                "installed menu offers separate connections");
+            p.Shot(installedAbout.DropDown, "about.png");
             p.sessions[0].Title = Ui.T("桌宠换装", "Pet wardrobe");
             p.wear = "beanie";
             p.FillMenu();
             p.Shot(p.menu, "session-menu.png");
+            var wardrobe=p.FindItem(Ui.T("服装","Hats"));
+            Check(wardrobe.DropDownItems.Count==19 && wardrobe.DropDownItems[16].Text==Art.Names["caishen"].Text &&
+                wardrobe.DropDownItems[18].Text==Art.Names["newyear"].Text,"17 hats plus random and no hat");
+            p.Shot(wardrobe.DropDown,"wardrobe.png");
             p.Shot(p.FindItem("语言 / Language").DropDown, "system-language.png");
             p.sessions[0].Title = "";
             p.FindItem(Ui.T("隐藏全部桌宠", "Hide all pets")).PerformClick();
@@ -80,7 +89,7 @@ namespace FlyingClawd
             TogglePets();
             typeof(NotifyIcon).GetMethod("OnMouseClick", BindingFlags.NonPublic | BindingFlags.Instance)
                 .Invoke(p.tray, new object[] { new MouseEventArgs(MouseButtons.Left, 1, 0, 0, 0) });
-            Check(!trayHidden && p.say == Ui.T("我在呢~", "I'm here!"), "left click");
+            Check(!trayHidden && !string.IsNullOrWhiteSpace(p.say) && p.say!="back" && p.sayUntil>Now, "left click");
             TogglePets();
             Route("hello", "", "", "", "", "");
             Check(!trayHidden && All.Count == 3, "second launch restores pets");

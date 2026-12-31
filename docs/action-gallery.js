@@ -19,7 +19,9 @@
    ['棒球帽','拍球、打碟','Baseball cap','Basketball, DJ'],['蝴蝶结','跳舞、爱心气球','Bow','Dancing, balloon'],
    ['光环','吹泡泡、放孔明灯','Halo','Bubbles, sky lantern'],['厨师帽','翻松饼、揭蒸笼','Chef hat','Pancakes, steamer'],
    ['猫耳','呼噜','Cat ears','Purring'],['礼帽','飞牌','Top hat','Card trick'],
-   ['学士帽','读书打盹','Graduation cap','Doze over a book'],['皇冠','国王挥手','Crown','Royal wave']
+   ['学士帽','读书打盹','Graduation cap','Doze over a book'],['皇冠','国王挥手','Crown','Royal wave'],
+   ['财神爷','捧金元宝','God of Wealth','Gold ingot'],['圣诞驯鹿','拆圣诞礼物','Christmas reindeer','Open a present'],
+   ['跨年礼花帽','放跨年烟花','New Year fireworks hat','Fireworks']
  ];
  let current=9, elapsed=0, prev=0, shown=-1, slow=1, inView=false;
  let running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,8 +39,9 @@
    return {btn,c,word};
  });
  const tabs=[...document.querySelectorAll('[data-batch]')];
- const selected=[9,33,48];
+ const selected=[9,33,48,60];
  function showBatch(index,writeUrl){
+   grid.classList.toggle('festive',index===3);
    grid.replaceChildren(...items.slice(index*20,index*20+20).map(item=>item.btn));
    tabs.forEach((tab,k)=>tab.setAttribute('aria-pressed',String(index===k)));
    choose(selected[index],false);
@@ -79,9 +82,11 @@
       const li=document.createElement('li'),strong=document.createElement('strong');
       strong.textContent=row[en()?2:0];li.append(strong,' · '+row[en()?3:1]);return li;
    }));
+   $('festivalLink').href=(en()?'?lang=en&':'?')+'batch=4#actions';
    draw(true);
  }
  function choose(i,play){
+   main.parentElement.classList.toggle('night',i>=60);
    current=i; selected[Math.floor(i/20)]=i; const a=list[i];prev=0;
    if(play)running=true;
    elapsed=running?0:a.total*.55;
@@ -129,7 +134,7 @@
  }).observe($('actions'));
  picture.onload=()=>{
     items.forEach(({c},i)=>{
-      const a=list[i], sample=({popper:.46,skipRope:.77,burger:.83,tumbleweed:.22})[a.key] || .53;
+      const a=list[i], sample=({popper:.46,skipRope:.77,burger:.83,tumbleweed:.22,ingot:.65,gift:.43,fireworks:.31})[a.key] || .53;
       const k=a.ends.findIndex(v=>v>a.total*sample);
       paint(c,a.start+Math.max(0,k));
     });
@@ -137,5 +142,5 @@
  };
  const batch=new URLSearchParams(location.search).get('batch');
  showBatch(Math.max(0,tabs.findIndex(tab=>tab.dataset.batch===batch)),false);
- picture.src='media/companions.png?v=108';
+ picture.src='media/companions.png?v=109';
 })();

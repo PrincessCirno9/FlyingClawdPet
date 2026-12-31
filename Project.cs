@@ -11,7 +11,7 @@ namespace FlyingClawd
 {
     static class Project
     {
-        public const string Version = "1.0.8";
+        public const string Version = "1.0.9";
         public const string Author = "PrincessCirno9";
         public const string Repository = Author + "/FlyingClawdPet";
         public const string Home = "https://github.com/" + Repository;

@@ -31,6 +31,8 @@ namespace FlyingClawd
     class Anim
     {
         public string Name, OnlyHat; public bool Own; public int A, B;
+        public SceneSpec Scene;
+        public int Vanish = -1;
         public readonly List<Frame> F = new List<Frame>();
         public static Anim ParseHeader(string[] p)
         {
@@ -57,7 +59,10 @@ namespace FlyingClawd
             { "wave", new Ui.Phrase("挥手", "Wave") }, { "jump", new Ui.Phrase("跳一下", "Jump") }, { "happy", new Ui.Phrase("开心跳", "Happy jump") }, { "dance", new Ui.Phrase("跳舞", "Dance") }, { "race", new Ui.Phrase("开赛车", "Go racing") }, { "laptop", new Ui.Phrase("用笔记本", "Use laptop") }, { "snooze", new Ui.Phrase("打瞌睡", "Take a nap") }, { "stretch", new Ui.Phrase("拉伸", "Stretch") },
             { "snowman", new Ui.Phrase("堆雪人", "Build a snowman") }, { "skate", new Ui.Phrase("滑冰", "Ice skate") }, { "think", new Ui.Phrase("思考", "Think") }, { "call", new Ui.Phrase("招呼你", "Call out") }, { "coffee", new Ui.Phrase("喝咖啡", "Have coffee") },
             { "look", new Ui.Phrase("东张西望", "Look around") }, { "walk", new Ui.Phrase("散步", "Take a walk") }, { "read", new Ui.Phrase("看书", "Read") }, { "music", new Ui.Phrase("听歌", "Listen to music") }, { "ball", new Ui.Phrase("拍球", "Bounce a ball") }, { "sneeze", new Ui.Phrase("打喷嚏", "Sneeze") }, { "flower", new Ui.Phrase("种花", "Grow a flower") }, { "bubbles", new Ui.Phrase("吹泡泡", "Blow bubbles") }, { "snack", new Ui.Phrase("吃饼干", "Eat a cookie") }, { "love", new Ui.Phrase("冒爱心", "Send hearts") }, { "write", new Ui.Phrase("写信", "Write a letter") }, { "web", new Ui.Phrase("看网页", "Browse the web") }, { "helper", new Ui.Phrase("喊帮手", "Call a helper") }, { "hammer", new Ui.Phrase("抡锤子", "Use a hammer") }, { "dizzy", new Ui.Phrase("晕头转向", "Get dizzy") }, { "sit", new Ui.Phrase("坐着晃腿", "Swing legs") }, { "fishing", new Ui.Phrase("钓鱼", "Go fishing") }, { "guitar", new Ui.Phrase("弹吉他", "Play guitar") }, { "phone", new Ui.Phrase("刷手机", "Check phone") }, { "sweep", new Ui.Phrase("扫地", "Sweep") }, { "sand", new Ui.Phrase("卧沙", "Burrow in sand") }, { "sparkler", new Ui.Phrase("仙女棒", "Light a sparkler") }, { "lurk", new Ui.Phrase("从边上偷看", "Peek from the edge") }, { "send", new Ui.Phrase("手机发消息", "Send a message") }, { "mail", new Ui.Phrase("收信", "Get mail") }, { "whisper", new Ui.Phrase("说悄悄话", "Whisper") }, { "listen", new Ui.Phrase("凑近听", "Listen closely") }, { "cmd", new Ui.Phrase("跑命令", "Run a command") }, { "search", new Ui.Phrase("拿放大镜找", "Use magnifier") },
-            { "beanie", new Ui.Phrase("蓝色毛线帽", "Blue beanie") }, { "crown", new Ui.Phrase("皇冠", "Crown") }, { "party", new Ui.Phrase("派对帽", "Party hat") }, { "santa", new Ui.Phrase("圣诞帽", "Santa hat") }, { "chef", new Ui.Phrase("厨师帽", "Chef hat") }, { "cowboy", new Ui.Phrase("牛仔帽", "Cowboy hat") }, { "tophat", new Ui.Phrase("礼帽", "Top hat") }, { "straw", new Ui.Phrase("草帽", "Straw hat") }, { "cap", new Ui.Phrase("棒球帽", "Baseball cap") }, { "grad", new Ui.Phrase("学士帽", "Graduation cap") }, { "bow", new Ui.Phrase("蝴蝶结", "Bow") }, { "cat", new Ui.Phrase("猫耳朵", "Cat ears") }, { "halo", new Ui.Phrase("光环", "Halo") }, { "daisy", new Ui.Phrase("小花", "Daisy") } };
+            { "beanie", new Ui.Phrase("蓝色毛线帽", "Blue beanie") }, { "crown", new Ui.Phrase("皇冠", "Crown") }, { "party", new Ui.Phrase("派对帽", "Party hat") }, { "santa", new Ui.Phrase("圣诞帽", "Santa hat") }, { "chef", new Ui.Phrase("厨师帽", "Chef hat") }, { "cowboy", new Ui.Phrase("牛仔帽", "Cowboy hat") }, { "tophat", new Ui.Phrase("礼帽", "Top hat") }, { "straw", new Ui.Phrase("草帽", "Straw hat") }, { "cap", new Ui.Phrase("棒球帽", "Baseball cap") }, { "grad", new Ui.Phrase("学士帽", "Graduation cap") }, { "bow", new Ui.Phrase("蝴蝶结", "Bow") }, { "cat", new Ui.Phrase("猫耳朵", "Cat ears") }, { "halo", new Ui.Phrase("光环", "Halo") }, { "daisy", new Ui.Phrase("小花", "Daisy") },
+            { "caishen",new Ui.Phrase("财神爷","God of Wealth") },
+            { "reindeer",new Ui.Phrase("圣诞驯鹿","Christmas reindeer") },
+            { "newyear",new Ui.Phrase("跨年礼花帽","New Year fireworks hat") } };
         static Art()
         {
             CompanionCatalog.RegisterCompanions(Names);
@@ -68,6 +73,8 @@ namespace FlyingClawd
                     string[] p = l.Split(' ');
                     if (p[0] == "P") { pal = new int[p.Length]; for (int i = 1; i < p.Length; i++) pal[i] = unchecked((int)0xFF000000) | int.Parse(p[i], NumberStyles.HexNumber); }
                     else if (p[0] == "A") { a = Anim.ParseHeader(p); Anims[a.Name] = a; }
+                    else if (p[0] == "S") a.Scene = new SceneSpec(p);
+                    else if (p[0] == "V") a.Vanish = int.Parse(p[1]);
                     else if (p[0] == "F")
                     {
                         Frame fr = new Frame { Ms = int.Parse(p[1]) }; a.F.Add(fr); if (p.Length > 3) fr.Head(p[3]); if (p[2][0] == '=') { fr.Px = a.F[int.Parse(p[2].Substring(1))].Px; continue; }
@@ -104,6 +111,11 @@ namespace FlyingClawd
             bool compact = cmd == "precompact" || cmd == "postcompact";
             string message = compact ? Field(json, "trigger") : cmd == "end" ? Field(json, "reason") : Field(json, "message");
             if (compact) task = "";  // 不把压缩指令、摘要或会话原文写入信号
+            if (cmd == "agent-start" || cmd == "agent-stop")
+            {
+                task = ""; message = Field(json,"agent_id");
+                if (message.Length == 0 || message.Length > 120) return;
+            }
             string entry = Field(json, "entrypoint");
             if (entry.Length == 0) entry = Environment.GetEnvironmentVariable("CLAUDE_CODE_ENTRYPOINT") ?? "";
             File.WriteAllText(f + ".tmp", string.Join("\n", new string[] { cmd, Field(json, "session_id"), name, Clip(task, 40), Clip(Flat(message), 120), Field(json, "transcript_path"), cwd, entry }), Encoding.UTF8);
@@ -123,8 +135,9 @@ namespace FlyingClawd
         public string Id, Project = "", Task = ""; public double Start, Seen; public bool Working;
         public DateTime LastCall; public double EventAt;   // 最后一次真正调用 Claude 的时间（缓存从这时起算一小时）；最后有动静的时间
         public string Pend = ""; public Ui.Phrase PendText; public double PendAt; public bool PendSmall;   // 在等你：choose 选择 / 批准，ask 回复，done 去看一眼
-        public void Hold(string kind, Ui.Phrase text, double now) { if (Pend == kind && PendText.Text == text.Text) return; Pend = kind; PendText = text; PendAt = now; PendSmall = false; }
-        public void Free() { Pend = ""; PendText = ""; PendSmall = false; }
+        public void Hold(string kind, Ui.Phrase text, double now) { if (Pend == kind && PendText.Text == text.Text) return; GenericWait=false; Pend = kind; PendText = text; PendAt = now; PendSmall = false; }
+        public bool GenericWait;
+        public void Free() { Pend = ""; PendText = ""; PendSmall = GenericWait = false; }
         public Ui.Phrase Choice; public string LastFull = ""; string choiceId = "";   // 弹出来让你选的问题；最后一段回复的全文
         public readonly List<string[]> Out = new List<string[]>(); public readonly List<string> In = new List<string>();   // 发给别的会话的消息；收到了谁的消息
         // 回复的最后一两行是问句：就是在等你回话
@@ -295,7 +308,7 @@ namespace FlyingClawd
                 Dictionary<string, object> c = o as Dictionary<string, object>; string t = Str(c, "type");
                 if (type == "user")
                 {
-                    if (t == "tool_result") { string rid = Str(c, "tool_use_id"); ObserveToolError(c,rid); open.Remove(rid); if (rid == choiceId) Choice = ""; }
+                    if (t == "tool_result") { string rid = Str(c, "tool_use_id"); ObserveToolError(c,rid); AgentResult(rid,j); open.Remove(rid); if (rid == choiceId) Choice = ""; }
                     else if (t == "text" && Str(c, "text").StartsWith("[Request interrupted by user")) { Stopped = true; open.Clear(); Choice = ""; }
                 }
                 else if (t == "thinking") { if (open.Count == 0) Set("laptop", "想好了，动手写"); }
@@ -514,7 +527,7 @@ namespace FlyingClawd
     }
 
     // ------------------------------------------------------------------ 它说的话（{0} = 文件名、命令说明之类）
-    static class Talk
+    static partial class Talk
     {
         static readonly Random rnd = new Random();
         static readonly Dictionary<string, Ui.Phrase[]> L = new Dictionary<string, Ui.Phrase[]> {
@@ -524,15 +537,15 @@ namespace FlyingClawd
             { "看技能", new[] { new Ui.Phrase("现学现卖：{0}", "Learning: {0}"), new Ui.Phrase("临时抱佛脚 {0}", "Studying {0}") } }, { "用工具", new[] { new Ui.Phrase("掏出 {0}", "Grabbing {0}"), new Ui.Phrase("试试 {0}", "Trying {0}") } }, { "有问题想问你", new[] { new Ui.Phrase("有个事儿问你！", "Quick question!"), new Ui.Phrase("这个你来定~", "Your call!") } },
             { "在想", new[] { new Ui.Phrase("让我想想…", "Let me think…"), new Ui.Phrase("脑袋转转转", "Gears turning…"), new Ui.Phrase("嗯……有点意思", "Hmm, interesting"), new Ui.Phrase("掐指一算", "Doing the math"), new Ui.Phrase("容我三思", "One more thought") } }, { "想好了，动手写", new[] { new Ui.Phrase("有了！", "Got it!"), new Ui.Phrase("灵感来了，开写", "Time to write!"), new Ui.Phrase("噼里啪啦写起来", "Tap tap tap…") } },
             { "写回复", new[] { new Ui.Phrase("给你写回信", "Writing back"), new Ui.Phrase("组织一下语言…", "Finding the words…") } }, { "看结果，想下一步", new[] { new Ui.Phrase("瞧瞧结果…", "Checking the results…"), new Ui.Phrase("嗯，下一步…", "What's next?"), new Ui.Phrase("哦~原来如此", "Oh, I see!"), new Ui.Phrase("有进展！", "Making progress!") } },
-            { "埋头写着呢", new[] { new Ui.Phrase("埋头苦写中", "Writing away"), new Ui.Phrase("键盘要冒烟了", "My keys are smoking!"), new Ui.Phrase("写得停不下来", "On a roll!") } }, { "还在埋头写，别急", new[] { new Ui.Phrase("大工程，别催嘛", "Big job, tiny claws"), new Ui.Phrase("快了快了", "Almost there!"), new Ui.Phrase("还在写，你先喝口水？", "Still writing. Water break?") } },
-            { "done", new[] { new Ui.Phrase("搞定！", "Done!"), new Ui.Phrase("收工，求夸~", "All done. How'd I do?"), new Ui.Phrase("交作业啦！", "Ready for review!"), new Ui.Phrase("完美！", "Perfect!"), new Ui.Phrase("拿捏了", "Nailed it!") } }, { "传话", new[] { new Ui.Phrase("递个话：{0}", "Passing a note: {0}"), new Ui.Phrase("喊一声：{0}", "Calling out: {0}") } }, { "wait1", new[] { new Ui.Phrase("不急，我等你~", "Take your time!"), new Ui.Phrase("还在吗？", "Still there?"), new Ui.Phrase("看看我嘛", "Psst, over here!"), new Ui.Phrase("到你啦~", "Your turn!") } }, { "wait2", new[] { new Ui.Phrase("先摸会儿鱼，等你回来", "I'll wait right here"), new Ui.Phrase("你去哪儿啦", "Where did you go?"), new Ui.Phrase("我先玩会儿，好了叫我", "Call me when you're ready"), new Ui.Phrase("再不来我就自己定了", "Any thoughts?") } }, { "wait3", new[] { new Ui.Phrase("等到睡着了…", "Getting sleepy…"), new Ui.Phrase("我是不是被忘了", "Did you forget me?"), new Ui.Phrase("要不…明天再说？", "Tomorrow, maybe?") } }, { "atlast", new[] { new Ui.Phrase("你可算来啦！", "There you are!"), new Ui.Phrase("等你好久了！", "I've been waiting!"), new Ui.Phrase("我没睡！真的！", "I wasn't asleep!") } },
+            { "埋头写着呢", new[] { new Ui.Phrase("埋头苦写中", "Writing away"), new Ui.Phrase("键盘要冒烟了", "My keys are smoking!"), new Ui.Phrase("写得停不下来", "On a roll!") } }, { "还在埋头写，别急", new[] { new Ui.Phrase("大工程，别催嘛", "Big job, tiny claws"), new Ui.Phrase("还在敲，哒哒哒", "Still typing away"), new Ui.Phrase("还在写，你先喝口水？", "Still writing. Water break?") } },
+            { "done", new[] { new Ui.Phrase("搞定！", "Done!"), new Ui.Phrase("收工，求夸~", "All done. How'd I do?"), new Ui.Phrase("交作业啦！", "Ready for review!"), new Ui.Phrase("回信到啦！", "Reply's in!"), new Ui.Phrase("写到这里啦", "That's my reply") } }, { "传话", new[] { new Ui.Phrase("递个话：{0}", "Passing a note: {0}"), new Ui.Phrase("喊一声：{0}", "Calling out: {0}") } }, { "wait1", new[] { new Ui.Phrase("不急，我等你~", "Take your time!"), new Ui.Phrase("还在吗？", "Still there?"), new Ui.Phrase("看看我嘛", "Psst, over here!"), new Ui.Phrase("到你啦~", "Your turn!") } }, { "wait2", new[] { new Ui.Phrase("先摸会儿鱼，等你回来", "I'll wait right here"), new Ui.Phrase("你去哪儿啦", "Where did you go?"), new Ui.Phrase("我先玩会儿，好了叫我", "Call me when you're ready"), new Ui.Phrase("我把位置给你留着", "I'm saving your spot") } }, { "wait3", new[] { new Ui.Phrase("等到睡着了…", "Getting sleepy…"), new Ui.Phrase("我是不是被忘了", "Did you forget me?"), new Ui.Phrase("要不…明天再说？", "Tomorrow, maybe?") } }, { "atlast", new[] { new Ui.Phrase("你可算来啦！", "There you are!"), new Ui.Phrase("等你好久了！", "I've been waiting!"), new Ui.Phrase("我没睡！真的！", "I wasn't asleep!") } },
             { "wait:flower", new[] { new Ui.Phrase("等得花都开了", "Even the flowers bloomed"), new Ui.Phrase("种盆花等你", "Growing a flower for you") } }, { "wait:snack", new[] { new Ui.Phrase("等饿了，先吃点", "Time for a snack"), new Ui.Phrase("给你留了一口", "Saved you a bite") } }, { "wait:phone", new[] { new Ui.Phrase("边刷手机边等你", "Scrolling while I wait"), new Ui.Phrase("再刷一条，就一条", "One more post…") } }, { "wait:snooze", new[] { new Ui.Phrase("眯一会儿，好了叫我", "Wake me when you're back"), new Ui.Phrase("zzz…回来叫我", "Zzz… come get me") } }, { "wait:coffee", new[] { new Ui.Phrase("续杯，继续等", "Another cup while I wait"), new Ui.Phrase("等你的第三杯了", "That's my third coffee") } }, { "wait:guitar", new[] { new Ui.Phrase("弹一首催催你", "A little waiting song"), new Ui.Phrase("~♪ 等你等到我心痛", "♪ Still waiting for you") } }, { "wait:look", new[] { new Ui.Phrase("人呢？", "Anyone there?"), new Ui.Phrase("是不是来了？…不是", "Was that you? Oh…") } }, { "wait:fishing", new[] { new Ui.Phrase("愿者上钩", "Here, fishy…"), new Ui.Phrase("钓个你回来", "Fishing for a reply") } }, { "wait:sit", new[] { new Ui.Phrase("坐着等", "I'll sit here"), new Ui.Phrase("腿都等麻了", "My legs fell asleep") } }, { "wait:stretch", new[] { new Ui.Phrase("站累了，活动一下", "Stretch break!") } }, { "wait:race", new[] { new Ui.Phrase("我去路口看看你来没来", "I'll check the window") } }, { "wait:sweep", new[] { new Ui.Phrase("先把地扫了", "Let me tidy up") } },
-            { "got", new[] { new Ui.Phrase("收到！", "Got it!"), new Ui.Phrase("嗯嗯，明白", "Understood!"), new Ui.Phrase("好嘞~", "Sure thing!"), new Ui.Phrase("懂了懂了", "I see!") } }, { "nudge", new[] { new Ui.Phrase("做完啦，来看看~", "Done! Take a peek"), new Ui.Phrase("等你来验收！", "Ready for review!"), new Ui.Phrase("作业写好了，快来批改", "My homework is ready!"), new Ui.Phrase("双击我，带你去看", "Double-click to see"), new Ui.Phrase("这边好了哦~", "All set here!"), new Ui.Phrase("快来夸我！", "How did I do?") } }, { "seen", new[] { new Ui.Phrase("你来啦~", "Welcome back!"), new Ui.Phrase("请过目！", "Have a look!"), new Ui.Phrase("怎么样怎么样？", "What do you think?") } }, { "lost", new[] { new Ui.Phrase("只能带你到 Claude 门口了，会话得你自己点一下", "Choose the session in Claude") } }, { "sand", new[] { new Ui.Phrase("缓存快过期啦，先埋一会儿", "Cache is expiring. Digging in!"), new Ui.Phrase("再不来我就沉下去了", "I'm sinking…"), new Ui.Phrase("沙子里暖和~", "Cozy down here") } }, { "resume", new[] { new Ui.Phrase("接着聊~", "Let's keep going!"), new Ui.Phrase("我们继续！", "Back to it!"), new Ui.Phrase("上回说到…", "Where were we?") } }, { "noterm", new[] { new Ui.Phrase("没找到它的终端窗口", "Terminal not found") } }, { "stop", new[] { new Ui.Phrase("好嘞，不动了", "Okay, I'll stop"), new Ui.Phrase("收到，先停下", "Paused!") } }, { "caught", new[] { new Ui.Phrase("咳，继续继续", "Back to work!"), new Ui.Phrase("没摸鱼，真的！", "I was working, honest!"), new Ui.Phrase("刚才是战术休息", "A strategic break") } },
+            { "got", new[] { new Ui.Phrase("收到！", "Got it!"), new Ui.Phrase("嗯嗯，明白", "Understood!"), new Ui.Phrase("好嘞~", "Sure thing!"), new Ui.Phrase("懂了懂了", "I see!") } }, { "nudge", new[] { new Ui.Phrase("做完啦，来看看~", "Done! Take a peek"), new Ui.Phrase("等你来验收！", "Ready for review!"), new Ui.Phrase("作业写好了，快来批改", "My homework is ready!"), new Ui.Phrase("双击我，带你去看", "Double-click to see"), new Ui.Phrase("这边好了哦~", "All set here!"), new Ui.Phrase("快来夸我！", "How did I do?") } }, { "seen", new[] { new Ui.Phrase("你来啦~", "Welcome back!"), new Ui.Phrase("请过目！", "Have a look!"), new Ui.Phrase("怎么样怎么样？", "What do you think?") } }, { "lost", new[] { new Ui.Phrase("只能带你到 Claude 门口了，会话得你自己点一下", "Choose the session in Claude") } }, { "sand", new[] { new Ui.Phrase("让我钻会儿沙子", "Time for a sand bath"), new Ui.Phrase("再不来我就沉下去了", "I'm sinking…"), new Ui.Phrase("沙子里暖和~", "Cozy down here") } }, { "resume", new[] { new Ui.Phrase("接着聊~", "Let's keep going!"), new Ui.Phrase("我们继续！", "Back to it!"), new Ui.Phrase("上回说到…", "Where were we?") } }, { "noterm", new[] { new Ui.Phrase("没找到它的终端窗口", "Terminal not found") } }, { "stop", new[] { new Ui.Phrase("好嘞，不动了", "Okay, I'll stop"), new Ui.Phrase("收到，先停下", "Paused!") } }, { "caught", new[] { new Ui.Phrase("咳，继续继续", "Back to work!"), new Ui.Phrase("没摸鱼，真的！", "I was working, honest!"), new Ui.Phrase("刚才是战术休息", "A strategic break") } },
             { "fish:ball", new[] { new Ui.Phrase("摸会儿鱼，就一会儿", "Just a tiny break"), new Ui.Phrase("劳逸结合嘛", "Work hard, play hard") } }, { "fish:snack", new[] { new Ui.Phrase("饿了，吃一口再干", "One bite, then back to it"), new Ui.Phrase("工作餐！", "Working lunch!") } }, { "fish:music", new[] { new Ui.Phrase("边听歌边干活", "Coding to the beat"), new Ui.Phrase("单曲循环中~", "On repeat!") } }, { "fish:bubbles", new[] { new Ui.Phrase("老板没在看吧？", "Nobody's watching, right?"), new Ui.Phrase("偷偷吹个泡泡", "One little bubble") } },
             { "fish:dance", new[] { new Ui.Phrase("坐久了，扭一扭", "Time to wiggle"), new Ui.Phrase("BUG 解决前先跳一段", "Dancing this bug away") } }, { "fish:sneeze", new[] { new Ui.Phrase("阿嚏！谁在念叨我", "Achoo! Who said my name?"), new Ui.Phrase("阿嚏！", "Achoo!") } }, { "fish:flower", new[] { new Ui.Phrase("等一下，花渴了", "My flower is thirsty"), new Ui.Phrase("先给花浇个水", "Watering time") } }, { "fish:coffee", new[] { new Ui.Phrase("续杯咖啡", "Coffee refill!"), new Ui.Phrase("没有咖啡写不动", "No coffee, no code") } },
             { "fish:look", new[] { new Ui.Phrase("风头有点紧…", "Better lie low…"), new Ui.Phrase("有人在看我吗", "Is someone watching?") } }, { "fish:stretch", new[] { new Ui.Phrase("哎哟我的腰", "My poor back"), new Ui.Phrase("起来活动活动", "Stretch time") } }, { "fish:phone", new[] { new Ui.Phrase("刷两条就放下", "Just two more posts"), new Ui.Phrase("哈哈哈哈哈", "Hahaha!"), new Ui.Phrase("就看五分钟…", "Five minutes, promise!") } }, { "fish:guitar", new[] { new Ui.Phrase("灵感需要音乐", "Music helps me think"), new Ui.Phrase("来一段 solo", "Solo time!") } }, { "fish:sweep", new[] { new Ui.Phrase("先打扫一下再写", "Cleaning before coding"), new Ui.Phrase("桌面有点乱", "Messy desk!") } },
-            { "free:phone", new[] { new Ui.Phrase("哈哈哈哈哈", "Hahaha!"), new Ui.Phrase("这个好笑", "That's funny!") } }, { "free:guitar", new[] { new Ui.Phrase("点歌吗？", "Any requests?"), "~♪" } }, { "free:sweep", new[] { new Ui.Phrase("扫扫更健康", "A clean sweep!") } }, { "free:fishing", new[] { new Ui.Phrase("嘘，别吓跑鱼", "Shh, don't scare the fish"), new Ui.Phrase("今晚加餐", "Dinner's on me") } }, { "free:sit", new[] { new Ui.Phrase("这儿风景不错", "Nice view up here"), new Ui.Phrase("晃啊晃~", "Swing, swing…") } }, { "free:sparkler", new[] { new Ui.Phrase("新年快乐！", "Happy New Year!") } }, { "free:lurk", new[] { new Ui.Phrase("偷偷看你一眼", "Just peeking") } }, { "poke1", new[] { new Ui.Phrase("嗯？", "Hmm?"), new Ui.Phrase("嘿嘿", "Hehe!"), new Ui.Phrase("戳我干嘛~", "Why the poke?"), new Ui.Phrase("在呢在呢", "Right here!"), "hi~", new Ui.Phrase("要抱抱吗", "Hug?") } }, { "poke2", new[] { new Ui.Phrase("还戳！", "Again?"), new Ui.Phrase("痒痒痒", "That tickles!"), new Ui.Phrase("再戳要收费了", "Next poke costs a cookie"), new Ui.Phrase("哎哟", "Ow!") } }, { "poke3", new[] { new Ui.Phrase("别戳啦！", "No more pokes!"), new Ui.Phrase("哼！", "Hmph!"), new Ui.Phrase("我要生气了哦", "I'm getting crabby!") } }, { "poke6", new[] { new Ui.Phrase("戳晕了…", "So dizzy…"), new Ui.Phrase("天旋地转…", "Everything's spinning!") } },
-            { "pokeBusy", new[] { new Ui.Phrase("忙着呢，等会儿陪你", "Busy now. Play later?"), new Ui.Phrase("嘘，正写到关键处", "Shh, tricky bit"), new Ui.Phrase("马上就好！", "Almost done!"), new Ui.Phrase("别催别催", "Patience, please") } }, { "pokeWake", new[] { new Ui.Phrase("嗯？！天亮了？", "Morning already?!"), new Ui.Phrase("没睡，我在思考", "I was thinking!"), new Ui.Phrase("再睡五分钟…", "Five more minutes…") } }, { "pokeTrip", new[] { new Ui.Phrase("让一让——！", "Coming through!"), new Ui.Phrase("嘀嘀！", "Beep beep!"), new Ui.Phrase("刹不住啦！", "Can't brake!") } }, { "pokePeek", new[] { new Ui.Phrase("被发现了！", "You found me!"), new Ui.Phrase("你没看见我…", "You saw nothing…") } }, { "pokeOk", new[] { new Ui.Phrase("来啦~", "Coming!"), new Ui.Phrase("带你过去", "This way!") } }, { "pat", new[] { new Ui.Phrase("嘿嘿，舒服~", "That feels nice"), new Ui.Phrase("再摸摸", "More pets, please"), new Ui.Phrase("呼噜呼噜", "Purr…") } },
+            { "free:phone", new[] { new Ui.Phrase("哈哈哈哈哈", "Hahaha!"), new Ui.Phrase("这个好笑", "That's funny!") } }, { "free:guitar", new[] { new Ui.Phrase("点歌吗？", "Any requests?"), "~♪" } }, { "free:sweep", new[] { new Ui.Phrase("扫扫更健康", "A clean sweep!") } }, { "free:fishing", new[] { new Ui.Phrase("嘘，别吓跑鱼", "Shh, don't scare the fish"), new Ui.Phrase("今晚加餐", "Dinner's on me") } }, { "free:sit", new[] { new Ui.Phrase("这儿风景不错", "Nice view up here"), new Ui.Phrase("晃啊晃~", "Swing, swing…") } }, { "free:sparkler", new[] { new Ui.Phrase("新年快乐！", "Happy New Year!") } }, { "free:lurk", new[] { new Ui.Phrase("偷偷看你一眼", "Just peeking") } }, { "poke1", new[] { new Ui.Phrase("嗯？", "Hmm?"), new Ui.Phrase("嘿嘿", "Hehe!"), new Ui.Phrase("戳我干嘛~", "Why the poke?"), new Ui.Phrase("在呢在呢", "Right here!"), "hi~", new Ui.Phrase("要抱抱吗", "Hug?") } }, { "poke2", new[] { new Ui.Phrase("还戳！", "Again?"), new Ui.Phrase("痒痒痒", "That tickles!"), new Ui.Phrase("我的壳都笑抖了", "My shell's shaking!"), new Ui.Phrase("哎哟", "Ow!") } }, { "poke3", new[] { new Ui.Phrase("别戳啦！", "No more pokes!"), new Ui.Phrase("哼！", "Hmph!"), new Ui.Phrase("我要生气了哦", "I'm getting crabby!") } }, { "poke6", new[] { new Ui.Phrase("戳晕了…", "So dizzy…"), new Ui.Phrase("天旋地转…", "Everything's spinning!") } },
+            { "pokeBusy", new[] { new Ui.Phrase("忙着呢，等会儿陪你", "Busy now. Play later?"), new Ui.Phrase("嘘，正写到关键处", "Shh, tricky bit"), new Ui.Phrase("两只钳子都占着呢", "Both claws are busy!"), new Ui.Phrase("别催别催", "Patience, please") } }, { "pokeWake", new[] { new Ui.Phrase("嗯？！天亮了？", "Morning already?!"), new Ui.Phrase("没睡，我在思考", "I was thinking!"), new Ui.Phrase("再睡五分钟…", "Five more minutes…") } }, { "pokeTrip", new[] { new Ui.Phrase("让一让——！", "Coming through!"), new Ui.Phrase("嘀嘀！", "Beep beep!"), new Ui.Phrase("刹不住啦！", "Can't brake!") } }, { "pokePeek", new[] { new Ui.Phrase("被发现了！", "You found me!"), new Ui.Phrase("你没看见我…", "You saw nothing…") } }, { "pokeOk", new[] { new Ui.Phrase("来啦~", "Coming!"), new Ui.Phrase("带你过去", "This way!") } }, { "pat", new[] { new Ui.Phrase("嘿嘿，舒服~", "That feels nice"), new Ui.Phrase("再摸摸", "More pets, please"), new Ui.Phrase("呼噜呼噜", "Purr…") } },
             { "dizzy", new[] { new Ui.Phrase("晕……", "Dizzy…"), new Ui.Phrase("好多星星", "So many stars!"), new Ui.Phrase("别晃了别晃了", "Stop shaking!") } }, { "grab", new[] { new Ui.Phrase("哇！抓稳了！", "Whoa! Hold tight!"), new Ui.Phrase("慢点慢点！", "Slow down!"), new Ui.Phrase("怎么开起来了！", "We're moving?!"), new Ui.Phrase("别晃啦~", "Easy there!") } }, { "phew", new[] { new Ui.Phrase("呼……好险", "Whew, close one"), new Ui.Phrase("下次先说一声嘛", "A little warning next time!"), new Ui.Phrase("差点就掉下去了", "Almost fell off!") } }, { "fell", new[] { new Ui.Phrase("哎哟，屁股…", "Ouch, my shell…"), new Ui.Phrase("手滑了…", "Lost my grip…"), new Ui.Phrase("谁开的车！", "Who's driving?!"), new Ui.Phrase("我没事~", "I'm okay!") } }, { "gone", new[] { new Ui.Phrase("咦，脚下呢？", "Where's the ledge?"), new Ui.Phrase("我的地板呢！", "Where'd the floor go?!") } },
             { "fish:boba", new[] { new Ui.Phrase("吸一口就回来", "Just one sip!") } },
             { "fish:recharge", new[] { new Ui.Phrase("给自己充格电", "Just topping up!") } },
@@ -542,8 +555,9 @@ namespace FlyingClawd
             { "free:race", new[] { new Ui.Phrase("呜——！", "Vroom!"), new Ui.Phrase("弯道超车！", "Taking the inside line!") } }, { "free:read", new[] { new Ui.Phrase("这本好看", "Good book!"), new Ui.Phrase("知识就是力量", "Knowledge is power") } }, { "free:coffee", new[] { new Ui.Phrase("下午茶时间", "Coffee break!") } }, { "free:sneeze", new[] { new Ui.Phrase("阿嚏！", "Achoo!") } }, { "free:dance", new[] { new Ui.Phrase("没活儿，蹦迪！", "Dance time!") } }, { "free:stretch", new[] { new Ui.Phrase("舒——服——", "Ahhh, that's better") } }, { "free:snowman", new[] { new Ui.Phrase("给你堆个雪人", "A snowman for you") } }, { "free:skate", new[] { new Ui.Phrase("看我转圈！", "Watch me spin!") } } };
         public static string Say(string key, string info)
         {
+            if (info.Length==0) key=PlainKey(key);
             Ui.Phrase[] a; if (!L.TryGetValue(key, out a)) return (key + " " + info).Trim();
-            string t = a[rnd.Next(a.Length)].Text; return info.Length > 0 ? t.Replace("{0}", info) : t.Replace("：{0}", "").Replace(": {0}", "").Replace("{0}", "").Replace("  ", " ").Trim();
+            string t = NextLine(key,a).Text; return info.Length > 0 ? t.Replace("{0}", info) : t.Replace("：{0}", "").Replace(": {0}", "").Replace("{0}", "").Replace("  ", " ").Trim();
         }
         public static string Doing(string d) { int i = d.IndexOf(' '); return i > 0 && L.ContainsKey(d.Substring(0, i)) ? Say(d.Substring(0, i), d.Substring(i + 1)) : Say(d, ""); }
     }
@@ -584,30 +598,49 @@ namespace FlyingClawd
     }
 
     // ------------------------------------------------------------------ 留在原地的东西：种好的花、堆好的雪人，待一会儿再慢慢消失
-    class Prop : Form
+    partial class Prop : Form
     {
         public static readonly List<Prop> All = new List<Prop>();   // 现在屏幕上留着的雪人、花
         // 占着哪一段（像素）；同一层上有没有挡着
-        public bool Hits(double a, double b, double ground) { return !IsDisposed && Math.Abs(y + pic.Height - ground) < 12 && a < x + pic.Width && b > x + pic.Width * 36 / Art.W; }
-        public void Fade() { born = Math.Min(born, clock() - Life + 0.45); }   // 该让地方了：马上淡掉
-        const double Life = 80; readonly Bitmap pic; double born; readonly IntPtr on; readonly double off; readonly Func<double> clock; readonly Func<bool> hidden; int x, y; double movedAt = -9; string shown = ""; readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
-        public Prop(int[] px, int body, int belly, double cx, double bottom, int k, IntPtr on, double left, Func<double> clock, Func<bool> hidden)
+        public bool Hits(double a, double b, double ground) { return !IsDisposed && Math.Abs(y + pic.Height - ground) < 12 && a < x + itemRight * pixelSize && b > x + itemLeft * pixelSize; }
+        public void Fade()
         {
+            if(Visitor!=null)return;
+            born = Math.Min(born, clock() - Life + (Motion==null ? .45 : Canvas.PoofSeconds));
+        }
+        const double Life = 80; readonly Bitmap pic; double born; readonly IntPtr on; readonly double off; readonly Func<double> clock; readonly Func<bool> hidden; int x, y; double movedAt = -9; string shown = ""; readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
+        public Prop(int[] px, int body, int belly, double cx, double bottom, int k, IntPtr on, double left, Func<double> clock, Func<bool> hidden, Anim motion = null, string screen = null)
+        {
+            Motion=motion; SurfaceScreen=screen; pixelSize=k;
+            itemLeft=motion==null?36:motion.Scene.Left; itemRight=motion==null?Art.W:motion.Scene.Right;
             All.Add(this); FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; TopMost = true; StartPosition = FormStartPosition.Manual; this.on = on; this.clock = clock; this.hidden = hidden; born = clock();
-            pic = new Bitmap(Art.W * k, Art.H * k); using (Graphics g = Graphics.FromImage(pic)) for (int j = 0; j < Art.H; j++) for (int i = 36; i < Art.W; i++) { int c = px[j * Art.W + i]; if (c != 0 && c != body && c != belly) using (SolidBrush b = new SolidBrush(Color.FromArgb(c))) g.FillRectangle(b, i * k, j * k, k, k); }
+            pic = new Bitmap(Art.W * k, Art.H * k); using (Graphics g = Graphics.FromImage(pic)) for (int j = motion==null?0:motion.Scene.Top; j < Art.H; j++) for (int i = itemLeft; i < itemRight; i++) { int c = px[j * Art.W + i]; if (c != 0 && c != body && c != belly) using (SolidBrush b = new SolidBrush(Color.FromArgb(c))) g.FillRectangle(b, i * k, j * k, k, k); }
             x = (int)Math.Round(cx) - Art.Mid * k; y = (int)Math.Round(bottom) - Art.H * k; off = x - left; timer.Interval = 60; timer.Tick += (s, e) => Tick(); timer.Start();
         }
         protected override CreateParams CreateParams { get { CreateParams p = base.CreateParams; p.ExStyle |= 0x80000 | 0x20 | 0x80 | 0x08000000 | 0x8; return p; } }
         protected override bool ShowWithoutActivation { get { return true; } }
         void Tick()
         {
-            double age = clock() - born; if (age > Life) { Close(); return; } if (hidden()) { if (Visible) Hide(); shown = ""; return; }
-            if (on != IntPtr.Zero) { Rectangle r; if (!Win.Where(on, out r)) { Close(); return; } int nx = r.Left + (int)off, ny = r.Top - pic.Height; if (nx != x || ny != y) movedAt = clock(); int beat = clock() - movedAt < 1 ? 15 : 60; if (timer.Interval != beat) timer.Interval = beat; x = nx; y = ny; }   // 种在窗口上的：跟着窗口走，窗口没了就没了
-            int a = (int)(255 * Math.Min(1, (Life - age) / 1.5)); string key = x + "," + y + "," + a; if (key == shown) return; shown = key; if (!Visible) Show();
+            double age = clock() - born;
+            if (age >= Life && Visitor == null) { Close(); return; }
+            if (inUse || hidden()) { if (Visible) Hide(); shown = ""; return; }
+            if (Visitor != null) age = 0;
+            if (on != IntPtr.Zero) { Rectangle r; if (!Win.Where(on, out r) || (Motion!=null && (off+itemLeft*pixelSize<0 || off+itemRight*pixelSize>r.Width))) { Close(); return; } int nx = r.Left + (int)off, ny = r.Top - pic.Height; if (nx != x || ny != y) movedAt = clock(); int beat = clock() - movedAt < 1 ? 15 : 60; if (timer.Interval != beat) timer.Interval = beat; x = nx; y = ny; }   // 种在窗口上的：跟着窗口走，窗口没了就没了
+            int a = Motion==null ? (int)(255 * Math.Min(1, (Life - age) / 1.5)) : 255;
+            int smoke=Motion!=null && age>=Life-Canvas.PoofSeconds ? (int)(20*(age-Life+Canvas.PoofSeconds)/Canvas.PoofSeconds) : -1;
+            string key=x+","+y+","+a+","+smoke;
+            if(key==shown)return;
+            shown=key;
+            if(smoke>=0) { timer.Interval=16; DrawCleanup(smoke/20.0); }
+            if(!Visible)Show();
             IntPtr dc = Native.CreateCompatibleDC(IntPtr.Zero), bmp = pic.GetHbitmap(Color.FromArgb(0)), old = Native.SelectObject(dc, bmp); Native.PT dst = new Native.PT { x = x, y = y }, src = new Native.PT(), sz = new Native.PT { x = pic.Width, y = pic.Height }; int blend = 0x01000000 | a << 16;
             Native.UpdateLayeredWindow(Handle, IntPtr.Zero, ref dst, ref sz, dc, ref src, 0, ref blend, 2); Native.SelectObject(dc, old); Native.DeleteObject(bmp); Native.DeleteDC(dc);
         }
-        protected override void OnFormClosed(FormClosedEventArgs e) { All.Remove(this); timer.Stop(); pic.Dispose(); base.OnFormClosed(e); }
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && All.Remove(this)) { Visitor=null; timer.Dispose(); if(pic!=null)pic.Dispose(); }
+            base.Dispose(disposing);
+        }
     }
 
     // ------------------------------------------------------------------ 飞在半空的信：从手机里发射出来，落到对方头上
@@ -726,7 +759,7 @@ namespace FlyingClawd
         }
         string PendLine(Session s)
         {
-            int m = (int)((Now - s.PendAt) / 60); if (s.Pend != "done") return Label(s, (s.Pend == "ask" ? Ui.T(" · 等你回复", " · Waiting for you") : Ui.T(" · 等你决定", " · Your decision")) + (m > 0 ? " " + m + Ui.T(" 分钟了", " min") : "") + "\n") + s.PendText.Text;
+            int m = (int)((Now - s.PendAt) / 60); if (s.Pend != "done") return Label(s, (s.Pend == "ask" ? Ui.T(" · 等你回复", " · Waiting for you") : Ui.T(" · 等你决定", " · Your decision")) + (m > 0 ? " " + m + Ui.T(" 分钟了", " min") : "") + "\n") + WaitingLine(s);
             if (nudge.Length == 0 || Now - nudgeAt > 18) { nudge = Talk.Say("nudge", ""); nudgeAt = Now; } return Label(s, m > 0 ? " · " + m + Ui.T(" 分钟前做完\n", " min ago · Done\n") : Ui.T(" · 做完啦\n", " · Done\n")) + nudge;
         }
         static string PendIcon(Session s) { return s.Pend == "choose" ? "call" : s.Pend == "ask" ? "ask" : "ok"; }
@@ -801,10 +834,10 @@ namespace FlyingClawd
         static string TitleOf(IntPtr h) { StringBuilder t = new StringBuilder(300); Native.GetWindowText(h, t, 300); return t.ToString(); }
         static IntPtr ByTitle(List<IntPtr> l, Session s) { if (s.Title.Length > 0) foreach (IntPtr h in l) if (TitleOf(h).Contains(s.Title)) return h; return IntPtr.Zero; }
         // 跳到这个会话：先把 Claude 叫到前面，再用它自己的链接打开对应的会话；不是 Claude Desktop 里的会话就只叫窗口
-        static double jumped = -9; static Session jumpTo;
+        static double jumped = -9; static Session jumpTo, lastJump;
         static bool Jump(Session s)
         {
-            if (Now - jumped < 1) return true; jumped = Now; if (s != null) { if (s.Pend == "done") s.Free(); else s.PendSmall = true; } bool known = s != null && Regex.IsMatch(s.Host, "^local_[0-9A-Za-z-]{8,64}$");
+            if (Now - jumped < 1 && s==lastJump) return true; jumped = Now; lastJump=s; if (s != null) { if (s.Pend == "done") s.Free(); else s.PendSmall = true; } bool known = s != null && Regex.IsMatch(s.Host, "^local_[0-9A-Za-z-]{8,64}$");
             // The terminal can exit between the last poll and the double-click.
             if (s != null && s.Cli && !s.Closed && s.Pid > 0 && !Running(s.Pid)) s.Shut();
             if (s != null && s.Cli && s.Closed) return Resume(s);
@@ -852,7 +885,7 @@ namespace FlyingClawd
         void HangTick(double now, double dt)
         {
             Point m = Mouse; V to = new V(m.X / F, m.Y / F + 19 * Flight.Cell); if (timer.Interval != 15) timer.Interval = 15;
-            if (atHome) { atHome = false; cur = null; bubble.Put("", "", 0, 0, dpi, Rectangle.Empty); }
+            if (atHome) { CancelVisit(); atHome = false; cur = null; bubble.Put("", "", 0, 0, dpi, Rectangle.Empty); }
             fly.Hang = true;
             if (hang == 1)
             {
@@ -901,7 +934,7 @@ namespace FlyingClawd
             if (grip > 0 || now - movedAt < 0.3 || now < nextLook) return; nextLook = now + (atHome ? 0.5 : 0.15); List<Win> l = Win.Seen(now, atHome ? 0.8 : 0.15); int i = Win.Find(l, perch); if (i < 0 || Win.Ok(l, i, HomePx(), K)) return;
             if (atHome && !dragging) Down(HomePx());   // 被别的窗口挡住了：跳伞下来
         }
-        void Busted() { cur = null; walking = false; trip = null; watchUntil = napUntil = 0; pokeHeld = false; pops.Clear(); dipUntil = -9; if (job != null) { Letter l = job; bool undone = l.Stage == 0; EndJob(); if (undone) letters.Enqueue(new Letter { To = l.To, Name = l.Name, From = l.From, Text = l.Text }); } if (atHome) { atHome = false; bubble.Put("", "", 0, 0, dpi, Rectangle.Empty); } if (timer.Interval != 15) timer.Interval = 15; }
+        void Busted() { CancelVisit(); cur = null; walking = false; trip = null; watchUntil = napUntil = 0; pokeHeld = false; pops.Clear(); dipUntil = -9; if (job != null) { Letter l = job; bool undone = l.Stage == 0; EndJob(); if (undone) letters.Enqueue(new Letter { To = l.To, Name = l.Name, From = l.From, Text = l.Text }); } if (atHome) { atHome = false; bubble.Put("", "", 0, 0, dpi, Rectangle.Empty); } if (timer.Interval != 15) timer.Interval = 15; }
         void Grab(double now) { Busted(); grip = 1; gripT = now; depth = sway = swayV = lift = liftV = 0; oneHand = 0; panic = false; hold = 1; strength = 0.75 + rnd.NextDouble() * 0.6; if (rnd.Next(100) < 45) Say(Talk.Say("grab", ""), 1.7, "report"); else sayUntil = 0; if (debug) Log("   #" + slot + " grabs the window"); }
         void Vanish(double now)
         {
@@ -1004,7 +1037,7 @@ namespace FlyingClawd
                 }
                 var action = Img(Item(Art.Names[n].Text + (a.Own ? "" : Ui.T("（官方）", " (original)")), false, () => {
                     if (!a.Fits(wear) || !CanShowProp(n)) return;
-                    lastActive = Now; todo.Clear(); trip = null; peek = 0;
+                    CancelVisit(); lastActive = Now; todo.Clear(); trip = null; peek = 0;
                     if (n == "walk") { StartWalk(); return; }
                     if (n == "lurk") { if (Want0() == null) StartPeek(260 * K); return; }
                     if (n == "race" || n == "skate" || n == "sweep") { if (Want0() == null) StartTrip(n); return; }
@@ -1014,7 +1047,7 @@ namespace FlyingClawd
                 action.Tag = n;
                 category.DropDownItems.Add(action);
             }
-            ToolStripMenuItem size = Img(Sub(Ui.T("大小", "Size")), Ico("search")); foreach (int k in new int[] { 1, 2, 3, 4, 5, 6 }) { int kk = k; size.DropDownItems.Add(Item(k + Ui.T(" 倍像素", "× pixels"), k == K, () => { K = kk; foreach (Pet p in All) { p.fly.Settle(p.Home()); p.force = true; } Save(); })); }
+            ToolStripMenuItem size = Img(Sub(Ui.T("大小", "Size")), Ico("search")); foreach (int k in new int[] { 1, 2, 3, 4, 5, 6 }) { int kk = k; size.DropDownItems.Add(Item(k + Ui.T(" 倍像素", "× pixels"), k == K, () => { if(K!=kk) { foreach(Pet pet in All)pet.CancelVisit(); Prop.ClearSurfaceItems(); } K = kk; foreach (Pet p in All) { p.fly.Settle(p.Home()); p.force = true; } Save(); })); }
             menu.Items.Add(Img(Item(Ui.T("安静点（少动）", "Quiet mode"), quiet, () => { quiet = !quiet; foreach (Pet p in All) p.walking = false; Save(); }), Ico("zzz")));
             if (Main)
             {
@@ -1056,6 +1089,7 @@ namespace FlyingClawd
         {
             if (wear == next) return;
             wear = next; force = true;
+            if (station != null && !station.Motion.Fits(wear)) CancelVisit();
             if (cur != null && !cur.Fits(wear)) { Cut(Now); held = false; }
             if (trip != null && !OutfitAllows(trip)) { trip = null; tripV = 0; }
             if (fish != null && !OutfitAllows(fish)) { fish = null; nextFish = 0; }
@@ -1120,6 +1154,7 @@ namespace FlyingClawd
             {
                 bool fresh = s.Read();
                 if (fresh) s.Seen = Math.Max(s.Seen, s.ActivityAt(Now));
+                q.TrackAgents(s,Now);
                 q.CheckActivity(s,Now);
                 foreach (string[] o in s.Out) q.Tell(s, o[0], o[1]); s.Out.Clear(); foreach (string n in s.In) q.Got(s, n); s.In.Clear();
                 if (!fresh) continue; if (s.News) { s.News = false; if (s.Working) s.ReportAt = Now; }
@@ -1274,7 +1309,12 @@ namespace FlyingClawd
                 if (cmd.StartsWith("t:keep:")) { foreach (Pet z in All) foreach (Session x in z.sessions) if (x.Id == cmd.Substring(7) && File.Exists(z.bubble.DebugFile)) File.Copy(z.bubble.DebugFile, Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "keep-" + x.Id + "-" + (int)(Now * 10) + ".png"), true); return; } if (cmd == "t:go" || cmd == "t:phone") { forceGo = cmd == "t:go"; return; } if (cmd.StartsWith("t:near:")) { fakeMouse = new Point(-9000, -9000); foreach (Pet z in All) foreach (Session x in z.sessions) if (x.Id == cmd.Substring(7)) fakeMouse = new Point((int)z.HomePx(), (int)(z.Home().Y * F) - 10 * K); return; } if (cmd.StartsWith("t:tap:")) { foreach (Pet z in All) foreach (Session x in z.sessions) if (x.Id == cmd.Substring(6)) { z.bubble.Clicked(); return; } return; } if (cmd == "t:old") { foreach (Pet z in All) foreach (Session x in z.sessions) x.PendAt -= 660; return; } if (cmd.StartsWith("t:front:")) { fakeFront = cmd.Substring(8); return; } if (cmd.StartsWith("t:click:")) { foreach (Pet z in All) foreach (Session x in z.sessions) if (x.Id == cmd.Substring(8)) { z.down = true; z.dragging = false; z.PokeDown(); z.Drop(); return; } return; } if (cmd.StartsWith("t:dbl:")) { foreach (Pet z in All) foreach (Session x in z.sessions) if (x.Id == cmd.Substring(6)) { jumped = -9; for (int i = 0; i < 2; i++) { z.down = true; z.dragging = false; z.PokeDown(); z.Drop(); } return; } return; } if (cmd.StartsWith("t:multi:")) { for (int i = int.Parse(cmd.Substring(8)); i > 0; i--) { q.down = true; q.dragging = false; q.PokeDown(); q.Drop(); } return; } if (cmd.StartsWith("t:shot:")) { using (Bitmap b = Look.Thumb(q.art.Px, Canvas.W, Canvas.H, 300, 240)) b.Save(Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "shot-" + cmd.Substring(7) + ".png")); return; }
                 if (cmd == "t:poke") { q.down = true; q.dragging = false; q.PokeDown(); return; } if (cmd == "t:unpoke") { q.Drop(); return; } if (cmd == "t:lurk") { File.AppendAllText(Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "dump.txt"), "   peek " + q.StartPeek(400 * K) + "\r\n"); return; }
                 if (cmd.StartsWith("t:hat:")) { string hat = cmd.Substring(6); if (Art.Hat(hat) != null) q.WearHat(hat); return; }
-                if (cmd.StartsWith("t:act:")) { q.todo.Clear(); string an = cmd.Substring(6); q.trip = null; q.held = false; q.cur = null; q.nextIdle = Now + 60; if (an == "race" || an == "skate" || an == "sweep") { bool go = q.StartTrip(an); File.AppendAllText(Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "dump.txt"), "   trip " + an + " " + go + " from " + (int)q.tripA + " to " + (int)q.tripB + "\r\n"); } else q.todo.Enqueue(an); return; }
+                if (cmd.StartsWith("t:act:")) {
+                    string[] args=cmd.Split(':'); string an=args[2]; int slotNumber;
+                    if(args.Length>3 && int.TryParse(args[3],out slotNumber)){
+                        q=All.Find(p=>p.slot==slotNumber); if(q==null)return;
+                    }
+                    q.CancelVisit(); q.todo.Clear(); q.trip = null; q.held = false; q.cur = null; q.nextIdle = Now + 60; if (an == "race" || an == "skate" || an == "sweep") { bool go = q.StartTrip(an); File.AppendAllText(Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "dump.txt"), "   trip " + an + " " + go + " from " + (int)q.tripA + " to " + (int)q.tripB + "\r\n"); } else q.todo.Enqueue(an); return; }
                 if (cmd == "t:pic") { using (Bitmap b = Look.Thumb(q.art.Px, Canvas.W, Canvas.H, 300, 240)) b.Save(Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "pic-" + (q.cur == null ? "none" : q.cur.Name) + ".png")); File.AppendAllText(Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "dump.txt"), "   " + (q.cur == null ? "none" : q.cur.Name) + " shift " + q.Shift() + " perched " + (q.perch != IntPtr.Zero) + "\r\n"); return; }
                 if (cmd == "t:focus") focusEnd = Now + 4; else if (cmd == "t:remind") { alarmUntil = 0; breakEnd = 0; remind.Add(new double[] { Now + 1, 10 }); } else if (cmd == "t:rub") { alarmUntil = 0; for (int i = 0; i < 6; i++) q.Rub(100 + i % 2 * 40); } else if (cmd == "t:quiet") quiet = !quiet; else if (cmd == "t:fish") foreach (Pet p in All) p.nextFish = 0.01; return; }
             if (debug && cmd == "up") { foreach (Pet q in All) { bool ok = q.GoUp(); File.AppendAllText(Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "dump.txt"), "   #" + q.slot + " up " + ok + " to " + (int)q.HomePx() + "," + (int)(q.Home().Y * F) + "\r\n"); } return; }
@@ -1284,6 +1324,19 @@ namespace FlyingClawd
             Pet pet = null; Session s = null;
             foreach (Pet q in All) foreach (Session x in q.sessions) if (x.Id == id) { pet = q; s = x; }
             double now = Now;
+            if(cmd=="agent-start" || cmd=="agent-stop")
+            {
+                if(msg.Length==0 || gone.Contains(id))return;
+                if(s==null)
+                {
+                    if(cmd=="agent-stop")return;
+                    pet=Pick();s=new Session{Id=id,Project=project,Seen=now,EventAt=now,Start=now};
+                    s.Identify(entry,cwd);s.Follow(log);s.CatchUp();
+                    pet.sessions.Add(s);
+                }
+                pet.AgentEvent(s,msg,cmd=="agent-start",signalTicks,now);
+                return;
+            }
             if (cmd == "end")
             {
                 // SessionEnd can arrive before the 2-second process scan, or after the registry file vanished.
@@ -1349,7 +1402,7 @@ namespace FlyingClawd
                     s.Hold("choose", m.Success ? new Ui.Phrase("快来！想用 " + tool + "，等你点头", "Allow " + tool + "?") : new Ui.Phrase("快来！等你点个头", "Waiting for approval"), now);
                     pet.sayUntil = 0;
                 }
-                else if (msg.IndexOf("waiting for your input", StringComparison.OrdinalIgnoreCase) >= 0) { if (s.Pend.Length == 0 && !s.Working && !Viewing(s)) { s.Hold("ask", new Ui.Phrase("喂~轮到你啦", "Your turn!"), now); s.PendSmall = true; } }
+                else if (msg.IndexOf("waiting for your input", StringComparison.OrdinalIgnoreCase) >= 0) { if (s.Pend.Length == 0 && !s.Working && !Viewing(s)) { s.Hold("ask", new Ui.Phrase("喂~轮到你啦", "Your turn!"), now); s.GenericWait=true; s.PendSmall = true; } }
                 else pet.Say(Label(s, "\n") + Signal.Clip(msg.Length > 0 ? msg : Ui.T("需要你看一下", "Please take a look"), 40), 8, "call");
             }
         }
@@ -1361,7 +1414,7 @@ namespace FlyingClawd
             foreach (Pet p in All) if (p.sessions.Count == 0 && !p.leaving) return p;
             for (int i = 1; i < MAX; i++) { bool used = false; foreach (Pet p in All) used |= p.slot == i; if (!used) { Pet n = new Pet(i, FreeSpot()); if (!trayHidden) n.Show(); return n; } }
             Pet best = null; double seen = double.MaxValue;
-            foreach (Pet p in All) { bool busy = false; double t = double.NegativeInfinity; foreach (Session s in p.sessions) { busy |= s.Working; t = Math.Max(t, s.Seen); } if (!p.leaving && !busy && t < seen) { seen = t; best = p; } }
+            foreach (Pet p in All) { bool busy = false; double t = double.NegativeInfinity; foreach (Session s in p.sessions) { busy |= s.Working || Mini.HasActive(s); t = Math.Max(t, s.Seen); } if (!p.leaving && !busy && t < seen) { seen = t; best = p; } }
             if (best != null) { best.sessions.Clear(); return best; }
             foreach (Pet p in All) if (!p.leaving && (best == null || p.sessions.Count < best.sessions.Count)) best = p;
             return best;
@@ -1392,6 +1445,7 @@ namespace FlyingClawd
         void GoAway()
         {
             if (leaving) return;
+            CancelVisit();
             EndGrip(); EndHang(); Hush(); EndJob(); letters.Clear(); todo.Clear();
             cur = null; walking = false; peek = 0; trip = null;
             leaving = true; atHome = false; fly.FlyAway();
@@ -1421,7 +1475,7 @@ namespace FlyingClawd
         // 离最后一次用快满一小时了（55 分钟）：刨个坑把自己埋进沙里，只露眼睛；你又来说话就蹦出来，过期了就淡出消失
         bool Burying() { if (fadeAt >= 0) return InSand; if (sessions.Count == 0 || down || leaving) return false; double a = 1e18; foreach (Session s in sessions) { if (s.Working) return false; a = Math.Min(a, Now - s.Seen); } return a > idleGone * 55 / 60; }
         bool InSand { get { return cur != null && cur.Name == "sand"; } }
-        string Want() { string w = Want0(); if (w == null && peek == 0 && trip == null && Burying()) { walking = false; return "sand"; } return w ?? (trip != null ? trip : walking ? "walk" : todo.Count == 0 && Now < napUntil ? "snooze" : null); }   // 没在干活：自由活动，困了就打个盹
+        string Want() { string w = Want0(); if (w==null && approaching) return "walk"; if (w == null && peek == 0 && trip == null && Burying()) { walking = false; return "sand"; } return w ?? (trip != null ? trip : walking ? "walk" : todo.Count == 0 && Now < napUntil ? "snooze" : null); }   // 没在干活：自由活动，困了就打个盹
         string Want0()
         {
             if (Calling() != null || (Main && Now < alarmUntil)) return "call";
@@ -1478,6 +1532,8 @@ namespace FlyingClawd
                         Ui.T("窗口关了，我再等你 ", "Terminal closed. I'll wait ")) + left + Ui.T(" 分钟", " min");
                 }
                 if (InSand) return Label(s, "\n") + Ui.T("我在沙里眯一会儿", "Taking a little sand nap");
+                if(cur!=null && Talk.Has("free:"+cur.Name))
+                    return Label(s,"\n")+Remark("free:"+cur.Name);
                 int m = (int)(idle / 60);
                 return Label(s, "\n") + (m < 1 ? Ui.T("刚忙完，歇会儿", "All done. Taking a break!") : Ui.T("光明正大摸鱼 ", "On a break for ") + m + Ui.T(" 分钟", " min"));
             }
@@ -1505,13 +1561,13 @@ namespace FlyingClawd
             }
             CheckPerch(now, dt);
             if (now >= nextFull) { nextFull = now + 1; bool f = !down && FullscreenOnHome(); if (f != hiddenFull) { hiddenFull = f; Visible = !f; force = true; if (f) { EndHang(); bubble.Put("", "", 0, 0, dpi, Rectangle.Empty); } } }
-            if (hiddenFull) { if (leaving) FinishDeparture(); return; }
+            if (hiddenFull) { CancelVisit(); if (leaving) FinishDeparture(); return; }
             if (grip > 0) { if (leaving || dragging) EndGrip(); else { GripTick(now, dt); return; } }
             if (hang > 0 && !leaving) { HangTick(now, dt); return; }
             if (leaving && fly.At.Y * F < SystemInformation.VirtualScreen.Top - 24 * K) { FinishDeparture(); return; }
             if (dragging || leaving || !fly.IsHome)
             {
-                if (atHome) { atHome = false; cur = null; bubble.Put("", "", 0, 0, dpi, Rectangle.Empty); }
+                if (atHome) { CancelVisit(); atHome = false; cur = null; bubble.Put("", "", 0, 0, dpi, Rectangle.Empty); }
                 if (timer.Interval != 15) timer.Interval = 15;
                 int steps = Math.Max(1, (int)Math.Ceiling(dt * 120)); for (int i = 0; i < steps; i++) fly.Step(dt / steps);
                 art.Draw(fly, false); art.Wear(Art.Hat(wear)); Present(); return;
@@ -1534,18 +1590,20 @@ namespace FlyingClawd
             if (cur == null) { if (now > nextBlink + 0.13) nextBlink = now + 1.6 + rnd.NextDouble() * 4.2; bool blink = now >= nextBlink; int breath = (now + slot * 0.83) % 2.9 < 1.05 ? 1 : 0; if (blink != art.Blink || breath != art.Breath) { art.Blink = blink; art.Breath = breath; force = true; } }
             if (now >= nextWear && Want0() == null) Dress();
             Fish(now); Travel(now, dt); Peek(); Deliver(now, dt);
+            VisitTick(now,dt);
             Act(now);
-            double pk = PokeTime(now); poofs.RemoveAll(p => now - p.At > 0.34); bool dip = now < dipUntil && pk < 0 && now >= grumpUntil; if (dip != dipped) { dipped = dip; force = true; } if (pk >= 0 || pops.Count > 0 || poofs.Count > 0 || now < grumpUntil) force = true;
+            double pk = PokeTime(now); if(poofs.RemoveAll(p => now - p.At >= Canvas.PoofSeconds)>0) force=true;
+            bool dip = now < dipUntil && pk < 0 && now >= grumpUntil; if (dip != dipped) { dipped = dip; force = true; } if (pk >= 0 || pops.Count > 0 || poofs.Count > 0 || now < grumpUntil) force = true;
             if (film != null && film.Who == this) force = true;
             if (force)
             {
                 if (pk >= 0) art.DrawPoke(pk); else if (now < grumpUntil) art.DrawGrump(); else if (dip) art.DrawFrame(Dip, false);
-                else if (cur != null) { art.DrawFrame(cur.F[idx], Mirrored(cur.Name), cur.Name != "lurk", cur.Name == "snooze"); if (perch != IntPtr.Zero && (cur.Name == "sit" || cur.Name == "fishing")) art.Dangle(idx, cur.Name == "fishing"); } else art.Draw(fly, true);
-                art.Wear(Art.Hat(wear)); foreach (Smoke p in poofs) if (now >= p.At) art.Poof(p.Box, p.Flip, (now - p.At) / 0.34);
+                else if (cur != null) { art.DrawFrame(CurrentPose(), Mirrored(cur.Name), cur.Name != "lurk", cur.Name == "snooze"); if (perch != IntPtr.Zero && (cur.Name == "sit" || cur.Name == "fishing")) art.Dangle(idx, cur.Name == "fishing"); } else art.Draw(fly, true);
+                art.Wear(Art.Hat(wear)); foreach (Smoke p in poofs) if (now >= p.At) art.Poof(p.Box, p.Flip, (now - p.At) / Canvas.PoofSeconds);
                 DrawBits(now, 0, 0);
                 Present();
             }
-            int beat = (cur != null && CompanionCatalog.CompanionNames.ContainsKey(cur.Name)) || trip != null || job != null || walking || pk >= 0 || pops.Count > 0 || poofs.Count > 0 || now < dipUntil || (perch != IntPtr.Zero && now - movedAt < 1) ? 15 : 30; if (timer.Interval != beat) timer.Interval = beat;   // 在动的时候画得勤一点
+            int beat = approaching || (cur != null && CompanionCatalog.CompanionNames.ContainsKey(cur.Name)) || trip != null || job != null || walking || pk >= 0 || pops.Count > 0 || poofs.Count > 0 || now < dipUntil || (perch != IntPtr.Zero && now - movedAt < 1) ? 15 : 30; if (timer.Interval != beat) timer.Interval = beat;   // 在动的时候画得勤一点
             int tall = cur != null && Array.IndexOf(Low, cur.Name) < 0 ? 36 : wear != null ? 31 : 19;
             if (DrawSupport((int)Math.Round(h.X * F) + Shift(), (int)Math.Round(h.Y * F) - tall * K, now)) return;
             Session pend = Pending(); bool shows = pend != null && now >= sayUntil && now >= muteUntil && !(Main && now < alarmUntil);
@@ -1650,7 +1708,7 @@ namespace FlyingClawd
                 var pool = new List<string> { "ball", "snack", "music", "bubbles", "dance", "sneeze", "flower", "coffee", "look", "stretch", "race", "phone", "phone", "guitar", "sweep" };
                 if (now - b.Start >= 30 && Ready("boba",now,300) && CanShowProp("boba")) pool.Add("boba");
                 if (now - b.Start >= 90 && Ready("recharge",now,300) && CanShowProp("recharge")) pool.Add("recharge");
-                pool.RemoveAll(n => !OutfitAllows(n));
+                pool.RemoveAll(n => !OutfitAllows(n) || WouldCoverStation(Art.Anims[n]));
                 if (pool.Count == 0) { nextFish = 0; return; }
                 fish = pool[rnd.Next(pool.Count)]; if (fish == "flower" && Blocked(fish)) fish = "snack";
                 double ms = 0; foreach (Frame f in Art.Anims[fish].F) ms += f.Ms; fishEnd = now + ms / 1000 + (workAct == "laptop" ? 0.9 : 0.1); if ((fish == "race" || fish == "sweep") && !StartTrip(fish)) fish = "snack"; Line("fish:" + fish, "", now);
@@ -1711,7 +1769,8 @@ namespace FlyingClawd
             {
                 idx++; bool keep = cur.Name == want;
                 if (keep && cur.B >= 0 && idx > cur.B) idx = cur.A;
-                if (idx >= cur.F.Count)
+                if(idx==cur.Vanish && station==null) Puff(cur.F[idx-1],frameEnd,Mirrored(cur.Name));
+                if (idx >= cur.F.Count || (station!=null && cur.Scene!=null && idx>cur.Scene.Rest))
                 {
                     if (cur.Name == "flower" || cur.Name == "snowman") LeaveBehind(cur.F[cur.F.Count - 1].Px);
                     if (cur.Name == "dozeBook" && want == null) napUntil = now + 20 + rnd.NextDouble() * 40;
@@ -1762,7 +1821,8 @@ namespace FlyingClawd
                 }
                 if (wait == null) AddBreaks(pool,now,m);
                 else if (age >= 180 && Ready("yawn",now,300)) pool.Add("yawn");
-                pool.RemoveAll(candidate => !OutfitAllows(candidate) || !CanShowProp(candidate));
+                pool.RemoveAll(candidate => !OutfitAllows(candidate) || !CanShowProp(candidate) ||
+                    (candidate != "up" && candidate != "mouse" && WouldCoverStation(Art.Anims[candidate])));
                 if (pool.Count == 0) { nextIdle = now + 2; return; }
                 string n = pool[rnd.Next(pool.Count)]; if (n == "up") { nextIdle = now + 1; if (perch != IntPtr.Zero && rnd.Next(2) == 0) { Down(HomePx()); return; } if (GoUp()) return; n = "look"; }   // 飞到窗口顶上，或者从窗口上跳伞下来
                 if (n == "mouse") { clickAt = now - 1; watchUntil = now + 6; chase = true; return; }
@@ -1779,11 +1839,18 @@ namespace FlyingClawd
         // 换动作：先蹲一下再起来，手里的东西冒一小团烟，免得一帧之内整个换掉
         class Smoke { public double At; public Rectangle Box; public bool Flip; }
         static readonly Frame Stand = Art.Anims["wave"].F[0], Dip = Art.Anims["wave"].F[4]; readonly List<Smoke> poofs = new List<Smoke>(); double dipUntil = -9, nextBlink; bool dipped;
-        bool Mirrored(string n) { return n == "walk" && walkLeft || n == "lurk" && RightEdge() || (n == trip || n == "race") && tripLeft || (n == "send" || n == "whisper" || n == "listen") && faceLeft; }   // 朝左的动作左右翻过来画
+        bool Mirrored(string n) { return (fromRight && !approaching && station!=null && station.Motion.Name==n) || n == "walk" && walkLeft || n == "lurk" && RightEdge() || (n == trip || n == "race") && tripLeft || (n == "send" || n == "whisper" || n == "listen") && faceLeft; }   // 朝左的动作左右翻过来画
         static bool Smooth(string n) { return n == "walk" || n == "lurk" || n == "look"; }
         void Puff(Frame f, double at, bool flip) { if (cur != null && (cur.Name == "snooze" || cur.Name == "love" || cur.Name == "dizzy" || cur.Name == "whisper" || cur.Name == "listen" || cur.Name == "call")) return; Rectangle b = f.Props; if (b.Width > 2 && b.Height > 2) poofs.Add(new Smoke { At = at, Box = b, Flip = flip }); }
         void Cut(double now)
         {
+            if (station!=null && cur==station.Motion)
+            {
+                StopStation();
+                cur=null; held=false; force=true;
+                return;
+            }
+            if(approaching) StopStation();
             if (cur == null) return; Frame f = cur.F[Math.Min(idx, cur.F.Count - 1)]; if (!Smooth(cur.Name) && f.Differs(Stand.Px) > 40) { dipUntil = now + 0.1; if (cur.Name != "flower" && cur.Name != "snowman" || idx < cur.F.Count) Puff(f, now, Mirrored(cur.Name)); }
             cur = null; force = true;
         }
@@ -1797,11 +1864,23 @@ namespace FlyingClawd
             if (LedgeOnly(n) && (perch == IntPtr.Zero || grip > 0)) return false;
             if (GroundOnly(n) && perch != IntPtr.Zero) return false;
             if (n == "blanket" && SleepingSession() == null) return false;
-            if (CompanionCatalog.CompanionNames.ContainsKey(n)) lastSpecial[n] = now;
+            if (anim.Scene!=null) return StartStation(anim,now);
+            if (station!=null) CancelVisit();
             Rectangle need = anim.Need; if (need.Right > 38 && !Smooth(n)) { double x = HomePx(), y = Home().Y * F; bool m = Mirrored(n); double a = x + (m ? Art.Mid - need.Right : need.Left - Art.Mid) * K, b = x + (m ? Art.Mid - need.Left : need.Right - Art.Mid) * K; foreach (Prop p in Prop.All.ToArray()) if (p.Hits(a, b, y)) p.Fade(); }
-            cur = anim; idx = 0; held = false; force = true; if (!Smooth(n) && atHome && cur.F[0].Differs(Stand.Px) > 25) { if (now >= dipUntil) dipUntil = now + 0.1; Puff(cur.F[0], dipUntil - 0.04, Mirrored(n)); }
-            frameEnd = Math.Max(now, dipUntil) + cur.F[0].Ms / 1000.0;
+            StartFrames(anim,0,now);
             return true;
+        }
+        void StartFrames(Anim anim,int frame,double now)
+        {
+            if (CompanionCatalog.CompanionNames.ContainsKey(anim.Name)) lastSpecial[anim.Name] = now;
+            cur = anim; idx = frame; held = false; force = true;
+            if (anim.Scene==null && !Smooth(anim.Name) && atHome && cur.F[frame].Differs(Stand.Px)>25)
+            {
+                if(now>=dipUntil)dipUntil=now+.1;
+                Puff(cur.F[frame],dipUntil-.04,Mirrored(anim.Name));
+            }
+            if(frame>0)dipUntil=-9;
+            frameEnd = Math.Max(now, dipUntil) + cur.F[frame].Ms / 1000.0;
         }
 
         // 调试：把真正画出来的画面每隔一会儿存一格，拼成一张胶片
@@ -1860,7 +1939,7 @@ namespace FlyingClawd
         // ---------------- 点它：按下马上压扁，松开弹起来，再看情况回应
         class Bit { public string Kind; public double X, Y, Born; }
         double pokeUp = -9, grumpUntil; bool pokeHeld; readonly List<Bit> pops = new List<Bit>(); readonly List<double> pokes = new List<double>();
-        bool Solid { get { return atHome && trip == null && peek == 0 && !(cur != null && (cur.Name == "race" || cur.Name == "lurk" || cur.Name == "sand")); } }   // 站着的时候才压得扁
+        bool Solid { get { return atHome && trip == null && peek == 0 && !(cur != null && (cur.Scene!=null || cur.Name=="ingot" || cur.Name=="gift" || cur.Name=="fireworks" || cur.Name == "race" || cur.Name == "lurk" || cur.Name == "sand")); } }   // 站着的时候才压得扁
         double PokeTime(double now) { if (!Solid || now < grumpUntil) return -1; if (pokeHeld) return 0; double t = now - pokeUp + 1 / 12.0; return t < 7 / 12.0 ? t : -1; }
         void Pop(string kind, int n) { for (int i = 0; i < n; i++) pops.Add(new Bit { Kind = kind, X = (i % 2 == 0 ? 12 : -17) + rnd.Next(-1, 3), Y = -17 - rnd.Next(0, 5), Born = Now + i * 0.09 }); }
         void DrawBits(double now, int dx, int dy)
@@ -1888,10 +1967,14 @@ namespace FlyingClawd
                 Line("fish:giggle","",now); return;
             }
             if (busy) { Pop(n == 1 ? "star" : "sweat", 2); Say(Talk.Say("pokeBusy", ""), 1.8, "heart"); return; }
+            if (n==1 && cur!=null && Talk.Has("free:"+cur.Name))
+            {
+                Pop("star",2); Say(Remark("free:"+cur.Name),2.4,"heart"); return;
+            }
             if (slept) { cur = null; force = true; todo.Clear(); todo.Enqueue("stretch"); Pop("huh", 1); Say(Talk.Say("pokeWake", ""), 2, "zzz"); return; }
-            Pop(rnd.Next(2) == 0 ? "heart" : "star", n == 1 ? 3 : 2); Say(Talk.Say(n == 1 ? "poke1" : "poke2", ""), 1.6, "heart");
+            Pop(rnd.Next(2) == 0 ? "heart" : "star", n == 1 ? 3 : 2); Say(Talk.Say(n == 1 ? sessions.Count==0 && rnd.Next(4)==0 ? "help" : "poke1" : "poke2", ""), 1.6, "heart");
             if (Watching) { watchUntil = 0; return; }                                                         // 再点一下：不盯着看了
-            todo.Clear(); cur = null; force = true; clickAt = now; watchUntil = now + 12; chase = rnd.Next(100) < 35;   // 开始盯着鼠标，三次里大约有一次会去抓
+            todo.Clear(); Cut(now); force = true; clickAt = now; watchUntil = now + 12; chase = rnd.Next(100) < 35;   // 开始盯着鼠标，三次里大约有一次会去抓
         }
 
         // ---------------- 鼠标
@@ -1931,6 +2014,8 @@ namespace FlyingClawd
                 Clicked(); return;
             }
             dragging = false;
+            if (!quiet && Want0()==null && Pending()==null && Now>=sayUntil && rnd.Next(4)==0)
+                Say(Talk.Say("drag",""),2.4,"heart");
             LetGo(Speed());
         }
         // 松手：就在下面落地，以后待在那儿；使劲横着甩就顺着方向滑出去一段再落地
@@ -1947,6 +2032,9 @@ namespace FlyingClawd
         }
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            Mini.CloseFor(this);
+            CancelVisit();
+            if(Main)Prop.ClearSurfaceItems();
             DisposeTray();
             timer.Stop(); EndJob(); All.Remove(this); perch = IntPtr.Zero; Track(); bubble.Close(); if (dc != IntPtr.Zero) { Native.SelectObject(dc, old); Native.DeleteObject(dib); Native.DeleteDC(dc); }
             base.OnFormClosed(e);

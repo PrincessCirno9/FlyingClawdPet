@@ -18,9 +18,25 @@ g('flower',64,105,(q,f)=>{const w=f<34,fin=f>=48;body(q,{ex:1,ey:f<14||fin?0:1,r
  rect(q,O,46,34,8,3);rect(q,M,45,33,10,1);const h=Math.min(9,Math.max(0,Math.floor((f-14)/3)));if(h)rect(q,L,49,33-h,1,h);if(h>4){rect(q,L,47,30,2,1);rect(q,L,50,29,2,1)}if(f>43){const y=33-h-3,o=f>45;rect(q,R,48,y+(o?-1:0),3,o?5:3);if(o)rect(q,R,47,y,5,3);rect(q,Y,49,y+1,1,1)}});
 // ---------- magnifier: scans the ground, then a look through it with one huge eye
 const lens=(q,x,y)=>{sp(q,x,y,['...NNNNN...','.NN.....NN.','.N.......N.','N.........N','N.........N','N.........N','N.........N','N.........N','.N.......N.','.NN.....NN.','...NNNNN...'])};
-const glass=(q,x,y,fill)=>{for(let j=1;j<10;j++)for(let i=1;i<10;i++)if(Math.hypot(i-5,j-5)<5)rect(q,fill,x+i,y+j,1,1)};
-g('search',44,95,(q,f)=>{const eye=f>=26&&f<42;if(!eye){const s=sin(f,26),up=f%26<13?0:1,x=41+Math.round(1.5*s),y=15+Math.round(2.5*Math.abs(s)),hy=25+(y>16?1:0);body(q,{ex:1,ey:y>16?1:0,r:null,up,eyes:f===9||f===21?'shut':'open'});glass(q,x,y,I);ln(q,M,37,hy+1,x+1,y+9,2,2);lens(q,x,y);rect(q,W,x+3,y+2,2,1);rect(q,W,x+2,y+3,1,2);rect(q,B,35,hy,4,4)}
- else{const b=f>=34&&f<36,o=f<34?0:-1;body(q,{r:null});const x=27,y=17;glass(q,x,y,'d98977');ln(q,M,x+8,y+8,x+10,y+10,2,2);if(b)rect(q,K,x+3,y+5,5,1);else{rect(q,K,x+3+o,y+3,5,5);rect(q,W,x+4+o,y+4,1,1)}lens(q,x,y);rect(q,W,x+2,y+2,2,1);rect(q,B,35,27,4,4)}});
+// The lens follows the hand all the way to the eye and back. The magnified
+// pupil is clipped to the moving glass rather than swapped in as a new pose.
+g('search',110,38,(q,f)=>{
+  const s=f<=56?sin(f,56):0;
+  const p=.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,(f-56)/16,(110-f)/16)));
+  const x=Math.round(41+2*s-14*p),y=Math.round(15+2*Math.abs(s)+3*p);
+  const hy=Math.round(25+Math.abs(s)+2*p),blink=f===21||f===22||(f>=81&&f<=83);
+  body(q,{ex:p<.6?1:0,ey:Math.abs(s)>.55?1:0,r:null,eyes:blink?'shut':'open'});
+  const cx=x+5,cy=y+5,dx=37-cx,dy=hy+1-cy,len=Math.max(1,Math.hypot(dx,dy));
+  ln(q,M,37,hy+1,Math.round(cx+dx*5/len),Math.round(cy+dy*5/len),2,2);
+  for(let v=-4;v<=4;v++)for(let u=-4;u<=4;u++){
+    if(u*u+v*v>=25)continue;
+    const xx=cx+u,yy=cy+v,face=xx<=34&&yy>=21;
+    const pupil=Math.abs(xx-32)<=2 && Math.abs(yy-23)<=(blink?0:2);
+    rect(q,pupil&&p>.6?K:face?'d98977':I,xx,yy,1,1);
+  }
+  lens(q,x,y);rect(q,W,x+2,y+2,2,1);rect(q,W,x+2,y+3,1,2);
+  rect(q,B,35,hy,4,4);
+});
 // ---------- writing: a typewriter on the desk, the page climbs out line by line (a white pad on the belly looked like teeth)
 const desk=q=>{rect(q,M,35,30,21,2);rect(q,M,37,32,2,5);rect(q,M,52,32,2,5)};
 g('write',36,95,(q,f)=>{const out=f>=32,r=out?3:Math.floor(f/8),p=out?7:f%8,ding=!out&&p===7,k=f%2;body(q,{ex:1,ey:out?-1:p<4?1:0,r:null,l:4+(f%4<2?0:1),eyes:f===13?'shut':out?'happy':'open'});desk(q);const c=out?0:2-Math.round(p*4/7),x=43+c,h=6+r*2,up=out?(f-31)*4:0,top=20-h-up;
@@ -62,4 +78,4 @@ g('send',27,90,(q,f)=>{const shot=f>=10,kick=f===10||f===11,o=kick?1:0;body(q,{e
 // ---------- small ones: phone, sparkler: feet stay on the ground
 g('phone',40,120,(q,f)=>{const lol=f%20>=14,u=lol&&f%2?1:0;body(q,{ex:1,ey:1,l:4,r:null,eyes:lol?'happy':'open',up:u});rect(q,X,37,20,8,12);rect(q,P,38,21,6,10);const o=f%7;for(let i=0;i<3;i++){const y=21+((i*3+7-o)%9);rect(q,W,39,y,3+(i%2),1)}if(f%10>6)rect(q,R,42,22,1,1);rect(q,B,35,26-u,4,4)});
 g('sparkler',40,80,(q,f)=>{const s=f%8<4;body(q,{eyes:'happy',l:s?3:4,r:-4,up:f%8<2?1:0});ln(q,N,37,17,41,9);const x=42,y=7;rect(q,W,x-1,y-1,2,2);for(let i=0;i<9;i++){const a=i*.7+f*1.3,d=2+((i*5+f*3)%6);rect(q,[Y,O,W,'f0eee6'][i%4],x+Math.round(d*Math.cos(a)),y+Math.round(d*Math.sin(a)*.85),1,1)}});
-return{sweep:[0,31],search:[0,43],write:[0,35],cmd:[0,31],web:[0,31],ball:[0,35],mail:[14,29],read:[0,45],call:[0,11],send:[18,26]}};
+return{sweep:[0,31],search:[0,109],write:[0,35],cmd:[0,31],web:[0,31],ball:[0,35],mail:[14,29],read:[0,45],call:[0,11],send:[18,26]}};
