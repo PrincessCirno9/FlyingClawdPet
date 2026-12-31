@@ -33,7 +33,7 @@ function labels() {
  document.title = text('Claude 桌面宠物 · FlyingClawdPet','FlyingClawdPet · A Claude Pet for Windows');
  nodes.forEach(el => el.textContent=english ? el.dataset.en : el.dataset.zh);
  $('#lang').textContent=text('English','中文'); $('#lang').lang=text('en','zh');
- $('#switch').textContent=portrait?text('切回横版 ↗','Play landscape film ↗'):text('换竖版看抓鼠标 ↗','Play vertical short ↗');
+ $('#switch').textContent=portrait?text('切回横版 · 1:30 ↗','Landscape · 1:30 ↗'):text('换竖版看 · 1:24 ↗','Vertical · 1:24 ↗');
  $('#pause').textContent=paused?'▶':'Ⅱ';
  $('#pause').setAttribute('aria-label',paused?text('播放动画','Play animation'):text('暂停动画','Pause animation'));
  pet.setAttribute('aria-label',text('点一点小螃蟹','Pet the crab'));
@@ -99,17 +99,34 @@ $('#lang').onclick=()=>{
  const url=new URL(location.href);url.searchParams.set('lang',text('zh','en'));history.replaceState(null,'',url);
  labels();
 };
-$('#switch').onclick=()=>{
- portrait=!portrait;movie.pause();
+const clips=[...document.querySelectorAll('.chapters button')];
+const cue=btn=>Number(btn.dataset.time.split(' ')[portrait?1:0]);
+function setFilm(vertical){
+ portrait=vertical;
  movie.closest('.screen').classList.toggle('vertical',portrait);
- movie.poster=portrait?'media/vertical.jpg':'media/cover.jpg';
- movie.src=portrait?'media/FlyingClawdPet-vertical.mp4':'media/FlyingClawdPet.mp4';
- movie.play().catch(()=>{});movie.scrollIntoView({block:'center'});labels();
-};
-if (new URLSearchParams(location.search).get('film')==='vertical') {
- portrait=true;
- movie.closest('.screen').classList.add('vertical');
- movie.poster='media/vertical.jpg';
- movie.src='media/FlyingClawdPet-vertical.mp4';
+ const base=portrait?'media/helpers-vertical':'media/helpers-wide';
+ movie.poster=base+'.jpg';
+ if(movie.getAttribute('src')!==base+'.mp4')movie.src=base+'.mp4';
+ const group=$('.chapters');
+ for(const btn of clips.sort((a,b)=>cue(a)-cue(b))){
+    const secs=Math.floor(cue(btn));
+    btn.dataset.clock=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');
+    group.append(btn);
+ }
 }
+function playFrom(seconds){
+ movie.currentTime=seconds;
+ movie.play().catch(()=>{});
+ movie.scrollIntoView({block:'center'});
+}
+for(const btn of clips)btn.onclick=()=>playFrom(cue(btn));
+$('#switch').onclick=()=>{
+ movie.pause();
+ setFilm(!portrait);
+ const url=new URL(location.href);
+ if(portrait)url.searchParams.set('film','vertical');else url.searchParams.delete('film');
+ url.hash='film';history.replaceState(null,'',url);
+ labels();playFrom(0);
+};
+setFilm(new URLSearchParams(location.search).get('film')==='vertical');
 labels();requestAnimationFrame(tick);

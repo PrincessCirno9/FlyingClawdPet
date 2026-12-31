@@ -6,10 +6,10 @@
 <title>Claude 桌面宠物 · FlyingClawdPet | Claude Pet for Windows</title>
 <meta name="description" content="一只跟着 Claude Desktop 和 Claude Code CLI 会话跑的小螃蟹。看上下文，接回终端会话，等代码的时候陪它摸鱼。免费开源的 Windows 桌宠。">
 <meta property="og:title" content="Claude 桌面宠物 · FlyingClawdPet">
-<meta property="og:image" content="https://princesscirno9.github.io/FlyingClawdPet/media/cover.jpg">
+<meta property="og:image" content="https://princesscirno9.github.io/FlyingClawdPet/media/helpers-wide.jpg">
 <meta name="theme-color" content="#fffaf0">
-<link rel="icon" href="media/crab.png"><link rel="stylesheet" href="style.css?v=109">
-<script defer src="poses.js"></script><script defer src="action-data.js?v=109"></script><script defer src="site.js"></script><script defer src="action-gallery.js?v=109"></script><script defer src="sharing.js?v=109"></script>
+<link rel="icon" href="media/crab.png"><link rel="stylesheet" href="style.css?v=helpers">
+<script defer src="poses.js"></script><script defer src="action-data.js?v=109"></script><script defer src="site.js?v=helpers"></script><script defer src="action-gallery.js?v=109"></script><script defer src="sharing.js?v=109"></script>
 </head>
 <body>
 <header><div class="bar wrap">
@@ -141,11 +141,22 @@
 <small class="thanks"><span data-en="The first 60 moves draw on ">前 60 个点播动作的创意参考 </span><a href="https://github.com/khiqwq/clawd-400">Clawd 400 by 风花叶</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/khiqwq/clawd-400/blob/main/NOTICE.md">NOTICE</a> · <span data-en="Redrawn for this pet with square eyes, layered hats and new timing.">按本项目方眼、分层帽子和动作节奏重新绘制。</span></small>
 </section>
 <section class="wrap film" id="film">
-<div class="eyebrow">02 &nbsp; / &nbsp; <span data-en="Meet the crabs">看看它们怎么过一天</span></div>
-<h2 data-en="Two crabs have a lot to talk about.">它们在传什么小纸条？</h2>
-<p data-en="When one Claude session messages another, nearby crabs can walk over to whisper. Farther apart, a little envelope takes flight.">Claude 会话之间发消息时，离得近的两只会凑到一起说悄悄话。隔得远，就会掏出手机，让一封小信飞过去。</p>
-<div class="screen"><video id="movie" controls playsinline preload="none" poster="media/cover.jpg" src="media/FlyingClawdPet.mp4" aria-label="FlyingClawdPet"></video></div>
-<div class="filmbar"><span data-en="Animated demo · Sample sessions · Chinese captions">桌宠演示 · 示例会话</span><button id="switch" data-en="Play the vertical short ↗">换竖版看抓鼠标 ↗</button></div>
+<div class="eyebrow">02 &nbsp; / &nbsp; <span data-en="The short film">宣传短片</span></div>
+<h2 data-en="One Claude session. Where did all these crabs come from?">只开了一个会话，怎么来了一窝螃蟹？</h2>
+<p data-en="Claude called in three helpers for a New Year project. Follow them from their first assignment to the fireworks, or pick a scene below.">我让 Claude 帮忙赶个跨年页面，它一口气喊来了三个帮手。看看这群小家伙怎么分工，谁又趁机溜去弹了钢琴。</p>
+<div class="screen"><video id="movie" controls playsinline preload="none" poster="media/helpers-wide.jpg" src="media/helpers-wide.mp4" aria-label="FlyingClawdPet"></video></div>
+<div class="filmbar"><span data-en="Sample sessions · Time skips · Chinese captions">示例会话 · 等待有快进</span><button id="switch" type="button">换竖版看 ↗</button></div>
+<div class="chapters" role="group" aria-label="选看片段 / Jump to a scene">
+  <button type="button" data-time="0 0" data-en="Tiny helpers">小帮手出动</button>
+  <button type="button" data-time="26 24.27" data-en="Blanket nap">盖被子睡觉</button>
+  <button type="button" data-time="33 47.6" data-en="Languages">切换语言</button>
+  <button type="button" data-time="39 39.2" data-en="Reopen CLI">找回终端</button>
+  <button type="button" data-time="48 30.8" data-en="Share a piano">钢琴接力</button>
+  <button type="button" data-time="60 56" data-en="60 moves">动作图鉴</button>
+  <button type="button" data-time="72 67.2" data-en="Festive hats">节日换装</button>
+  <button type="button" data-time="81 75.6" data-en="Enable hooks">接入提醒</button>
+</div>
+<div class="film-links"><a class="link" href="https://www.bilibili.com/video/BV15w2tzBEYq/" data-en="Watch on Bilibili ↗">去 B 站看新片 ↗</a><a class="link" href="https://www.bilibili.com/video/BV1FK21zfEJC/" data-en="The first film · Eight parachutes ↗">上集 · 八只螃蟹空降 ↗</a></div>
 </section>
 <section id="guide" class="guide"><div class="wrap">
 <div class="eyebrow">03 &nbsp; / &nbsp; <span data-en="After hours">摸鱼指南</span></div>
@@ -153,6 +164,7 @@
 <img class="wide" src="media/actions.gif" width="900" height="300" alt="Fishing, bouncing a ball, playing guitar, sending hearts and waving a sparkler">
 <div class="tricks">
 <div><h3 data-en="It might grab your cursor.">它盯上你的鼠标了</h3><p data-en="Click when it's idle and slowly move the pointer away. It may follow, jump up and hang on. Rub back and forth to see hearts.">趁它闲着点一下，再慢慢挪开鼠标。它会盯着看，偶尔追上来抱住指针。来回摸摸它，还会冒出爱心。</p></div>
+<div><h3 data-en="Psst, you have mail!">它们在传什么小纸条？</h3><p data-en="When one Claude session messages another, nearby crabs can walk over to whisper. Farther apart, a little envelope takes flight.">Claude 会话之间发消息时，离得近的两只会凑到一起说悄悄话。隔得远，就会掏出手机，让一封小信飞过去。</p></div>
 <div><h3 data-en="Hold on tight!">抓稳了，别掉下去</h3><p data-en="It can fly up to fish on a window ledge. Move the window and it clings to the edge. Too fast? It can lose its grip and open a parachute.">它会自己飞上窗沿钓鱼。挪动窗口，它就扒住边沿来回晃。拖太快，可能只剩一只手挂着，最后掉下来开伞。</p></div>
 <div><h3 data-en="A well-earned break">老板没在看吧？</h3><p data-en="While Claude works, your crab might sneak a snack or check its phone. After 55 idle minutes it starts to burrow. At 60 minutes it fades into the sand or flies away if it's still above ground.">Claude 还在工作，小螃蟹已经开始偷吃饼干、刷手机。会话闲置约 55 分钟，它会找机会卧沙。满 60 分钟，卧沙的淡出，没卧沙的就飞走。</p></div>
 <div><h3 data-en="Pick a hat, or leave it to luck.">今天戴哪一顶？</h3><p data-en="105 moves, 17 hats and 26 outfit specials. Try antlers to unwrap a present, celebrate with fireworks, or dress up as the God of Wealth and offer a gold ingot.">105 个动作，17 款头饰，26 个服装专属动作。戴上鹿角拆礼物，换上礼花帽放烟花。想讨个好彩头，就请小财神捧一只金元宝。</p></div>
@@ -170,5 +182,5 @@
 <div class="cta"><a class="primary" href="https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest" data-en="Download for Windows">下载 Windows 版</a><a class="link" href="https://github.com/PrincessCirno9/FlyingClawdPet#readme" data-en="Full guide on GitHub ↗">到 GitHub 看完整介绍 ↗</a></div>
 </section>
 </main>
-<footer><div class="wrap"><a href="https://www.bilibili.com/video/BV1FK21zfEJC/" data-en="Watch on Bilibili ↗">B 站看短片 ↗</a><a href="https://afdian.com/a/PrincessCirno9" data-en="Support on Afdian ↗">爱发电 ↗</a><strong>FlyingClawdPet</strong> <span data-en="Made by PrincessCirno9. More little habits to come.">PrincessCirno9 制作。以后还会继续给它添点小习惯。</span><a href="https://github.com/PrincessCirno9/FlyingClawdPet/issues" data-en="Send feedback ↗">提个想法 ↗</a></div></footer>
+<footer><div class="wrap"><a href="https://www.bilibili.com/video/BV15w2tzBEYq/" data-en="Watch on Bilibili ↗">B 站看短片 ↗</a><a href="https://afdian.com/a/PrincessCirno9" data-en="Support on Afdian ↗">爱发电 ↗</a><strong>FlyingClawdPet</strong> <span data-en="Made by PrincessCirno9. More little habits to come.">PrincessCirno9 制作。以后还会继续给它添点小习惯。</span><a href="https://github.com/PrincessCirno9/FlyingClawdPet/issues" data-en="Send feedback ↗">提个想法 ↗</a></div></footer>
 </body></html>

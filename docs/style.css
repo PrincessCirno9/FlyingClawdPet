@@ -64,7 +64,13 @@ h3{font-size:22px;line-height:1.4;margin:0 0 11px}
 .film h2{margin-bottom:14px}
 .screen{overflow:hidden;border:3px solid var(--ink);border-radius:16px;background:#171d29;aspect-ratio:16/9;max-height:82vh;margin:auto;box-shadow:5px 5px var(--ink)}
 video{display:block;width:100%;height:100%;object-fit:contain}
-.screen.vertical{aspect-ratio:9/16;width:min(100%,420px)}
+.screen.vertical{aspect-ratio:9/16;width:min(100%,420px,46vh)}
+.chapters,.film-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.chapters button{border:1px solid var(--line);background:#fffef9;border-radius:7px;font-size:14px;font-weight:600;padding:6px 10px}
+.chapters button:before{content:attr(data-clock);font:13px Consolas,monospace;color:var(--wine);margin-right:8px}
+.chapters button:hover,.chapters button:focus-visible{background:#ffdfbc;border-color:var(--ink)}
+.film-links{font-size:15px;gap:12px 26px}
+@media(max-width:540px){.chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.chapters button{padding:7px 4px;font-size:13px}.chapters button:before{margin-right:4px}.film-links{font-size:13px;gap:12px}}
 .filmbar{justify-content:space-between;gap:10px;color:var(--dim);margin-top:18px;font-size:15px}
 .filmbar button{font-weight:bold;color:var(--green)}
 .wide{display:block;width:100%;height:auto;border-radius:12px;border:2px solid var(--ink)}

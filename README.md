@@ -8,7 +8,7 @@
 
 一个会话在改首页，一个在跑测试，还有一个在等你点头。哪只螃蟹举着小钳子？点一下它头上的气泡，试试直接回到那个会话。
 
-**[下载 Windows 版](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)**　·　**[在线逗逗它](https://princesscirno9.github.io/FlyingClawdPet/)**　·　[看实际界面](#screens)　·　[B 站短片](https://www.bilibili.com/video/BV1FK21zfEJC/)　·　[手机看竖版](https://princesscirno9.github.io/FlyingClawdPet/?film=vertical#film)
+**[下载 Windows 版](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)**　·　**[在线逗逗它](https://princesscirno9.github.io/FlyingClawdPet/)**　·　[看实际界面](#screens)　·　[B 站看《怎么来了一窝螃蟹？》](https://www.bilibili.com/video/BV15w2tzBEYq/)　·　[手机看竖版](https://princesscirno9.github.io/FlyingClawdPet/?film=vertical#film)
 
 ![FlyingClawdPet 在 Windows 桌面上跟着 Claude 会话工作和玩耍](docs/media/hero.gif)
 
@@ -40,7 +40,7 @@ Claude 每启动一个子 Agent，主蟹身边就多一只迷你蟹。它们不�
 
 ![实际桌宠界面，从左到右是修改 Pet.cs、等待确认是否运行单元测试、提醒查看结果](.github/screens/sessions-zh.png)
 
-<sub>Windows 桌宠截图使用示例会话。横版短片含实机桌宠画面，Claude 会话与窗口背景为演示场景。</sub>
+<sub>Windows 桌宠截图使用示例会话。[新片](https://princesscirno9.github.io/FlyingClawdPet/#film)使用程序渲染的桌宠和模拟窗口，等待片段有快进。也可以看[第一支短片](https://www.bilibili.com/video/BV1FK21zfEJC/)。</sub>
 
 左边这只在改 `Pet.cs`。鼠标停上去，能看到上下文已用 **68%**，还能估算缓存剩余时间。知道上下文上限时，用到 **85% 和 95%** 各提醒一次。上限不明时，有记录就显示 token 数。
 
@@ -187,7 +187,7 @@ Claude 每启动一个子 Agent，主蟹身边就多一只迷你蟹。它们不�
 
 One session is editing your homepage, another is running tests, and a third needs a decision. Look for the raised claw. Click the bubble to try jumping back to that session.
 
-**[Download for Windows](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · **[Play with the demo](https://princesscirno9.github.io/FlyingClawdPet/?lang=en)** · [App screenshots](#screens-en) · [Bilibili](https://www.bilibili.com/video/BV1FK21zfEJC/) · [Vertical short](https://princesscirno9.github.io/FlyingClawdPet/?lang=en&film=vertical#film)
+**[Download for Windows](https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest)** · **[Play with the demo](https://princesscirno9.github.io/FlyingClawdPet/?lang=en)** · [App screenshots](#screens-en) · [Watch on Bilibili](https://www.bilibili.com/video/BV15w2tzBEYq/) · [Vertical short](https://princesscirno9.github.io/FlyingClawdPet/?lang=en&film=vertical#film)
 
 ![FlyingClawdPet follows Claude sessions on a Windows desktop](docs/media/hero-en.gif)
 
@@ -219,7 +219,7 @@ If you upgraded an existing installation, choose **About FlyingClawdPet → Conn
 
 ![An edit to Pet.cs, a request to run unit tests and a completed task](.github/screens/sessions-en.png)
 
-<sub>Windows app screenshots use sample sessions. The landscape film includes footage of the Windows pet. The Claude sessions and background windows are illustrative.</sub>
+<sub>Windows app screenshots use sample sessions. The [new film](https://princesscirno9.github.io/FlyingClawdPet/?lang=en#film) uses rendered pets and simulated windows with time skips. [Watch the first film](https://www.bilibili.com/video/BV1FK21zfEJC/).</sub>
 
 The crab on the left is editing `Pet.cs`. Hover over it to see the estimated cache time and context usage, **68%** here. When the limit is known, you get a heads-up at **85% and 95%**. Otherwise the pet shows a token count if one is available.
 
