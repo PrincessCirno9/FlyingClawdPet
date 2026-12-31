@@ -81,6 +81,7 @@ namespace FlyingClawd
             AssertTerm(started.Trim() == "--resume " + id + " | folder " + cwd, "exact session ID and working directory with spaces and semicolon");
             Live();
             AssertTerm(All.Count == 1 && p.sessions.Count == 1 && !a.Closed && a.Pid > 0, "same pet reattached to reopened terminal");
+            AssertTerm(p.todo.Contains("wink"), "wink follows an actual CLI reattachment");
             int pid = a.Pid;
             string reg = Path.Combine(registrations, pid + ".json");
             File.Delete(reg);

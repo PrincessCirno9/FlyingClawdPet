@@ -16,6 +16,23 @@
 
 <sub>在 Releases 的 Assets 里下载以 `-Setup.exe` 结尾的文件。安装包没有 Windows Authenticode 签名，可用同页的 `SHA256SUMS.txt` 核对。</sub>
 
+### v1.0.7　它在窗沿交了个新朋友
+
+你等 Claude 写代码，它等小鸟来吃东西。小鸟飞近时，它会慢慢放低手里的食物。你一拖窗口，它还是得先抓住窗沿。
+
+**[看第二批 20 个动作](https://princesscirno9.github.io/FlyingClawdPet/?batch=2#actions)**　·　[回看第一批](https://princesscirno9.github.io/FlyingClawdPet/#actions)　·　可慢放、暂停和逐帧查看。
+
+![第二批 20 个实机动作，包含网页 404、眨眼、窗沿喂小鸟、观星和热可可](docs/media/pastimes.gif)
+
+这批有 **16 个动作不挑帽子，4 个服装彩蛋**。
+
+| 什么时候 | 新动作 |
+| --- | --- |
+| Claude 工作时 | 识别到 Git 合并、变基或拣选命令时，两条分支走到一起。连续改文件时整理缩进。网页工具明确返回 404 时举牌，多步计划推进时举起图表。 |
+| 等你互动 | 双击恢复的 CLI 真正重新登记后，空闲的小螃蟹会眨一下眼。突然失去窗沿，落地后会吓一跳。等你回复久了打哈欠，摸鱼被点到还会偷笑。 |
+| 自己玩 | 吃披萨、吸溜面条、接爆米花、弹钢琴、玩溜溜球。停稳的窗沿上偶尔喂小鸟、喝热可可。晚上 7 点到次日早上 6 点还会架起望远镜观星。 |
+| 服装彩蛋 | 戴皇冠像国王一样挥手，戴棒球帽打碟，戴小花逗蜜蜂，戴草帽打开野餐篮。钢琴和唱盘都不会发出声音。 |
+
 ### v1.0.6　它学会盖被子了，还有 19 个新动作
 
 Claude 在压缩上下文，你的小螃蟹把被子一拉，先眯一会儿。压缩结束，它起床告诉你这次少用了多少 token，进度条也跟着刷新。要是闲置时已经提前压缩好了，回来继续聊就直接显示结果。
@@ -101,13 +118,13 @@ Claude 还在写代码，它可能先把笔记本合上，拿块饼干、刷一�
 
 </details>
 
-### 62 个动作，14 顶帽子
+### 82 个动作，14 顶帽子
 
 ![14 种帽子搭配，包含毛线帽、皇冠、猫耳、草帽和蝴蝶结](docs/media/wardrobe.gif)
 
-右键选 **服装**，给它固定一顶、随机换一顶，或者干脆不戴。**做个动作** 可以点播当前场景适合的动作。47 个动作不挑帽子，15 个有服装条件。随机换装看每只实际戴的那一顶。
+右键选 **服装**，给它固定一顶、随机换一顶，或者干脆不戴。**做个动作** 可以点播当前场景适合的动作。63 个动作不挑帽子，19 个有服装条件。随机换装看每只实际戴的那一顶。
 
-**坐在窗沿晃腿和看金鱼都不挑帽子。** 想钓鱼就换上草帽。冬天戴蓝色毛线帽才会滑冰，戴圣诞帽能堆雪人。12 月 31 日到 1 月 2 日，戴派对帽还会玩仙女棒。其余老动作彩蛋有牛仔帽弹吉他、小花种花、棒球帽拍球、蝴蝶结跳舞、光环吹泡泡。
+**坐在窗沿晃腿、看金鱼、喂小鸟和喝热可可都不挑帽子。** 想钓鱼就换上草帽。冬天戴蓝色毛线帽才会滑冰，戴圣诞帽能堆雪人。12 月 31 日到 1 月 2 日，戴派对帽还会玩仙女棒。其余老动作彩蛋有牛仔帽弹吉他、小花种花、棒球帽拍球、蝴蝶结跳舞、光环吹泡泡。
 
 <details>
 <summary><b>展开看实际菜单 · 换装、番茄钟和托盘</b></summary>
@@ -201,7 +218,7 @@ Claude 还在写代码，它可能先把笔记本合上，拿块饼干、刷一�
 
 会话提醒机制参考了 [ClawdPet](https://github.com/JasperYubo/ClawdPet)。本项目是非官方个人作品，与 Anthropic 无隶属关系。
 
-新动作的设计参考了风花叶的 [Clawd 400](https://github.com/khiqwq/clawd-400)。原作美术采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，详见[原项目声明](https://github.com/khiqwq/clawd-400/blob/main/NOTICE.md)。这 20 个动作按本项目的方眼、配色和服装重新绘制，调整了节奏和衔接。
+新动作的设计参考了风花叶的 [Clawd 400](https://github.com/khiqwq/clawd-400)。原作美术采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，详见[原项目声明](https://github.com/khiqwq/clawd-400/blob/main/NOTICE.md)。两批共 40 个动作按本项目的方眼、配色和服装重新绘制，调整了节奏和衔接。
 
 原创代码 © 2026 PrincessCirno9，采用 [GNU GPL 第 3 版](LICENSE)（`GPL-3.0-only`）。Clawd 形象及官方动画归 Anthropic 所有，美术素材不在代码许可范围内。历史版本以对应标签中的许可证为准。
 
@@ -220,6 +237,23 @@ When you code, it gets out a laptop. When Claude needs a decision, it raises a c
 <img src=".github/qq-group.png" width="28" height="28" align="absmiddle" alt="Crab community icon">　**QQ group** `1139689914`　·　[Watch on Bilibili](https://www.bilibili.com/video/BV1FK21zfEJC/) · [Vertical short](https://princesscirno9.github.io/FlyingClawdPet/?lang=en&film=vertical#film)
 
 <sub>In release assets, choose the file ending in `-Setup.exe`. The installer has no Windows Authenticode signature. Verify it against `SHA256SUMS.txt` on the same page.</sub>
+
+### v1.0.7 · A new friend on the window ledge
+
+While Claude works, a little bird lands on the ledge. Watch your crab lower its hand to feed it. Drag the window and the crab has to grab the edge again.
+
+**[Try the second set of 20 moves](https://princesscirno9.github.io/FlyingClawdPet/?lang=en&batch=2#actions)** · [Replay the first set](https://princesscirno9.github.io/FlyingClawdPet/?lang=en#actions) · Slow down, pause or step through the frames.
+
+![Twenty more moves including a 404 sign, a wink, a bird on the ledge, stargazing and hot cocoa](docs/media/pastimes-en.gif)
+
+**16 moves work with any outfit. Four are hat-specific.**
+
+| When | What to look for |
+| --- | --- |
+| Working | Branches meet when Git starts a merge, rebase or cherry-pick. Repeated edits tidy the indentation. An explicit 404 web error brings out a sign. A chart marks progress on multi-step plans. |
+| Interacting | A wink when the reopened CLI registers as idle, a startled landing after a window disappears, a yawn while waiting or a giggle when caught taking a break. |
+| Off duty | Pizza, noodles, popcorn, piano or a yo-yo. A steady window ledge is a good spot for feeding a bird or sipping cocoa. Look for a telescope between 7 pm and 6 am local time. |
+| Outfit surprises | A royal wave with the crown, DJ decks with the baseball cap, a visiting bee with the daisy and a picnic basket with the straw hat. The piano and turntable are silent. |
 
 ### v1.0.6 · A blanket nap and 19 more moves
 
@@ -304,13 +338,13 @@ Clicking an idle crab can put it in watch mode. There's a 35% chance it starts c
 
 </details>
 
-### 62 actions, 14 hats
+### 82 actions, 14 hats
 
 ![Fourteen hats, from a blue beanie to cat ears](docs/media/wardrobe.gif)
 
-Right-click **Hats** to pick one, shuffle or go bareheaded. The **Actions** menu offers moves that suit the current spot. 47 moves work with any outfit and 15 require a matching hat. In shuffle mode each crab uses the hat it is actually wearing.
+Right-click **Hats** to pick one, shuffle or go bareheaded. The **Actions** menu offers moves that suit the current spot. 63 moves work with any outfit and 19 require a matching hat. In shuffle mode each crab uses the hat it is actually wearing.
 
-**Swinging legs and watching goldfish on a ledge are open to all.** Wear a straw hat to fish. In winter, the blue beanie unlocks skating and the Santa hat unlocks snowmen. Wear the party hat for sparklers from December 31 through January 2. Other pairings include the cowboy hat for guitar, daisy for planting, baseball cap for bouncing a ball, bow for dancing and halo for bubbles.
+**Swinging legs, watching goldfish, feeding birds and sipping cocoa on a ledge are open to all.** Wear a straw hat to fish. In winter, the blue beanie unlocks skating and the Santa hat unlocks snowmen. Wear the party hat for sparklers from December 31 through January 2. Other pairings include the cowboy hat for guitar, daisy for planting, baseball cap for bouncing a ball, bow for dancing and halo for bubbles.
 
 <details>
 <summary><b>See the menus · Hats, focus timer and tray controls</b></summary>
@@ -396,6 +430,6 @@ To turn them off, uncheck **Occasional support requests** under **About FlyingCl
 
 [ClawdPet](https://github.com/JasperYubo/ClawdPet) inspired the session notifications. This is an unofficial fan project with no affiliation with Anthropic.
 
-The new action concepts draw on [Clawd 400 by 风花叶](https://github.com/khiqwq/clawd-400). The original artwork is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [upstream notice](https://github.com/khiqwq/clawd-400/blob/main/NOTICE.md). All 20 moves were redrawn for FlyingClawdPet's square eyes, palette and hats, with new timing and transitions.
+The new action concepts draw on [Clawd 400 by 风花叶](https://github.com/khiqwq/clawd-400). The original artwork is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [upstream notice](https://github.com/khiqwq/clawd-400/blob/main/NOTICE.md). All 40 moves were redrawn for FlyingClawdPet's square eyes, palette and hats, with new timing and transitions.
 
 Original code © 2026 PrincessCirno9, licensed under the [GNU GPL version 3](LICENSE) (`GPL-3.0-only`). Anthropic owns the Clawd character and the official animations. The code license excludes artwork. For earlier releases, see the license at the corresponding tag.

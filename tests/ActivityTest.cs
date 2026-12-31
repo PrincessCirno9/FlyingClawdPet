@@ -35,7 +35,8 @@ namespace FlyingClawd
         static string OutFile(string name) { return Path.Combine(Application.StartupPath,name); }
         static void TestAtlas()
         {
-            string[] previewHats={"cap","grad","straw","bow","tophat","beanie","cowboy","cap","crown","beanie","cat","daisy","straw","cap"};
+            string[] previewHats={"cap","grad","straw","bow","tophat","beanie","cowboy","cap","crown","beanie","cat","daisy","straw","cap",null,null,null,null,null,null,
+                "cap","grad","straw","tophat","bow","beanie","party","cat","chef","santa","halo","bow","cap","straw","beanie","daisy"};
             var meta=new List<object>();
             const int cols=24;
             int count=0, checkedFrames=0;
@@ -86,7 +87,7 @@ namespace FlyingClawd
                                 if(++width>2)throw new Exception("eye too wide "+key);
                             }
                         }
-                        if(black!=4 && black!=8)throw new Exception("unexpected eye "+key+" "+ms.Count+" "+black);
+                        if(black!=4 && black!=8 && !(key=="wink" && black==6))throw new Exception("unexpected eye "+key+" "+ms.Count+" "+black);
                     }
                     if(a.F[0].Differs(a.F[a.F.Count-1].Px)!=0)throw new Exception("uneven endpoints "+key);
                     meta.Add(new { key, start, ms, hat, needs=a.OnlyHat, loop=new[]{a.A,a.B} });
@@ -94,7 +95,7 @@ namespace FlyingClawd
                 atlas.Save(OutFile("actions.png"),ImageFormat.Png);
             }
             File.WriteAllText(OutFile("actions.json"),new JavaScriptSerializer().Serialize(meta));
-            VerifyActivity(meta.Count==20 && Art.Anims.Count==62 && Art.Hats.Count==14,
+            VerifyActivity(meta.Count==40 && Art.Anims.Count==82 && Art.Hats.Count==14,
                 count+" frames, "+checkedFrames+" hat/frame checks and square or closed eyes");
         }
         void ResetDemo()
@@ -109,6 +110,7 @@ namespace FlyingClawd
             foreach(string n in CompanionCatalog.CompanionNames.Keys)
             {
                 Anim a=Art.Anims[n];
+                perch=IntPtr.Zero;
                 ResetDemo();
                 int allowed=0;
                 foreach(Hat hat in Art.Hats)
@@ -139,7 +141,7 @@ namespace FlyingClawd
                 }
                 foreach(string mode in new[]{"end","work","approval","clock","sand","drag"})
                 {
-                    perch=n=="fishbowl"?new IntPtr(1):IntPtr.Zero;
+                    perch=LedgeOnly(n)?new IntPtr(1):IntPtr.Zero;
                     ResetDemo(); WearHat(a.OnlyHat??"cap");
                     var s=new Session { Id="test", Seen=Now, EventAt=Now };
                     sessions.Add(s);
@@ -185,7 +187,7 @@ namespace FlyingClawd
                     if (OutfitAllows(a.Name) != (h.Name == a.OnlyHat)) throw new Exception("wardrobe "+a.Name);
                 }
             }
-            VerifyActivity(count == 15, "6 new and 9 previous outfit actions");
+            VerifyActivity(count == 19, "10 new and 9 previous outfit actions");
             WearHat("straw");
             VerifyActivity(!Offers("sit") && !Offers("fishing") && !Offers("fishbowl"),"ledge actions require a window");
             perch = new IntPtr(1); perchR = new Rectangle(40,400,700,200); perchOff = 330;
@@ -197,7 +199,7 @@ namespace FlyingClawd
                     throw new Exception("shared actions missing "+h.Name);
             }
             WearHat(null);
-            VerifyActivity(Offers("sit") && Offers("fishbowl") && !Offers("fishing"),"no hat required for swinging legs or watching fish");
+            VerifyActivity(Offers("sit") && Offers("fishbowl") && Offers("feedBird") && Offers("cocoa") && !Offers("fishing"),"no hat required for swinging legs or watching fish");
             perch = IntPtr.Zero;
             VerifyActivity(!StartTrip("skate"),"wrong outfit cannot start sliding");
             WearHat("beanie");
@@ -306,6 +308,22 @@ namespace FlyingClawd
             File.AppendAllText(path,task); s.Read(); VerifyActivity(s.TakeCue(Now)==null,"task event deduplicated");
             s.Reset();s.Start=Now-13;File.AppendAllText(path,ToolRow("Read","r5",file));s.Read();
             VerifyActivity(s.TakeCue(Now)=="idea"&&s.TakeCue(Now+31)=="hourglass"&&s.TakeCue(Now+32)==null,"idea and wait occur once per turn");
+            s.Reset();s.Start=Now;
+            File.AppendAllText(path,ToolRow("Bash","git",new{command="git merge feature"}));s.Read();
+            VerifyActivity(s.TakeCue(Now)=="mergePaths","actual Git branch command");
+            File.AppendAllText(path,ToolRow("Bash","log",new{command="echo git merge feature"}));s.Read();
+            VerifyActivity(s.TakeCue(Now)==null,"printed Git command ignored");
+            for(int k=0;k<3;k++)File.AppendAllText(path,ToolRow("Edit","write"+k,file));
+            s.Read();VerifyActivity(s.TakeCue(Now)=="indent","three edit calls in a row");
+            File.AppendAllText(path,ToolRow("WebFetch","visit",new{url="https://example.invalid"})+
+                Json(new{type="user",message=new{content=new[]{new{type="tool_result",is_error=true,tool_use_id="visit",content="HTTP 404 Not Found"}}}}));
+            s.Read();VerifyActivity(s.TakeCue(Now)=="notFound","explicit web error");
+            File.AppendAllText(path,ToolRow("WebFetch","ok",file)+
+                Json(new{type="user",message=new{content=new[]{new{type="tool_result",is_error=false,tool_use_id="ok",content="HTTP 404 Not Found"}}}}));
+            s.Read();VerifyActivity(s.TakeCue(Now)==null,"page text cannot pretend to be a 404");
+            File.AppendAllText(path,ToolRow("TodoWrite","plan",new{todos=new[]{new{status="completed",content="one"},
+                new{status="in_progress",content="two"},new{status="pending",content="three"}}}));
+            s.Read();VerifyActivity(s.TakeCue(Now)=="reportChart","second stage in a multi-step plan");
             ResetDemo(); wear="chef"; lastSpecial.Clear(); lastActive=Now-100;
             var pool=new List<string>(); AddBreaks(pool,Now,12);
             VerifyActivity(pool.Contains("pancake")&&!pool.Contains("snowglobe"),"chef hat admits pancake only");

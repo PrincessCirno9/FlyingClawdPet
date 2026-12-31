@@ -108,3 +108,8 @@ footer .wrap{gap:24px;flex-wrap:wrap}footer a{margin-left:auto;color:#ffca9f}foo
 @media(max-width:720px){.showcase{display:block}.projector{top:0;z-index:5;margin-bottom:16px}.spotlight{height:185px}#actionCanvas{width:260px}#actionBubble{top:7px;font-size:12px}.program{padding:10px 12px}.program h3{font-size:17px}.program p{font-size:13px;line-height:1.45}.player{padding:5px}.player button{font-size:13px}#actionGrid{gap:6px}#actionGrid button{font-size:12px}}
 @media(max-width:390px){#actionGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-height:620px){.projector{position:relative;top:0}}
+.batchTabs{display:flex;gap:12px;flex-wrap:wrap;margin:-5px 0 23px}
+.batchTabs button{padding:6px 13px;font-size:15px;border:1px solid var(--ink);border-radius:7px;font-weight:600}
+.batchTabs [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.batchTabs [aria-pressed=false]:hover{background:#ffcf9f}
+@media(max-width:480px){.batchTabs{gap:6px}.batchTabs button{font-size:12px;padding:6px;flex:1}}

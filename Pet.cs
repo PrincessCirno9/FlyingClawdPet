@@ -221,14 +221,14 @@ namespace FlyingClawd
         void Task1(string n, Dictionary<string, object> i)
         {
             if (n == "TaskCreate") { steps.Add(Str(i, "subject")); return; } int id; string st = Str(i, "status"); if (!int.TryParse(Str(i, "taskId"), out id) || id < 1 || id > steps.Count) return;
-            if (st == "in_progress") { if (step == id - 1) return; step = id - 1; Report = StepReport(id); News = true; } else if (st == "completed" && step == id - 1) step = id;
+            if (st == "in_progress") { if (step == id - 1) return; step = id - 1; Report = StepReport(id); ObserveStep(); News = true; } else if (st == "completed" && step == id - 1) step = id;
         }
         void Plan(Dictionary<string, object> i)
         {
             object[] a = (Get(i, "items") ?? Get(i, "todos")) as object[]; int was = step;
             if (a != null) { steps.Clear(); step = -1; int done = 0; foreach (object o in a) { Dictionary<string, object> d = o as Dictionary<string, object>; if (Str(d, "status") == "in_progress" && step < 0) step = steps.Count; if (Str(d, "status") == "completed") done++; steps.Add(Str(d, "content")); } if (step < 0) step = done; was = -1; }
             else if (true.Equals(Get(i, "advance"))) step++; else if (Get(i, "start") != null) step = Convert.ToInt32(Get(i, "start")) - 1; else return;
-            if (step != was && step >= 0 && step < steps.Count) { Report = StepReport(step + 1); News = true; }
+            if (step != was && step >= 0 && step < steps.Count) { Report = StepReport(step + 1); ObserveStep(); News = true; }
         }
 
         public bool Read()
@@ -295,7 +295,7 @@ namespace FlyingClawd
                 Dictionary<string, object> c = o as Dictionary<string, object>; string t = Str(c, "type");
                 if (type == "user")
                 {
-                    if (t == "tool_result") { string rid = Str(c, "tool_use_id"); open.Remove(rid); if (rid == choiceId) Choice = ""; }
+                    if (t == "tool_result") { string rid = Str(c, "tool_use_id"); ObserveToolError(c,rid); open.Remove(rid); if (rid == choiceId) Choice = ""; }
                     else if (t == "text" && Str(c, "text").StartsWith("[Request interrupted by user")) { Stopped = true; open.Clear(); Choice = ""; }
                 }
                 else if (t == "thinking") { if (open.Count == 0) Set("laptop", "想好了，动手写"); }
@@ -535,6 +535,7 @@ namespace FlyingClawd
             { "pokeBusy", new[] { new Ui.Phrase("忙着呢，等会儿陪你", "Busy now. Play later?"), new Ui.Phrase("嘘，正写到关键处", "Shh, tricky bit"), new Ui.Phrase("马上就好！", "Almost done!"), new Ui.Phrase("别催别催", "Patience, please") } }, { "pokeWake", new[] { new Ui.Phrase("嗯？！天亮了？", "Morning already?!"), new Ui.Phrase("没睡，我在思考", "I was thinking!"), new Ui.Phrase("再睡五分钟…", "Five more minutes…") } }, { "pokeTrip", new[] { new Ui.Phrase("让一让——！", "Coming through!"), new Ui.Phrase("嘀嘀！", "Beep beep!"), new Ui.Phrase("刹不住啦！", "Can't brake!") } }, { "pokePeek", new[] { new Ui.Phrase("被发现了！", "You found me!"), new Ui.Phrase("你没看见我…", "You saw nothing…") } }, { "pokeOk", new[] { new Ui.Phrase("来啦~", "Coming!"), new Ui.Phrase("带你过去", "This way!") } }, { "pat", new[] { new Ui.Phrase("嘿嘿，舒服~", "That feels nice"), new Ui.Phrase("再摸摸", "More pets, please"), new Ui.Phrase("呼噜呼噜", "Purr…") } },
             { "dizzy", new[] { new Ui.Phrase("晕……", "Dizzy…"), new Ui.Phrase("好多星星", "So many stars!"), new Ui.Phrase("别晃了别晃了", "Stop shaking!") } }, { "grab", new[] { new Ui.Phrase("哇！抓稳了！", "Whoa! Hold tight!"), new Ui.Phrase("慢点慢点！", "Slow down!"), new Ui.Phrase("怎么开起来了！", "We're moving?!"), new Ui.Phrase("别晃啦~", "Easy there!") } }, { "phew", new[] { new Ui.Phrase("呼……好险", "Whew, close one"), new Ui.Phrase("下次先说一声嘛", "A little warning next time!"), new Ui.Phrase("差点就掉下去了", "Almost fell off!") } }, { "fell", new[] { new Ui.Phrase("哎哟，屁股…", "Ouch, my shell…"), new Ui.Phrase("手滑了…", "Lost my grip…"), new Ui.Phrase("谁开的车！", "Who's driving?!"), new Ui.Phrase("我没事~", "I'm okay!") } }, { "gone", new[] { new Ui.Phrase("咦，脚下呢？", "Where's the ledge?"), new Ui.Phrase("我的地板呢！", "Where'd the floor go?!") } },
             { "fish:boba", new[] { new Ui.Phrase("吸一口就回来", "Just one sip!") } },
+            { "fish:giggle", new[] { new Ui.Phrase("就笑一下，马上继续", "Just one giggle…") } },
             { "fish:race", new[] { new Ui.Phrase("溜出去兜一圈", "Going for a spin"), new Ui.Phrase("五分钟就回来！", "Back in five!") } },
             { "free:snack", new[] { new Ui.Phrase("真香", "Yum!"), new Ui.Phrase("饼干自由", "All the cookies!") } }, { "free:flower", new[] { new Ui.Phrase("快快长大~", "Grow, little one"), new Ui.Phrase("今天也开花了", "Another bloom!") } }, { "free:music", new[] { new Ui.Phrase("啦啦啦~", "La la la…") } }, { "free:ball", new[] { new Ui.Phrase("看我的！", "Watch this!"), new Ui.Phrase("新纪录！", "New record!") } }, { "free:bubbles", new[] { new Ui.Phrase("呼——", "Whoosh!") } },
             { "free:race", new[] { new Ui.Phrase("呜——！", "Vroom!"), new Ui.Phrase("弯道超车！", "Taking the inside line!") } }, { "free:read", new[] { new Ui.Phrase("这本好看", "Good book!"), new Ui.Phrase("知识就是力量", "Knowledge is power") } }, { "free:coffee", new[] { new Ui.Phrase("下午茶时间", "Coffee break!") } }, { "free:sneeze", new[] { new Ui.Phrase("阿嚏！", "Achoo!") } }, { "free:dance", new[] { new Ui.Phrase("没活儿，蹦迪！", "Dance time!") } }, { "free:stretch", new[] { new Ui.Phrase("舒——服——", "Ahhh, that's better") } }, { "free:snowman", new[] { new Ui.Phrase("给你堆个雪人", "A snowman for you") } }, { "free:skate", new[] { new Ui.Phrase("看我转圈！", "Watch me spin!") } } };
@@ -984,7 +985,7 @@ namespace FlyingClawd
             {
                 if (!a.Fits(wear) || !Art.Names.ContainsKey(a.Name) || a.Name == "blanket" || !CanShowProp(a.Name)) continue;
                 string n = a.Name;
-                if (n == "lurk" ? !CanPeek(260 * K, out edge) : perch == IntPtr.Zero && (n == "sit" || n == "fishing")) continue;
+                if (n == "lurk" ? !CanPeek(260 * K, out edge) : perch == IntPtr.Zero && LedgeOnly(n)) continue;
                 act.DropDownItems.Add(Img(Item(Art.Names[n].Text + (a.Own ? "" : Ui.T("（官方）", " (original)")), false, () => {
                     if (!a.Fits(wear) || !CanShowProp(n)) return;
                     lastActive = Now; todo.Clear(); trip = null; peek = 0;
@@ -1218,6 +1219,9 @@ namespace FlyingClawd
                 s.Seen = Math.Max(s.Seen, Math.Max(s.ActivityAt(now), prompted));
                 int pid = (int)Num(j, "pid");
                 if (s.Closed && s.EndedPid == pid && s.Seen <= s.EndedAt) continue;
+                if (s.Closed && s.Cli && now - s.OpenedAt < 30 && !busy && !quiet &&
+                    pet.atHome && pet.Pending() == null && pet.Want0() == null && pet.todo.Count == 0)
+                    pet.todo.Enqueue("wink");
                 if (s.Closed || s.Pid != pid) { s.WinAt = -99; s.Win = IntPtr.Zero; s.OpenedAt = -99; }
                 s.Closed = false; s.Pid = pid;
                 string name = Txt(j, "name");
@@ -1494,7 +1498,8 @@ namespace FlyingClawd
                 int steps = Math.Max(1, (int)Math.Ceiling(dt * 120)); for (int i = 0; i < steps; i++) fly.Step(dt / steps);
                 art.Draw(fly, false); art.Wear(Art.Hat(wear)); Present(); return;
             }
-            if (!atHome) { atHome = true; force = true; fly.Puffs.Clear(); timer.Interval = 30; nextIdle = now + 2 + rnd.NextDouble() * 4; if (dropped > 0 && rnd.Next(100) < 55) Say(Talk.Say(dropped == 1 ? "fell" : dropped == 2 ? "gone" : "phew", ""), 2.2, dropped == 3 ? "heart" : "dizzy"); dropped = 0; }
+            if (!atHome) { atHome = true; force = true; fly.Puffs.Clear(); timer.Interval = 30; nextIdle = now + 2 + rnd.NextDouble() * 4; if (dropped == 2 && !quiet && Pending() == null && Want0() == null) todo.Enqueue("startle");
+                if (dropped > 0 && rnd.Next(100) < 55) Say(Talk.Say(dropped == 1 ? "fell" : dropped == 2 ? "gone" : "phew", ""), 2.2, dropped == 3 ? "heart" : "dizzy"); dropped = 0; }
             V h = Home(); if (Math.Abs(h.X - fly.At.X) > 0.01 || Math.Abs(h.Y - fly.At.Y) > 0.01) { fly.At = h; force = true; }
             if (Watching) Watch(now);
             if (hang > 0) return;
@@ -1729,6 +1734,7 @@ namespace FlyingClawd
                     if (perch != IntPtr.Zero) pool.AddRange(new string[] { "sit", "sit", "sit", "fishing" });
                 }
                 if (wait == null) AddBreaks(pool,now,m);
+                else if (age >= 180 && Ready("yawn",now,300)) pool.Add("yawn");
                 pool.RemoveAll(candidate => !OutfitAllows(candidate) || !CanShowProp(candidate));
                 if (pool.Count == 0) { nextIdle = now + 2; return; }
                 string n = pool[rnd.Next(pool.Count)]; if (n == "up") { nextIdle = now + 1; if (perch != IntPtr.Zero && rnd.Next(2) == 0) { Down(HomePx()); return; } if (GoUp()) return; n = "look"; }   // 飞到窗口顶上，或者从窗口上跳伞下来
@@ -1761,7 +1767,7 @@ namespace FlyingClawd
             // 排队、跟随其他桌宠、点播都要在开始播放前再次检查。
             Anim anim;
             if (!Art.Anims.TryGetValue(n, out anim) || !anim.Fits(wear)) return false;
-            if ((n == "sit" || n == "fishing" || n == "fishbowl") && (perch == IntPtr.Zero || grip > 0)) return false;
+            if (LedgeOnly(n) && (perch == IntPtr.Zero || grip > 0)) return false;
             if (n == "juggle" && perch != IntPtr.Zero) return false;
             if (n == "blanket" && SleepingSession() == null) return false;
             if (CompanionCatalog.CompanionNames.ContainsKey(n)) lastSpecial[n] = now;
@@ -1849,6 +1855,11 @@ namespace FlyingClawd
             bool slept = cur != null && cur.Name == "snooze", busy = Want0() != null; walking = false; napUntil = 0;
             if (n >= 6) { pokes.Clear(); watchUntil = 0; todo.Clear(); Pop("star", 4); Say(Talk.Say("poke6", ""), 2.2, "dizzy"); if (!busy) { cur = null; Play("dizzy", now); } return; }
             if (n >= 3) { watchUntil = 0; todo.Clear(); grumpUntil = now + 0.8; Pop("anger", 2); Say(Talk.Say("poke3", ""), 1.6, "anger"); return; }
+            if (n == 1 && fish != null && !quiet && Busy() != null && !Busy().CompactPending && Pending() == null)
+            {
+                fish = "giggle"; fishEnd = now; foreach (Frame frame in Art.Anims[fish].F) fishEnd += frame.Ms / 1000.0;
+                Line("fish:giggle","",now); return;
+            }
             if (busy) { Pop(n == 1 ? "star" : "sweat", 2); Say(Talk.Say("pokeBusy", ""), 1.8, "heart"); return; }
             if (slept) { cur = null; force = true; todo.Clear(); todo.Enqueue("stretch"); Pop("huh", 1); Say(Talk.Say("pokeWake", ""), 2, "zzz"); return; }
             Pop(rnd.Next(2) == 0 ? "heart" : "star", n == 1 ? 3 : 2); Say(Talk.Say(n == 1 ? "poke1" : "poke2", ""), 1.6, "heart");

@@ -12,14 +12,14 @@
    return {...a,title:companionTitles[i],total,ends};
  });
  const hats = [
-   ['蓝色毛线帽','滑冰','Blue beanie','Ice skating'],['草帽','钓鱼','Straw hat','Fishing'],
-   ['牛仔帽','弹吉他','Cowboy hat','Guitar'],['小花','种花','Daisy','Planting flowers'],
+   ['蓝色毛线帽','滑冰','Blue beanie','Ice skating'],['草帽','钓鱼、野餐篮','Straw hat','Fishing, picnic'],
+   ['牛仔帽','弹吉他','Cowboy hat','Guitar'],['小花','种花、逗小蜜蜂','Daisy','Planting, bees'],
    ['圣诞帽','堆雪人、摇雪景球','Santa hat','Snowman, snow globe'],
    ['派对帽','仙女棒、拉礼花筒','Party hat','Sparkler, party popper'],
-   ['棒球帽','拍球','Baseball cap','Bounce a ball'],['蝴蝶结','跳舞','Bow','Dancing'],
+   ['棒球帽','拍球、打碟','Baseball cap','Basketball, DJ'],['蝴蝶结','跳舞','Bow','Dancing'],
    ['光环','吹泡泡','Halo','Blow bubbles'],['厨师帽','翻松饼','Chef hat','Pancakes'],
    ['猫耳','呼噜','Cat ears','Purring'],['礼帽','飞牌','Top hat','Card trick'],
-   ['学士帽','读书打盹','Graduation cap','Doze over a book']
+   ['学士帽','读书打盹','Graduation cap','Doze over a book'],['皇冠','国王挥手','Crown','Royal wave']
  ];
  let current=9, elapsed=0, prev=0, shown=-1, slow=1, inView=false;
  let running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,9 +34,22 @@
    const btn=document.createElement('button'),c=document.createElement('canvas'),word=document.createElement('span');
    btn.type='button'; c.width=112; c.height=74; c.setAttribute('aria-hidden','true');
    btn.append(c,word); btn.onclick=()=>choose(i,true);
-   grid.append(btn);
    return {btn,c,word};
  });
+ const tabs=[...document.querySelectorAll('[data-batch]')];
+ const selected=[9,33];
+ function showBatch(index,writeUrl){
+   grid.replaceChildren(...items.slice(index*20,index*20+20).map(item=>item.btn));
+   tabs.forEach((tab,k)=>tab.setAttribute('aria-pressed',String(index===k)));
+   choose(selected[index],false);
+   if(writeUrl){
+     const url=new URL(location.href);
+     if(index===1)url.searchParams.set('batch','2');else url.searchParams.delete('batch');
+     url.hash='actions';
+     history.replaceState(null,'',url);
+   }
+ }
+ tabs.forEach((tab,index)=>tab.onclick=()=>showBatch(index,true));
  function labelControls() {
    button.textContent = running?tr('暂停','Pause'):tr('播放','Play');
    slider.setAttribute('aria-valuetext',tr('第 ','Frame ')+(Number(slider.value)+1)+' / '+list[current].ms.length);
@@ -66,7 +79,7 @@
    draw(true);
  }
  function choose(i,play){
-   current=i; const a=list[i];prev=0;
+   current=i; selected[Math.floor(i/20)]=i; const a=list[i];prev=0;
    if(play)running=true;
    elapsed=running?0:a.total*.55;
    slider.max=String(a.ms.length-1);
@@ -79,7 +92,7 @@
  button.onclick=()=>{running=!running;prev=0;labelControls()};
  step.onclick=()=>seek((Number(slider.value)+1)%list[current].ms.length);
  slider.oninput=()=>seek(Number(slider.value));
- speed.onclick=()=>{slow=slow===1?.5:slow===.5?.25:1; speed.textContent=slow+'×'};
+ speed.onclick=()=>{slow=slow===1 ? .5 : slow===.5 ? .25 : 1; speed.textContent=slow+'×'};
  new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  const render=now=>{
    if(!inView)return;
@@ -97,11 +110,11 @@
  }).observe($('actions'));
  picture.onload=()=>{
     items.forEach(({c},i)=>{
-      const a=list[i], k=a.ends.findIndex(v=>v>a.total*(i===17?.46:.53));
+      const a=list[i], k=a.ends.findIndex(v=>v>a.total*(i===17 ? .46 : .53));
       paint(c,a.start+Math.max(0,k));
     });
     draw(true);
  };
- choose(9,false);
- picture.src='media/companions.png';
+ showBatch(new URLSearchParams(location.search).get('batch')==='2'?1:0,false);
+ picture.src='media/companions.png?v=107';
 })();

@@ -256,5 +256,6 @@ module.exports = (A, { blank, rect, B, D, K }) => {
     hand(34,y+3);
     if(d>0)stamp(41,11-Math.floor((u*1.4)%6),['GGGG','..G.','.G..','GGGG']);
   },'grad');
+  require('./pastimes.js')(add,wave,round);
   return {names,loops};
 };
