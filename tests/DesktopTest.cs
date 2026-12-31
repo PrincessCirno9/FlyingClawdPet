@@ -35,7 +35,7 @@ namespace FlyingClawd
         ToolStripMenuItem FindItem(string text)
         {
             FillMenu();
-            foreach (ToolStripItem it in tray.ContextMenuStrip.Items)
+            foreach (ToolStripItem it in menu.Items)
                 if (it.Text == text) return (ToolStripMenuItem)it;
             throw new Exception("Missing menu item " + text);
         }
@@ -64,6 +64,12 @@ namespace FlyingClawd
             p.FillMenu();
             p.Shot(p.menu, "tray.png");
             p.Shot(p.FindItem(Ui.T("关于 FlyingClawdPet", "About FlyingClawdPet")).DropDown, "about.png");
+            p.sessions[0].Title = Ui.T("桌宠换装", "Pet wardrobe");
+            p.wear = "beanie";
+            p.FillMenu();
+            p.Shot(p.menu, "session-menu.png");
+            p.Shot(p.FindItem("语言 / Language").DropDown, "system-language.png");
+            p.sessions[0].Title = "";
             p.FindItem(Ui.T("隐藏全部桌宠", "Hide all pets")).PerformClick();
             Check(trayHidden && !p.Visible && !q.Visible && p.tray.Visible == showTray, "hide all, retain tray");
             Pet r = Pick();
@@ -80,6 +86,8 @@ namespace FlyingClawd
             Check(!trayHidden && All.Count == 3, "second launch restores pets");
             p.away = true; p.Hide(); ShowPets();
             Check(!p.away && (p.Visible || p.hiddenFull), "recover after expiration");
+            p.TestLanguage(q);
+            p.TestBubbleBounds();
             q.Close(); r.Close();
             Check(p.tray.Visible == showTray && All.Count == 1, "secondary close keeps tray");
             p.TestUpdates();
@@ -93,6 +101,92 @@ namespace FlyingClawd
             }
             p.Close();
             Check(p.tray == null && All.Count == 0, "dispose tray on exit");
+        }
+
+        void TestLanguage(Pet other)
+        {
+            bool initial = Ui.Chinese;
+            string target = initial ? Ui.En : Ui.Zh;
+            string file = "文件-Claude-README.cs";
+            string oldHat = hats[0];
+            hats[0] = "crown";
+            Save();
+            File.AppendAllText(Cfg, "extra=keep\r\n");
+            Session s = sessions[0];
+            s.Title = file;
+            s.Hold("choose", new Ui.Phrase("等你确认", "Please confirm"), Now);
+            double at = s.PendAt;
+            bool previouslyQuiet = quiet;
+            focusEnd = Now + 1500;
+            double focus = focusEnd;
+            other.FindItem("语言 / Language").DropDownItems[Array.IndexOf(Ui.Languages, target)].PerformClick();
+            Check(Ui.Chinese != initial && Ui.Mode == target && Ui.Preference == target, "other pet changes language immediately");
+            Check(focusEnd == focus && previouslyQuiet == quiet && hats[0] == "crown" && s.PendAt == at &&
+                s.Pend == "choose" && s.Title == file && PendLine(s).Contains(Ui.T("等你确认", "Please confirm")),
+                "language switch retains session, active timer, hats and pending alert");
+            Check(File.ReadAllText(Cfg).Contains("extra=keep") && File.ReadAllText(Cfg).Contains("language=" + target), "targeted language save");
+            Check(tray.Text.Contains(Ui.T("找回", "Click to show")) && All.TrueForAll(x =>
+                x.FindItem(Ui.T("服装", "Hats")).DropDownItems[2].Text.Contains(Ui.T("蓝色毛线帽", "Blue beanie"))),
+                "tray tooltip and all pet menus localized");
+            Check(Art.Names["wave"].Text == Ui.T("挥手", "Wave") && Art.Names["cat"].Text == Ui.T("猫耳朵", "Cat ears"),
+                "cached action and hat names switch languages");
+            string text = Talk.Doing("看 Hello.cs");
+            Check(text.Contains("Hello.cs") && System.Text.RegularExpressions.Regex.IsMatch(text, @"[\u4E00-\u9FFF]") == Ui.Chinese, "speech refreshes without translating file names");
+            Check(FindItem(Ui.T("做个动作", "Actions")).DropDownItems.Count > 20 && other.FindItem(Ui.T("检查更新", "Check for updates")).Enabled,
+                "actions and update menus on secondary pet");
+            var languages = FindItem("语言 / Language");
+            int selected = 0;
+            foreach (ToolStripMenuItem entry in languages.DropDownItems) if (entry.Checked) selected++;
+            Check(selected == 1 && ((ToolStripMenuItem)languages.DropDownItems[Array.IndexOf(Ui.Languages, target)]).Checked, "exactly one selected language");
+            Shot(menu, "menu-switched.png"); Shot(languages.DropDown, "languages.png");
+            Ui.Select(Ui.Auto); LoadCfg();
+            Check(Ui.Preference == target && (Environment.GetCommandLineArgs().Length > 1 &&
+                Array.IndexOf(Environment.GetCommandLineArgs(), "--lang") >= 0 ? Ui.Chinese == initial : Ui.Mode == target),
+                "saved preference loads and CLI preview is temporary");
+            Save();
+            Check(File.ReadAllText(Cfg).Contains("language=" + target), "unrelated saves keep selected language");
+            ChangeLanguage(Ui.Auto);
+            Check(Ui.Chinese == (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh")
+                && Ui.Preference == Ui.Auto, "follow Windows display language");
+            Ui.Load(new[] { "language=unsupported" });
+            Check(Ui.Preference == Ui.Auto, "unknown preference falls back safely");
+            s.Free(); s.Title = ""; focusEnd = 0; hats[0] = oldHat; Save();
+            Ui.Load(File.ReadAllLines(Cfg));
+            Check(Ui.Chinese == initial && Ui.Preference == Ui.Auto, "original system or command-line locale restored");
+        }
+
+        void TestBubbleBounds()
+        {
+            string old = bubble.DebugFile;
+            foreach (float scale in new[] { 1f, 1.25f, 1.5f, 2f })
+            {
+                string sample = Ui.T("首页 · 等你确认\n可以执行测试吗？", "Homepage · Your decision\nCan I run the tests?");
+                string hint = Ui.T("缓存还剩 38 分钟 · 点一下打开", "Cache left: 38 min · Click to open");
+                var area = new Rectangle(30, 60, 1024, 680);
+                int foot = area.Top + 120;
+                int pct = (int)(scale * 100);
+                bubble.DebugFile = Path.Combine(Application.StartupPath, "below-" + pct + ".png");
+                bubble.Put(sample, "call", 480, area.Top + 6, scale, area, false, hint, true, .85, foot);
+                Check(area.Contains(bubble.Place) && bubble.Place.Top == foot, "top edge flips full bubble at " + pct);
+                bubble.Put(sample, "call", 481, area.Top + 7, scale, area, false, hint, true, .85, foot + 1);
+                Check(bubble.Place.Top == foot + 1, "moving flipped bubble stays below at " + pct);
+                bubble.DebugFile = Path.Combine(Application.StartupPath, "above-" + pct + ".png");
+                bubble.Put(sample, "call", 481, 520, scale, area, false, hint, true, .85, 630);
+                Check(area.Contains(bubble.Place) && bubble.Place.Bottom == 520, "moving back restores upward placement at " + pct);
+                bubble.DebugFile = null;
+                foreach (int x in new[] { area.Left, area.Right - 1 })
+                {
+                    bubble.Put(sample, "call", x, area.Top - 15, scale, area, false, hint, true, .85, foot);
+                    Check(area.Contains(bubble.Place), "full bubble fits in upper corner at " + pct);
+                    bubble.Put(".", "call", x, area.Top - 15, scale, area, true, "", true, -1, foot);
+                    Check(area.Contains(bubble.Place) && bubble.Place.Top == foot, "badge fits in upper corner at " + pct);
+                }
+                Rectangle left = new Rectangle(-1600, -850, 1440, 810);
+                bubble.Put(sample, "call", -270, -832, scale, left, false, hint, true, .95, -740);
+                Check(left.Contains(bubble.Place) && bubble.Place.Top == -740, "negative monitor coordinates at " + pct);
+            }
+            bubble.DebugFile = old;
+            Hush();
         }
 
         void TestUpdates()
@@ -127,6 +221,12 @@ namespace FlyingClawd
             Form dialog = updateWindow;
             ShowUpdate();
             Check(dialog == updateWindow && dialog.Visible, "one update window");
+            string oldMode = Ui.Mode;
+            var position = dialog.Location;
+            ChangeLanguage(Ui.Chinese ? Ui.En : Ui.Zh);
+            Check(updateWindow != dialog && updateWindow.Visible && updateWindow.Location == position &&
+                updateWindow.Text.Contains(Ui.T("新版本", "Version")), "open update window relocalized in place");
+            ChangeLanguage(oldMode); dialog = updateWindow;
             using (var image = new Bitmap(dialog.Width, dialog.Height))
             {
                 dialog.DrawToBitmap(image, new Rectangle(Point.Empty, image.Size));

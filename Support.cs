@@ -109,7 +109,7 @@ namespace FlyingClawd
             if (now >= supportUntil || !support.Enabled || !CanPrompt()) { DismissSupport(); return false; }
             string line = coffeeQuestion ? Ui.T("我在喝咖啡呢～\n也请作者喝一杯，好吗？", "My coffee is ready!\nOne for my creator, too?") : Ui.T("喜欢我吗？\n去 GitHub 点个 Star 吧！", "Enjoy my company?\nStar me on GitHub?");
             bubble.Put(line, coffeeQuestion ? "heart" : "done", cx, bottom, dpi, HomeScreen().WorkingArea,
-                false, Ui.T("点气泡去 GitHub · 右键收起", "Open GitHub · Right-click to hide"), true);
+                false, Ui.T("点气泡去 GitHub · 右键收起", "Open GitHub · Right-click to hide"), true, feet: (int)Math.Round(Home().Y * F) + 6 * K);
             return true;
         }
 

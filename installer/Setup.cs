@@ -29,6 +29,7 @@ namespace FlyingClawdSetup
         public static string Root;   // 测试时：全部装进这个文件夹
         public static string Home { get { return Root ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile); } }
         public static string Dir { get { return Path.Combine(Home, "FlyingClawd"); } }
+        public static string Preferences { get { return Path.Combine(Dir, "settings.ini"); } }
         public static string Exe { get { return Path.Combine(Dir, "FlyingClawd.exe"); } }
         public static string Un { get { return Path.Combine(Dir, "uninstall.exe"); } }
         public static string Claude { get { string e = Root == null ? Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR") : null; return string.IsNullOrEmpty(e) ? Path.Combine(Home, ".claude") : e; } }
@@ -181,7 +182,7 @@ namespace FlyingClawdSetup
         static void Retry(Action a) { for (int i = 0; ; i++) try { a(); return; } catch (IOException) { if (i >= 12) throw; Thread.Sleep(250); } catch (UnauthorizedAccessException) { if (i >= 12) throw; Thread.Sleep(250); } }
 
         // 返回要提醒用户的话（没有就是空）；装不成会抛异常
-        public static string Install(bool hooks, bool boot, bool launch)
+        public static string Install(bool hooks, bool boot, bool launch, bool saveLanguage = false)
         {
             StopPet(); Directory.CreateDirectory(Where.Dir);
             Retry(() => { using (Stream s = Res("FlyingClawd.exe")) using (FileStream o = File.Create(Where.Exe)) s.CopyTo(o); });
@@ -194,6 +195,8 @@ namespace FlyingClawdSetup
             }
             using (RegistryKey k = Registry.CurrentUser.CreateSubKey(Where.RunKey)) { if (boot) k.SetValue("FlyingClawd", "\"" + Where.Exe + "\""); else k.DeleteValue("FlyingClawd", false); }
             try { Shortcut.Make(Where.Link, Where.Exe, Where.Un, Ui.T("FlyingClawd 桌宠", "FlyingClawd Desktop Pet")); } catch (COMException) { } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            if (saveLanguage && !Ui.SaveLanguage(Where.Preferences))
+                note += (note.Length > 0 ? "\n" : "") + Ui.T("语言设置保存失败。", "Could not save your language preference.");
             if (launch) using (Process.Start(new ProcessStartInfo(Where.Exe) { WorkingDirectory = Where.Dir, UseShellExecute = true })) { }
             return note;
         }
@@ -205,7 +208,7 @@ namespace FlyingClawdSetup
             using (RegistryKey k = Registry.CurrentUser.OpenSubKey(Where.RunKey, true)) if (k != null) k.DeleteValue("FlyingClawd", false);
             Registry.CurrentUser.DeleteSubKeyTree(Where.UnKey, false); if (File.Exists(Where.Link)) File.Delete(Where.Link); if (Directory.Exists(Where.Signals)) Directory.Delete(Where.Signals, true);
             // 只删我们自己放的文件；文件夹里还有别的就留着
-            foreach (string f in new string[] { Where.Exe, Path.Combine(Where.Dir, "settings.ini"), Path.Combine(Where.Dir, "crash.txt") }) if (File.Exists(f)) Retry(() => File.Delete(f));
+            foreach (string f in new string[] { Where.Exe, Where.Preferences, Path.Combine(Where.Dir, "crash.txt") }) if (File.Exists(f)) Retry(() => File.Delete(f));
             string me = Assembly.GetExecutingAssembly().Location; Environment.CurrentDirectory = Path.GetTempPath();
             if (!string.Equals(me, Where.Un, StringComparison.OrdinalIgnoreCase)) { if (File.Exists(Where.Un)) Retry(() => File.Delete(Where.Un)); if (Directory.Exists(Where.Dir) && Directory.GetFileSystemEntries(Where.Dir).Length == 0) Directory.Delete(Where.Dir); }
             else leaveBehind = true;
@@ -224,40 +227,97 @@ namespace FlyingClawdSetup
     class Box : Form
     {
         static readonly Color Paper = Color.FromArgb(0xFA, 0xF9, 0xF5), Ink = Color.FromArgb(0x30, 0x2C, 0x2A), Soft = Color.FromArgb(0x7C, 0x72, 0x69), Orange = Color.FromArgb(0xD9, 0x77, 0x57), Deep = Color.FromArgb(0xC2, 0x5E, 0x3E), Sky = Color.FromArgb(0xF0, 0xE6, 0xD6), Edge = Color.FromArgb(0x4D, 0x40, 0x3A);
+        readonly ComboBox language;
+        bool languageChanged;
         readonly float s; readonly bool remove; readonly Image pic; readonly Label title, text; readonly CheckBox hooks, boot; readonly Label hookNote, foot; readonly Button go, no;
         int P(double v) { return (int)Math.Round(v * s); }
         Label Txt(string t, float size, Color c, bool bold, int y, int h) { Label l = new Label { Text = t, Font = new Font("Microsoft YaHei UI", size * s, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel), ForeColor = c, AutoSize = false, Location = new Point(P(28), P(y)), Size = new Size(ClientSize.Width - P(56), P(h)), BackColor = Color.Transparent }; Controls.Add(l); return l; }
         CheckBox Check(string t, int y, bool on, bool can) { CheckBox c = new CheckBox { Text = t, Checked = on, Enabled = can, Font = new Font("Microsoft YaHei UI", 14 * s, FontStyle.Regular, GraphicsUnit.Pixel), ForeColor = Ink, Location = new Point(P(28), P(y)), Size = new Size(ClientSize.Width - P(56), P(26)), BackColor = Color.Transparent }; Controls.Add(c); return c; }
         Button Btn(string t, int right, bool main) { Button b = new Button { Text = t, FlatStyle = FlatStyle.Flat, BackColor = main ? Orange : Paper, ForeColor = main ? Color.White : Ink, Font = new Font("Microsoft YaHei UI", 14 * s, main ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel), Size = new Size(P(104), P(36)), Location = new Point(ClientSize.Width - P(right), ClientSize.Height - P(54)), Cursor = Cursors.Hand }; b.FlatAppearance.BorderColor = main ? Deep : Color.FromArgb(0xC9, 0xBD, 0xAE); b.FlatAppearance.MouseOverBackColor = main ? Deep : Sky; Controls.Add(b); return b; }
 
-        public Box(bool remove)
+        public Box(bool remove, float? previewScale = null)
         {
-            this.remove = remove; using (Graphics g = Graphics.FromHwnd(IntPtr.Zero)) s = Math.Max(1f, g.DpiX / 96f); using (Stream r = Work.Res("head.png")) pic = new Bitmap(r);
-            Text = remove ? Ui.T("卸载 FlyingClawd", "Uninstall FlyingClawd") : Ui.T("安装 FlyingClawd", "Install FlyingClawd"); FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = false; StartPosition = FormStartPosition.CenterScreen; BackColor = Paper; DoubleBuffered = true; ClientSize = new Size(P(480), P(remove ? 330 : 436)); try { Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location); } catch (ArgumentException) { }
-            title = Txt(remove ? Ui.T("要卸载 FlyingClawd 吗？", "Uninstall FlyingClawd?") : Work.Installed ? Ui.T("更新 FlyingClawd 桌宠 · 永久免费", "Update FlyingClawd · Free forever") : Ui.T("FlyingClawd 桌宠 · 永久免费", "FlyingClawd · Free forever"), 20, Ink, true, 140, 32);
-            text = Txt(remove ? Ui.T("会删掉程序和它的设置，并把加进 Claude 设置里的 4 条提醒去掉，其它设置不动。", "Removes the app, its settings and its four Claude hooks. Other settings stay intact.") : Ui.T("每个正在运行的 Claude 会话，都会来一只小螃蟹：忙什么、等你回复、做完了，它都会告诉你。", "One crab per Claude session. See what's running, what needs your attention and what's done."), 14, Ink, false, 176, remove ? 60 : 46);
+            this.remove = remove;
+            using (Graphics g = Graphics.FromHwnd(IntPtr.Zero)) s = previewScale ?? Math.Max(1f, g.DpiX / 96f);
+            using (Stream r = Work.Res("head.png")) pic = new Bitmap(r);
+            FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = false;
+            StartPosition = FormStartPosition.CenterScreen; BackColor = Paper; DoubleBuffered = true;
+            AutoScaleMode = AutoScaleMode.None;
+            ClientSize = new Size(P(480), P(remove ? 330 : 436));
+            try { Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location); } catch (ArgumentException) { }
+            title = Txt("", 20, Ink, true, 140, 32);
+            text = Txt("", 14, Ink, false, 176, remove ? 76 : 50);
             if (!remove)
             {
-                bool claude = Work.HasClaude; hooks = Check(Ui.T("接上 Claude Code", "Connect to Claude Code"), 232, claude, claude);
-                hookNote = Txt(claude ? Ui.T("在 Claude 的设置里加 4 条提醒，改之前自动备份，卸载时去掉。", "Adds four hooks after a backup. Uninstalling removes them.") : Ui.T("这台电脑上没找到 Claude Code，先当普通桌宠用。以后装了，再运行一次这个安装包就能接上。", "Claude Code not found. Enjoy the pet on its own or run this setup again after installing Claude Code."), 12, Soft, false, 258, 36); hookNote.Left += P(20); hookNote.Width -= P(20);
-                boot = Check(Ui.T("开机自动启动", "Start with Windows"), 300, false, true);
-                foot = Txt(Ui.T("Clawd 形象归 Anthropic 所有。", "Clawd belongs to Anthropic."), 12, Soft, false, 336, 38);
+                bool claude = Work.HasClaude;
+                hooks = Check("", 232, claude, claude);
+                hookNote = Txt("", 12, Soft, false, 258, 40); hookNote.Left += P(20); hookNote.Width -= P(20);
+                bool existingBoot;
+                using (RegistryKey k = Registry.CurrentUser.OpenSubKey(Where.RunKey))
+                    existingBoot = Work.Installed && k != null && k.GetValue("FlyingClawd") != null;
+                boot = Check("", 300, existingBoot, true);
+                foot = Txt("", 12, Soft, false, 336, 38);
             }
-            go = Btn(remove ? Ui.T("卸载", "Uninstall") : Work.Installed ? Ui.T("更新", "Update") : Ui.T("安装", "Install"), 132, true); no = Btn(Ui.T("取消", "Cancel"), 246, false); go.Click += (o, e) => Go(); no.Click += (o, e) => Close(); AcceptButton = go; CancelButton = no;
+            language = new ComboBox {
+                Name = "language", AccessibleName = "语言 / Language", DropDownStyle = ComboBoxStyle.DropDownList,
+                Font = new Font("Microsoft YaHei UI", 13 * s, GraphicsUnit.Pixel),
+                Location = new Point(P(28), ClientSize.Height - P(49)), Width = P(180)
+            };
+            language.Items.AddRange(new string[] { "跟随系统 / System", "简体中文", "English" });
+            language.SelectedIndex = Array.IndexOf(Ui.Languages, Ui.Mode);
+            language.SelectedIndexChanged += (sender, e) => {
+                if (language.SelectedIndex < 0) return;
+                Ui.Select(Ui.Languages[language.SelectedIndex]);
+                languageChanged = true;
+                RefreshLabels();
+            };
+            Controls.Add(language);
+            go = Btn("", 132, true); no = Btn("", 246, false);
+            go.Name = "confirm"; no.Name = "cancel";
+            go.Click += (o, e) => Go(); no.Click += (o, e) => Close();
+            AcceptButton = go; CancelButton = no;
+            RefreshLabels();
         }
+
+        void RefreshLabels()
+        {
+            Text = remove ? Ui.T("卸载 FlyingClawd", "Uninstall FlyingClawd") : Ui.T("安装 FlyingClawd", "Install FlyingClawd");
+            title.Text = remove ? Ui.T("要卸载 FlyingClawd 吗？", "Uninstall FlyingClawd?") : Work.Installed ? Ui.T("更新 FlyingClawd 桌宠 · 永久免费", "Update FlyingClawd · Free forever") : Ui.T("FlyingClawd 桌宠 · 永久免费", "FlyingClawd · Free forever");
+            text.Text = remove ? Ui.T("会删掉程序和它的设置，并把加进 Claude 设置里的 4 条提醒去掉，其它设置不动。", "Removes the app, its settings and its four Claude hooks. Other settings stay intact.") : Ui.T("每个正在运行的 Claude 会话，都会来一只小螃蟹：忙什么、等你回复、做完了，它都会告诉你。", "One crab per Claude session. See what's running, what needs your attention and what's done.");
+            if (!remove)
+            {
+                hooks.Text = Ui.T("接上 Claude Code", "Connect to Claude Code");
+                hookNote.Text = hooks.Enabled ? Ui.T("在 Claude 的设置里加 4 条提醒，改之前自动备份，卸载时去掉。", "Adds four hooks after a backup. Uninstalling removes them.") : Ui.T("这台电脑上没找到 Claude Code，先当普通桌宠用。以后装了，再运行一次这个安装包就能接上。", "Claude Code not found. Enjoy the pet on its own or run this setup again after installing Claude Code.");
+                boot.Text = Ui.T("开机自动启动", "Start with Windows");
+                foot.Text = Ui.T("Clawd 形象归 Anthropic 所有。", "Clawd belongs to Anthropic.");
+            }
+            go.Text = remove ? Ui.T("卸载", "Uninstall") : Work.Installed ? Ui.T("更新", "Update") : Ui.T("安装", "Install");
+            no.Text = Ui.T("取消", "Cancel");
+        }
+
         void Go()
         {
-            go.Enabled = no.Enabled = false; Cursor = Cursors.WaitCursor; Update(); string note; bool ok = true;
-            try { note = remove ? Work.Uninstall() : Work.Install(hooks.Checked, boot.Checked, true); }
+            if (finished) { Close(); return; }
+            go.Enabled = no.Enabled = language.Enabled = false; Cursor = Cursors.WaitCursor; Update(); string note; bool ok = true;
+            try { note = remove ? Work.Uninstall() : Work.Install(hooks.Checked, boot.Checked, Where.Root == null, languageChanged); }
             catch (Exception e) { ok = false; note = e.Message; }
             Cursor = Cursors.Default; Done(ok, note);
         }
         void Done(bool ok, string note)
         {
-            foreach (Control c in new Control[] { hooks, boot, hookNote, foot }) if (c != null) c.Visible = false; no.Visible = false; text.Height = P(120);
+            SuspendLayout();
+            foreach (Control c in new Control[] { hooks, boot, hookNote, foot, language, no }) if (c != null) c.Visible = false;
             title.Text = ok ? remove ? Ui.T("已经卸载了", "Uninstalled") : Ui.T("装好了！", "All set!") : remove ? Ui.T("没有卸载成功", "Uninstall failed") : Ui.T("没有装成功", "Installation failed");
-            text.Text = !ok ? note : remove ? Ui.T("谢谢你陪它玩。", "Thanks for keeping me company!") + (note.Length > 0 ? "\n\n" + note : "") : Ui.T("小螃蟹正在跳伞下来。\n左键点托盘图标找回桌宠，右键可隐藏或检查更新。", "Your crab is landing! Click the tray icon to show your pets. Right-click to hide them or check for updates.") + (note.Length > 0 ? Ui.T("\n\n还有一件事没做成：", "\n\nOne more thing: ") + note : hooks.Checked ? Ui.T("\n\n已经开着的 Claude 会话，可能要重新打开才会接上。", "\n\nRestart open Claude sessions to connect them.") : "");
-            ClientSize = new Size(P(480), P(330)); go.Top = ClientSize.Height - P(54); go.Text = Ui.T("完成", "Finish"); go.Enabled = true; go.Click += (o, e) => Close(); finished = true;
+            text.Text = !ok ? note : remove ? Ui.T("谢谢你陪它玩。", "Thanks for keeping me company.") + (note.Length > 0 ? "\n\n" + note : "") : Ui.T("小螃蟹正在跳伞下来。\n左键点托盘图标找回桌宠，右键可隐藏或检查更新。", "Your crab is landing! Click the tray icon to show your pets. Right-click to hide them or check for updates.") + (note.Length > 0 ? Ui.T("\n\n还有一件事没做成：", "\n\nOne more thing: ") + note : hooks.Checked ? Ui.T("\n\n已经开着的 Claude 会话，可能要重新打开才会接上。", "\n\nRestart open Claude sessions to connect them.") : "");
+            text.UseMnemonic = false;
+            int height = TextRenderer.MeasureText(text.Text, text.Font, new Size(text.Width, int.MaxValue),
+                TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.TextBoxControl).Height;
+            text.Height = Math.Max(P(50), height + P(6));
+            ClientSize = new Size(P(480), Math.Max(P(330), text.Bottom + P(72)));
+            go.Top = ClientSize.Height - P(54); go.Text = Ui.T("完成", "Finish");
+            go.Enabled = true; finished = true; CancelButton = go; go.BringToFront();
+            ResumeLayout(true);
+            go.Focus();
         }
         bool finished; protected override void OnFormClosing(FormClosingEventArgs e) { if (!go.Enabled && !finished) e.Cancel = true; base.OnFormClosing(e); }
         protected override void OnPaint(PaintEventArgs e)
@@ -276,6 +336,8 @@ namespace FlyingClawdSetup
         {
             bool remove = Array.IndexOf(a, "--uninstall") >= 0; string auto = null, shot = null;
             for (int i = 0; i + 1 < a.Length; i++) { if (a[i] == "--root") Where.Root = Path.GetFullPath(a[i + 1]); if (a[i] == "--auto") auto = a[i + 1]; if (a[i] == "--shot") shot = a[i + 1]; }
+            try { if (File.Exists(Where.Preferences)) Ui.Load(File.ReadAllLines(Where.Preferences)); }
+            catch (IOException) { } catch (UnauthorizedAccessException) { }
             if (a.Length > 0 && a[0] == "--apply-update") return ApplyUpdate.Run(a);
             if (auto != null)
             {

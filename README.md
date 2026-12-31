@@ -50,12 +50,12 @@
 
 ### 终端关了，螃蟹还在
 
-**双击它，试试接着聊。**
+**双击它，试试接着聊。** 鼠标停在螃蟹身上，还能看到它会在桌面上等你多久。
 
 - **Claude Code CLI**　终端还在就切回那个窗口。已经关了，只要有可用的本地记录，最近一小时用过的会话还能通过 `claude --resume` 在原来的目录重新打开。依次尝试 Windows Terminal、PowerShell 和 CMD。
 - **Claude Desktop**　双击会尝试跳回对应的 Code 会话。桌面端跳转链接会随版本变化；如果只打开了 Claude，手动选一下会话即可。一个终端窗口有多个标签时，也可能需要自己切换。
 
-这一小时从最近一次会话活动算起，和提示词缓存的有效期分开计算。会话闲置约 **55 分钟**，它会刨个小坑，把自己埋进沙里。满一小时淡出。再有新会话，它又回来了。
+这一小时从**会话最后一次活动**算起，关掉终端不会重置计时，提示词缓存也单独计算。闲置约 **55 分钟**，小螃蟹会找机会把自己埋进沙里。满 **60 分钟**，已经卧沙的慢慢淡出，还在外面的就背上喷气背包飞走。托盘图标会留下，等新会话把它叫回来。
 
 ### 会话在传消息，螃蟹也有悄悄话
 
@@ -96,7 +96,7 @@ Claude 还在写代码，它可能先把笔记本合上，拿块饼干、刷一�
 - **大小与安静模式**　支持 1–6 倍像素大小。想让它少跑两步就选“安静点”，工作提醒还在。
 - **番茄钟和提醒**　在主宠或托盘设置 25 / 50 分钟专注，结束后休息 5 分钟。也能单独设 10 / 30 / 60 分钟后的提醒。
 - **隐藏与找回**　全屏时自动避让。右键可以隐藏全部，后台继续跟踪会话；左键点托盘图标找回。也可以单独送走一只副宠。
-- **启动与更新**　支持开机启动、检查更新和问题反馈。界面跟随 Windows 显示语言，支持中文和英文。
+- **启动与更新**　支持开机启动、检查更新和问题反馈。
 
 </details>
 
@@ -104,10 +104,14 @@ Claude 还在写代码，它可能先把笔记本合上，拿块饼干、刷一�
 
 想领养一只回去陪你写代码？装好后打开 FlyingClawd，它就会打着伞落下来。没有 Claude 也能当普通桌宠玩。要跟踪工作，使用本机 Claude Desktop 的 Code 会话或 Claude Code CLI。安装到 `%USERPROFILE%\FlyingClawd`，勾选“接上 Claude Code”会写入 4 条提醒钩子，已有设置会先备份。钩子的参数需要 Claude Code 2.1.139 或更高版本。卸载时会移除本程序添加的钩子。
 
+**切换语言**　默认跟随 Windows。安装时可在左下角选择语言，装好后右键任意小螃蟹或托盘图标，打开 **语言 / Language**，选择 **跟随系统、简体中文、English**。所有小螃蟹立即切换，下次启动仍记得你的选择。会话原文和文件名保持原样。
+
+小螃蟹趴在窗口顶上时，如果头顶空间不够，气泡和提醒标识会移到它脚下。
+
 <details>
 <summary>展开看 Windows 安装界面</summary>
 
-![安装选项，包含 Claude Code 会话提醒与开机启动](.github/screens/setup-zh.png)
+![安装选项，包含语言、Claude Code 会话提醒与开机启动](.github/screens/setup-zh.png)
 
 </details>
 
@@ -228,10 +232,10 @@ Move closer to expand a badge. Click the bubble to try opening the matching sess
 
 ### Closed the terminal? Your crab is still here.
 
-- **Claude Code CLI**　Double-click to focus an open terminal. If you closed it, the app can try `claude --resume` in the original folder for a session used in the past hour, provided its local record is available. It tries Windows Terminal, PowerShell, then CMD.
+- **Claude Code CLI**　Double-click to focus an open terminal. After you close it, hover to see how long the crab will wait. Double-click to try `claude --resume` in the original folder for a session used in the past hour, provided its local record is available. It tries Windows Terminal, PowerShell, then CMD.
 - **Claude Desktop**　Double-click to try returning to the matching Code session. Desktop links can change. If only the app opens, select the session yourself. Multiple tabs in one terminal window may also need a manual click.
 
-The hour starts at the last session activity and is separate from the prompt cache lifetime. After about **55 idle minutes** the crab digs a hole and buries itself in the sand. At an hour, it fades away. A new session brings it back.
+The hour starts at the **last session activity**. Closing the terminal doesn't reset the clock, and the prompt cache has its own lifetime. After about **55 idle minutes**, your crab looks for a chance to burrow. At **60 minutes**, a burrowed crab fades out. A crab still above ground flies away with its jetpack. The tray icon stays, and a new session brings your crab back.
 
 ### A message between crabs
 
@@ -272,7 +276,7 @@ Right-click **Hats** to pick one, shuffle or go bareheaded. The **Actions** menu
 - Choose 1–6× pixel size. Quiet mode cuts back on wandering while keeping work alerts.
 - Set a 25- or 50-minute focus timer with a five-minute break, or a reminder in 10, 30 or 60 minutes.
 - Crabs hide for fullscreen apps. Hide all pets without stopping session tracking, click the tray icon to bring them back, or dismiss an extra crab.
-- Start with Windows, check for updates or report an issue. Setup and the pet follow your Windows display language in English or Chinese.
+- Start with Windows, check for updates or report an issue.
 
 </details>
 
@@ -280,10 +284,14 @@ Right-click **Hats** to pick one, shuffle or go bareheaded. The **Actions** menu
 
 The pet works on its own without Claude. For session tracking, use local Claude Desktop Code sessions or Claude Code CLI. Setup installs to `%USERPROFILE%\FlyingClawd`. Connecting Claude Code adds four notification hooks after backing up existing settings. Hook arguments require Claude Code 2.1.139 or later. Uninstalling removes the hooks added by the app.
 
+**Change the language** in the lower-left corner of Setup, or right-click any crab or the tray icon and open **语言 / Language**. Choose **System default**, **简体中文** or **English**. All pets switch immediately and remember your choice on restart. Session text and filenames stay as written.
+
+When a crab perches near the top of the screen, bubbles and badges move below its feet if there isn't enough room above.
+
 <details>
 <summary>See the Windows installer</summary>
 
-![Windows installation options](.github/screens/setup-en.png)
+![Windows installation options including the language selector](.github/screens/setup-en.png)
 
 </details>
 

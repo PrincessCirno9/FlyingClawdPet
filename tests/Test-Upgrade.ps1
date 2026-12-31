@@ -24,7 +24,7 @@ try {
     $expected = (Get-FileHash .\FlyingClawd.exe).Hash
     $expectedUn = (Get-FileHash $installer).Hash
 } finally { Pop-Location }
-@('quiet=1','autoUpdate=0','hat0=crown') | Set-Content $ini -Encoding ascii
+@('quiet=1','autoUpdate=0','hat0=crown','language=en') | Set-Content $ini -Encoding ascii
 $settings = (Get-FileHash $ini).Hash
 $oldDebug = $env:CLAWD_DEBUG
 $oldTest = $env:CLAWD_TEST
@@ -60,7 +60,7 @@ try {
         "PASS $version started, PID $($child[0].Id), both installed binaries match"
     }
     if ((Get-FileHash $ini).Hash -ne $settings -or (Test-Path "$root\fake\settings.json")) { throw 'Settings changed' }
-    'PASS preserved settings without writing Claude hooks'
+    'PASS preserved settings and language without writing Claude hooks'
 } finally {
     if ($lock) { $lock.Dispose() }
     foreach ($p in @(Get-Process FlyingClawd -ErrorAction SilentlyContinue | Where-Object Path -eq $exe)) {

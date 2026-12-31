@@ -103,6 +103,7 @@ namespace FlyingClawd
         static string skipped = "";
         static Release available;
         static Form updateWindow;
+        static Func<Form> updateView;
         static double nextUpdatePoll = 12;
 
         static bool Due(long ticks)
@@ -125,13 +126,13 @@ namespace FlyingClawd
             Save();
             ThreadPool.QueueUserWorkItem(delegate {
                 Release result = null;
-                string error = Ui.T("暂时无法检查更新，请稍后重试。", "Can't check for updates right now. Try again later.");
+                var error = new Ui.Phrase("暂时无法检查更新，请稍后重试。", "Can't check for updates right now. Try again later.");
                 try { result = Release.Fetch(); }
                 catch (WebException ex)
                 {
                     using (var response = ex.Response as HttpWebResponse)
                         if (response != null && response.StatusCode == HttpStatusCode.NotFound)
-                            error = Ui.T("未找到公开的正式版本，请稍后再试。", "No public release found yet. Please try again later.");
+                            error = new Ui.Phrase("未找到公开的正式版本，请稍后再试。", "No public release found yet. Please try again later.");
                 }
                 catch (Exception) { /* 网络错误或响应格式不正确时保留当前版本。 */ }
                 try { BeginInvoke((Action)(() => FinishUpdate(result, manual, error))); }
@@ -139,14 +140,14 @@ namespace FlyingClawd
             });
         }
 
-        void FinishUpdate(Release result, bool manual, string error)
+        void FinishUpdate(Release result, bool manual, Ui.Phrase error)
         {
             checking = false;
             if (tray == null || (!manual && !autoUpdate)) return;
             projectOnline = result != null; if (result != null) available = result.Newer ? result : null;
             if (result == null || !result.Newer)
             {
-                if (manual) ShowStatus(result == null ? error : null);
+                if (manual) OpenUpdateView(() => BuildStatusWindow(result == null ? error.Text : null));
                 return;
             }
             if (manual && !installing) { if (updateWindow != null) updateWindow.Close(); ShowUpdate(); }
@@ -211,9 +212,28 @@ namespace FlyingClawd
             if (available == null) return;
             if (updateWindow != null && !updateWindow.IsDisposed) { updateWindow.Activate(); return; }
             All[0].DismissSupport();
-            updateWindow = BuildUpdateWindow(available);
-            updateWindow.FormClosed += (s, e) => updateWindow = null;
+            Release current = available;
+            OpenUpdateView(() => BuildUpdateWindow(current));
+        }
+
+        static void OpenUpdateView(Func<Form> build, Point? location = null)
+        {
+            if (updateWindow != null && !updateWindow.IsDisposed) updateWindow.Close();
+            updateView = build;
+            updateWindow = build();
+            if (location.HasValue)
+            {
+                updateWindow.StartPosition = FormStartPosition.Manual;
+                updateWindow.Location = location.Value;
+            }
+            updateWindow.FormClosed += (s, e) => { updateWindow = null; updateView = null; };
             updateWindow.Show();
+        }
+
+        static void RefreshUpdateLanguage()
+        {
+            if (!installing && updateWindow != null && !updateWindow.IsDisposed && updateView != null)
+                OpenUpdateView(updateView, updateWindow.Location);
         }
 
         static Form BuildUpdateWindow(Release release)
@@ -232,17 +252,14 @@ namespace FlyingClawd
             return card;
         }
 
-        static void ShowStatus(string error)
+        static Form BuildStatusWindow(string error)
         {
-            if (updateWindow != null && !updateWindow.IsDisposed) updateWindow.Close();
             var card = new PetCard(dpi, error == null ? Ui.T("已经是最新版啦！", "You're up to date!") : Ui.T("暂时没查到新版本", "No update found"),
                 Ui.T("当前版本 v", "Current v") + Project.Version + Ui.T("    ·    永久免费", "    ·    Free forever"), error == null ? "happy" : "search", true);
             card.Caption(error ?? Ui.T("已检查 GitHub 正式版，暂时不需要更新。", "Checked GitHub. You're running the latest stable release."));
             card.ActionButton(Ui.T("关闭", "Close"), 365, 110, 1, null);
             if (error != null) card.ActionButton(Ui.T("重新检查", "Try again"), 237, 114, 2, () => All[0].CheckUpdate(true));
-            card.FormClosed += (s, e) => updateWindow = null;
-            updateWindow = card;
-            card.Show();
+            return card;
         }
     }
 }
