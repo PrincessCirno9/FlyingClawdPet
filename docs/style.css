@@ -80,3 +80,31 @@ footer .wrap{gap:24px;flex-wrap:wrap}footer a{margin-left:auto;color:#ffca9f}foo
 
 #flock{width:100%;height:100%;object-fit:fill;position:absolute;inset:0;z-index:3;image-rendering:pixelated}
 @media(max-width:385px){.choices{display:grid;grid-template-columns:repeat(3,1fr);padding:5px 8px}.choices button{font-size:13px}}
+
+/* The interactive action shelf uses the native frame atlas. */
+.newlink,.thanks a{display:inline-block;color:var(--wine);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.newlink{margin-top:13px;font-size:15px}
+#actions{border-bottom:1px solid var(--line)}
+.showcase{display:grid;grid-template-columns:39% 1fr;gap:40px;align-items:start;margin-bottom:28px}
+.projector{overflow:hidden;border:2px solid var(--ink);border-radius:13px;background:#fffef9;box-shadow:5px 5px var(--ink);position:sticky;top:14px}
+.spotlight{position:relative;height:300px;border-bottom:3px solid var(--ink);background:#c6e5f5 url(media/sky.png) center/cover;image-rendering:pixelated}
+#actionCanvas{width:min(100%,392px);height:auto;position:absolute;left:50%;bottom:0;transform:translateX(-50%);image-rendering:pixelated}
+#actionBubble{position:absolute;top:22px;left:50%;transform:translateX(-50%);z-index:1;background:#fffdf5;box-shadow:3px 3px var(--ink);border:2px solid var(--ink);padding:5px 10px;font-size:14px;font-weight:bold;white-space:nowrap;border-radius:6px}
+.player{display:flex;gap:5px;align-items:center;padding:11px;border-bottom:1px solid var(--line);background:#f7f0df;font-size:14px}
+.player input{accent-color:var(--wine);min-width:0;flex:1}
+.player button{padding:4px 7px;font-weight:700;color:var(--green);border-radius:5px}
+.player button:hover{background:#fff}
+.program{padding:18px 20px 21px}
+.program h3{font-size:20px;margin-bottom:5px}
+.program p{font-size:15px}
+#actionGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+#actionGrid button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;background:#f6f0e3;border:2px solid transparent;font-size:13px;line-height:1.32;font-weight:650;padding:1px 2px 10px;border-radius:8px}
+#actionGrid button[aria-pressed=true]{border-color:var(--ink);box-shadow:2px 2px var(--ink);background:#ffcf9f}
+#actionGrid button:hover{border-color:var(--wine)}
+#actionGrid canvas{width:min(100%,112px);height:auto;image-rendering:pixelated}
+#hatList{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:5px 20px;margin:10px 0;padding-left:22px;list-style:none}
+#hatList li{font-size:15px}#hatList strong{color:var(--green)}
+@media(max-width:990px){.showcase{gap:20px;grid-template-columns:40% 1fr}#actionGrid{grid-template-columns:repeat(4,minmax(0,1fr))}.spotlight{height:240px}}
+@media(max-width:720px){.showcase{display:block}.projector{top:0;z-index:5;margin-bottom:16px}.spotlight{height:185px}#actionCanvas{width:260px}#actionBubble{top:7px;font-size:12px}.program{padding:10px 12px}.program h3{font-size:17px}.program p{font-size:13px;line-height:1.45}.player{padding:5px}.player button{font-size:13px}#actionGrid{gap:6px}#actionGrid button{font-size:12px}}
+@media(max-width:390px){#actionGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:620px){.projector{position:relative;top:0}}

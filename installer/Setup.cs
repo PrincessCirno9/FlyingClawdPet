@@ -1,5 +1,5 @@
 // FlyingClawd 桌宠的安装 / 卸载程序。只依赖 Windows 自带的 .NET Framework 4。
-// 装到 %USERPROFILE%\FlyingClawd；可选：在 Claude Code 的 settings.json 里加 4 条提醒（先备份，写之前核对其它设置一条不少）、开机启动。
+// 装到 %USERPROFILE%\FlyingClawd；可选：在 Claude Code 的 settings.json 里加 6 条提醒（先备份，写之前核对其它设置一条不少）、开机启动。
 // 测试用：--root <文件夹> 把所有东西都装进这个文件夹；--auto install|uninstall 不弹窗口；--shot <图> 只把窗口画成图
 using System;
 using System.Collections;
@@ -80,10 +80,11 @@ namespace FlyingClawdSetup
         }
     }
 
-    // ------------------------------------------------------------------ Claude Code 的 4 条提醒（hooks）
+    // ------------------------------------------------------------------ Claude Code 的 6 条提醒（hooks）
     static class Hooks
     {
-        static readonly string[,] Ev = { { "UserPromptSubmit", "thinking" }, { "Stop", "done" }, { "Notification", "attention" }, { "SessionEnd", "end" } };
+        static readonly string[,] Ev = { { "UserPromptSubmit", "thinking" }, { "Stop", "done" }, { "Notification", "attention" }, { "SessionEnd", "end" },
+            { "PreCompact", "precompact" }, { "PostCompact", "postcompact" } };
         static bool Ours(object h) { Dictionary<string, object> d = h as Dictionary<string, object>; object c; return d != null && d.TryGetValue("command", out c) && c is string && ((string)c).IndexOf("FlyingClawd.exe", StringComparison.OrdinalIgnoreCase) >= 0; }
         static Dictionary<string, object> Handler(string signal)
         {
@@ -109,20 +110,21 @@ namespace FlyingClawdSetup
             if (any && hooks.Count == 0) root.Remove("hooks");
         }
         // 已经有的就地更新路径，没有的加在最后
-        static void Add(Dictionary<string, object> root)
+        static void Add(Dictionary<string, object> root, bool compactOnly)
         {
             object raw = Get(root, "hooks"); Dictionary<string, object> hooks = raw as Dictionary<string, object>;
             if (hooks == null) { if (raw != null) throw new InvalidDataException("hooks"); root["hooks"] = hooks = new Dictionary<string, object>(); }
             for (int i = 0; i < Ev.GetLength(0); i++)
             {
+                if (compactOnly && Ev[i, 0] != "PreCompact" && Ev[i, 0] != "PostCompact") continue;
                 object now = Get(hooks, Ev[i, 0]); object[] groups = now as object[]; if (groups == null) { if (now != null) throw new InvalidDataException(Ev[i, 0]); groups = new object[0]; } bool have = false;
                 foreach (object g in groups) { object[] hs = Get(g as Dictionary<string, object>, "hooks") as object[]; if (hs != null) for (int k = 0; k < hs.Length; k++) if (Ours(hs[k])) { hs[k] = Handler(Ev[i, 1]); have = true; } }
                 if (have) continue; List<object> all = new List<object>(groups); all.Add(new Dictionary<string, object> { { "hooks", new object[] { Handler(Ev[i, 1]) } } }); hooks[Ev[i, 0]] = all.ToArray();
             }
         }
 
-        // 返回空 = 成功；否则是给人看的原因。写之前核对：除了我们的 4 条，其它内容必须和原来完全一样
-        public static string Change(bool add, bool deleteIfEmpty, out bool created)
+        // 返回空 = 成功；否则是给人看的原因。写之前核对：除了我们的 6 条，其它内容必须和原来完全一样
+        public static string Change(bool add, bool deleteIfEmpty, out bool created, bool compactOnly = false)
         {
             created = false; string f = Where.Settings;
             try
@@ -133,7 +135,7 @@ namespace FlyingClawdSetup
                 catch (ArgumentException) { return Ui.T("Claude 的设置文件（settings.json）不是标准格式，我没有动它。", "Invalid Claude settings.json. No changes made."); } catch (InvalidOperationException) { return Ui.T("Claude 的设置文件（settings.json）不是标准格式，我没有动它。", "Invalid Claude settings.json. No changes made."); }
                 if (root == null) return Ui.T("Claude 的设置文件（settings.json）不是标准格式，我没有动它。", "Invalid Claude settings.json. No changes made.");
                 Remove(copy); string others = Json.Flat(copy);
-                try { if (add) Add(root); else Remove(root); } catch (InvalidDataException) { return Ui.T("Claude 设置里的 hooks 写法和平常不一样，我没有动它。", "Unrecognized Claude hooks. No changes made."); }
+                try { if (add) Add(root, compactOnly); else Remove(root); } catch (InvalidDataException) { return Ui.T("Claude 设置里的 hooks 写法和平常不一样，我没有动它。", "Unrecognized Claude hooks. No changes made."); }
                 Match m = Regex.Match(old, "\\n([ \\t]+)\""); string unit = m.Success ? m.Groups[1].Value : "  ", nl = old.IndexOf("\r\n", StringComparison.Ordinal) >= 0 ? "\r\n" : "\n";
                 string text = Json.Pretty(root, unit).Replace("\n", nl); if (old.EndsWith("\n") || !there) text += nl; if (text == old) return "";
                 Dictionary<string, object> check = Json.Parse(text) as Dictionary<string, object>; if (check == null || Json.Flat(check) != Json.Flat(root)) return Ui.T("写出来的设置对不上，我没有改动。", "Settings did not match. No changes made."); Remove(check); if (Json.Flat(check) != others) return Ui.T("怕弄坏你原来的设置，我没有改动。", "Couldn't verify settings. No changes made.");
@@ -283,11 +285,11 @@ namespace FlyingClawdSetup
         {
             Text = remove ? Ui.T("卸载 FlyingClawd", "Uninstall FlyingClawd") : Ui.T("安装 FlyingClawd", "Install FlyingClawd");
             title.Text = remove ? Ui.T("要卸载 FlyingClawd 吗？", "Uninstall FlyingClawd?") : Work.Installed ? Ui.T("更新 FlyingClawd 桌宠 · 永久免费", "Update FlyingClawd · Free forever") : Ui.T("FlyingClawd 桌宠 · 永久免费", "FlyingClawd · Free forever");
-            text.Text = remove ? Ui.T("会删掉程序和它的设置，并把加进 Claude 设置里的 4 条提醒去掉，其它设置不动。", "Removes the app, its settings and its four Claude hooks. Other settings stay intact.") : Ui.T("每个正在运行的 Claude 会话，都会来一只小螃蟹：忙什么、等你回复、做完了，它都会告诉你。", "One crab per Claude session. See what's running, what needs your attention and what's done.");
+            text.Text = remove ? Ui.T("会删掉程序和它的设置，并把加进 Claude 设置里的 6 条提醒去掉，其它设置不动。", "Removes the app, its settings and its six Claude hooks. Other settings stay intact.") : Ui.T("每个正在运行的 Claude 会话，都会来一只小螃蟹：忙什么、等你回复、做完了，它都会告诉你。", "One crab per Claude session. See what's running, what needs your attention and what's done.");
             if (!remove)
             {
                 hooks.Text = Ui.T("接上 Claude Code", "Connect to Claude Code");
-                hookNote.Text = hooks.Enabled ? Ui.T("在 Claude 的设置里加 4 条提醒，改之前自动备份，卸载时去掉。", "Adds four hooks after a backup. Uninstalling removes them.") : Ui.T("这台电脑上没找到 Claude Code，先当普通桌宠用。以后装了，再运行一次这个安装包就能接上。", "Claude Code not found. Enjoy the pet on its own or run this setup again after installing Claude Code.");
+                hookNote.Text = hooks.Enabled ? Ui.T("在 Claude 的设置里加 6 条提醒，改之前自动备份，卸载时去掉。", "Adds six hooks after a backup. Uninstalling removes them.") : Ui.T("这台电脑上没找到 Claude Code，先当普通桌宠用。以后装了，再运行一次这个安装包就能接上。", "Claude Code not found. Enjoy the pet on its own or run this setup again after installing Claude Code.");
                 boot.Text = Ui.T("开机自动启动", "Start with Windows");
                 foot.Text = Ui.T("Clawd 形象归 Anthropic 所有。", "Clawd belongs to Anthropic.");
             }
@@ -339,6 +341,23 @@ namespace FlyingClawdSetup
             try { if (File.Exists(Where.Preferences)) Ui.Load(File.ReadAllLines(Where.Preferences)); }
             catch (IOException) { } catch (UnauthorizedAccessException) { }
             if (a.Length > 0 && a[0] == "--apply-update") return ApplyUpdate.Run(a);
+            if (a.Length > 0 && a[0] == "--connect-compact")
+            {
+                if (!Work.Installed || !Work.HasClaude)
+                {
+                    MessageBox.Show(Ui.T("没有找到桌宠或 Claude Code 的安装目录。", "Could not locate the pet or Claude Code."), "FlyingClawdPet");
+                    return 1;
+                }
+                if (MessageBox.Show(Ui.T("在 Claude Code 的 settings.json 中接入压缩开始和结束两条提醒？已有设置会先备份。",
+                    "Connect two compaction hooks in Claude Code settings.json? Existing settings will be backed up first."),
+                    "FlyingClawdPet", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return 0;
+                bool created;
+                string message = Hooks.Change(true, false, out created, true);
+                if (created) using (RegistryKey k = Registry.CurrentUser.CreateSubKey(Where.UnKey)) k.SetValue("MadeSettings", 1);
+                MessageBox.Show(message.Length > 0 ? message : Ui.T("已经接入。重新打开现有 Claude Code 会话后生效。",
+                    "Connected. Reopen existing Claude Code sessions to pick up the change."), "FlyingClawdPet");
+                return message.Length == 0 ? 0 : 1;
+            }
             if (auto != null)
             {
                 string log = Path.Combine(Where.Root ?? Path.GetTempPath(), "setup-log.txt"), note; try { note = auto == "uninstall" ? Work.Uninstall() : Work.Install(Array.IndexOf(a, "--no-hooks") < 0, Array.IndexOf(a, "--boot") >= 0, false); } catch (Exception e) { File.AppendAllText(log, auto + " failed: " + e + "\r\n"); return 1; }

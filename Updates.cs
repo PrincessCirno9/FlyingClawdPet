@@ -185,6 +185,20 @@ namespace FlyingClawd
             }));
             about.DropDownItems.Add(Img(Item(Ui.T("去 GitHub 点个 Star", "Star on GitHub"), false, () => Visit(Project.Home)), Ico("done")));
             about.DropDownItems.Add(Item(Ui.T("问题反馈", "Report an issue"), false, () => Visit(Project.Home + "/issues")));
+            if (OneClick.Installed && !debug)
+                about.DropDownItems.Add(Item(Ui.T("接入压缩提醒…", "Connect compaction hooks…"), false, () => {
+                    string setup = Path.Combine(Application.StartupPath, "uninstall.exe");
+                    try
+                    {
+                        if (!File.Exists(setup) || FileVersionInfo.GetVersionInfo(setup).FileVersion != Project.Version + ".0")
+                            throw new FileNotFoundException();
+                        using (Process.Start(new ProcessStartInfo(setup, "--connect-compact") { UseShellExecute = false })) { }
+                    }
+                    catch (Exception)
+                    {
+                        MessageBox.Show(Ui.T("请运行新版安装包，勾选「接上 Claude Code」。", "Run the latest installer and select Connect to Claude Code."), "FlyingClawdPet");
+                    }
+                }));
         }
 
         static Form LicenseDialog()

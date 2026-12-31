@@ -11,6 +11,12 @@ const think=[];for(let f=0;f<24;f++){const g=blank(),bob=f%12<6?0:1;body(g,{ex:1
 const call=[];for(let f=0;f<12;f++){const g=blank(),h=[0,2,3,2,0,0][f%6],s=f<6;body(g,{up:h,eyes:'wide',l:s?-4:4,r:s?4:-4});const y=7-(f%6<3?1:0);rect(g,'f2b84b',26,y,2,5);rect(g,'f2b84b',26,y+6,2,2);call.push({ms:90,g})}
 const coffee=[];for(let f=0;f<44;f++){const g=blank(),sip=(f>=14&&f<22)||(f>=32&&f<40);body(g,{eyes:sip?'shut':f>=40?'happy':'open',ex:f<14?1:0,r:null});const cx=sip?31:36,cy=sip?24:26;rect(g,'faf9f5',cx,cy,6,6);rect(g,'d2d1c7',cx,cy+5,6,1);rect(g,'faf9f5',cx+6,cy+1,2,1);rect(g,'faf9f5',cx+7,cy+2,1,2);rect(g,'faf9f5',cx+6,cy+4,2,1);rect(g,'5e5d59',cx+1,cy,4,1);rect(g,B,sip?35:35,sip?29:28,4,3);if(!sip)for(let i=0;i<2;i++){const p=(f+i*4)%8;rect(g,'8b8b8b',cx+1+i*3+(p%4<2?0:1),cy-2-p,1,2)}coffee.push({ms:110,g})}
 Object.assign(A,{think,call,coffee});const moreSeg=require('./more.js')(A,{blank,rect,body,B,D,K});const seg2=require('./more2.js')(A,{blank,rect,body,B,D,K}),seg3=require('./more3.js')(A,{blank,rect,body,B,D,K}),seg4=require('./own.js')(A,{blank,rect,body,B,D,K}),seg5=require('./sand.js')(A,{blank,rect,body,B,D,K}),extra3=['send','mail','whisper','listen'];const extra=['look','walk','read','music','ball','sneeze','flower','bubbles','snack','cmd','search','love'],extra2=['write','web','helper','hammer','dizzy','sit','fishing','guitar','phone','sweep','sparkler'];
+const companions=require('./companions.js')(A,{blank,rect,B,D,K});
+// Cosmetic moves only. Sitting, working, window physics and alerts are shared.
+for(const [move,hat] of Object.entries({
+  skate:'beanie', fishing:'straw', guitar:'cowboy', flower:'daisy', snowman:'santa',
+  sparkler:'party', ball:'cap', dance:'bow', bubbles:'halo'
+})) A[move].onlyHat=hat;
 // ---------- hats: rows of palette letters, b = rows that overlap the head
 const pal={W:'faf9f5',w:'d2d1c7',R:'c6413f',r:'9c2f2e',Y:'f2b84b',y:'c98a2e',P:'6a9bcc',C:'faf9f5',G:'7a9a5b',M:'9c4a2e',K:'30302e',Z:'4a4a63',J:'2f4a7c',p:'e79ab0',N:'104281',n:'5598e7'};
 const bean=[];const sk=A.skate[0].g;for(let y=0;y<H;y++){const r=sk[y].map(c=>c==='104281'?'N':c==='5598e7'?'n':'.').slice(15,39).join('');bean.push(r)}while(/^\.*$/.test(bean[0]))bean.shift();let firstRow=sk.findIndex(r=>r.some(c=>c==='104281'));while(/^\.*$/.test(bean.at(-1)))bean.pop();
@@ -44,7 +50,11 @@ const find=require('./head.js'),fix={snowman:{2:[54,21]}},bare={race:i=>i>5&&i<4
  const bc=c=>c===B||c===D||c===K,tops=[];for(let i=4;i<12;i++){const X=b[0]+i;if(X<0||X>=W||bc(x.g[b[1]-4]?.[X])||bc(x.g[b[1]-3]?.[X]))continue;let y=b[1]-2;while(y<H&&!bc(x.g[y]?.[X]))y++;tops.push(y)}const top=n==='lurk'||n==='snowman'?b[1]:[b[1]-2,b[1]-1,b[1],b[1]+1].find(y=>tops.filter(t=>t<=y).length>=3)??b[1];x.head=[2*b[0]+16,top]})}
 // ---------- write art.txt
 const cols=['-'],id=c=>{if(!c)return '.';let i=cols.indexOf(c);if(i<0){cols.push(c);i=cols.length-1}return String.fromCharCode(64+i)};
-const segs={laptop:[17,31],snooze:[10,54],dance:[1,19],wave:[7,14],think:[0,23],call:[0,11],...moreSeg,...seg2,...seg3,race:[12,34],skate:[0,70],...seg4,...seg5},own=['sand','think','call','coffee',...extra,...extra2,...extra3];const out=[];
-for(const[n,f]of Object.entries(A)){const s=segs[n]||[-1,-1];out.push(`A ${n} ${own.includes(n)?1:0} ${s[0]} ${s[1]}`);const seen={};f.forEach((x,i)=>{const s=x.g.flat().map(id).join('');const hd=x.head?' '+x.head.join(','):'';if(s in seen)return out.push(`F ${x.ms} =${seen[s]}${hd}`);seen[s]=i;out.push(`F ${x.ms} ${s.replace(/(.)\1*/g,(m,c)=>(m.length>1?m.length:'')+c)}${hd}`)})}
+const segs={laptop:[17,31],snooze:[10,54],dance:[1,19],wave:[7,14],think:[0,23],call:[0,11],...moreSeg,...seg2,...seg3,race:[12,34],skate:[0,70],...seg4,...seg5,...companions.loops},own=[...companions.names,'sand','think','call','coffee',...extra,...extra2,...extra3];const out=[];
+for(const[n,f]of Object.entries(A)){
+  const s=segs[n]||[-1,-1];
+  if(f.onlyHat!=null&&!Object.prototype.hasOwnProperty.call(hats,f.onlyHat))throw new Error('Unknown hat for '+n);
+  out.push(`A ${n} ${own.includes(n)?1:0} ${s[0]} ${s[1]}`+(f.onlyHat?' hat='+f.onlyHat:''));
+  const seen={};f.forEach((x,i)=>{const s=x.g.flat().map(id).join('');const hd=x.head?' '+x.head.join(','):'';if(s in seen)return out.push(`F ${x.ms} =${seen[s]}${hd}`);seen[s]=i;out.push(`F ${x.ms} ${s.replace(/(.)\1*/g,(m,c)=>(m.length>1?m.length:'')+c)}${hd}`)})}
 for(const[n,h]of Object.entries(hats)){out.push(`H ${n} ${h.own} ${h.b} ${h.rows.map(r=>[...r].map(c=>c==='.'?'.':id(pal[c])).join('')).join('/')}`)}
 out.unshift('P '+cols.slice(1).join(' '));if(cols.length>62)throw 'too many colours '+cols.length;fs.writeFileSync(__dirname+'/../pet/art.txt',out.join('\n')+'\n');console.log('colours',cols.length-1,'KB',Math.round(fs.statSync(__dirname+'/../pet/art.txt').size/1024),'beanie overlap',hats.beanie.b);

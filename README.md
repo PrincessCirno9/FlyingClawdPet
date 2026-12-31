@@ -16,6 +16,25 @@
 
 <sub>在 Releases 的 Assets 里下载以 `-Setup.exe` 结尾的文件。安装包没有 Windows Authenticode 签名，可用同页的 `SHA256SUMS.txt` 核对。</sub>
 
+### v1.0.6　它学会盖被子了，还有 19 个新动作
+
+Claude 在压缩上下文，你的小螃蟹把被子一拉，先眯一会儿。压缩结束，它起床告诉你这次少用了多少 token，进度条也跟着刷新。要是闲置时已经提前压缩好了，回来继续聊就直接显示结果。
+
+**[逐个看 20 个新动作](https://princesscirno9.github.io/FlyingClawdPet/#actions)**　·　可暂停、慢放、逐帧看，也能查每个动作什么时候出现。
+
+![20 个动作的桌宠实机像素帧，包括盯日志、调试小黄鸭、盖被子、戳果冻、翻松饼和猫耳呼噜](docs/media/companions.gif)
+
+**14 个动作不挑帽子，6 个是服装彩蛋。** 例如 15 秒内连续读三次文件，它会翻一卷长文档。刚才还忙着敲命令，转头就开始吸奶茶。要是戴着厨师帽，等你回来的时候，松饼说不定已经翻面了。
+
+| 什么时候 | 这批小螃蟹会做什么 |
+| --- | --- |
+| 工作 | 普通命令超过 8 秒盯日志，构建超过 5 秒等编译。连续读文件翻长文档，同一文件改、读、再改时找小黄鸭调试。完成待办打勾，思考一阵后用上工具会亮灯泡。 |
+| 等待和反馈 | 30 秒没有新进展翻沙漏，等你回复时冒问号，点开完成提醒后点赞。只有手动或工作中自动压缩等待超过 0.65 秒才盖被子。 |
+| 摸鱼 | 吸奶茶、戳果冻、在窗沿看金鱼、在桌面底边抛球。 |
+| 专属 | 厨师帽翻松饼，猫耳被摸时呼噜，礼帽飞牌，派对帽拉礼花筒，圣诞帽摇雪景球，学士帽读书打盹。 |
+
+**从旧版更新过来？** 安装版右键 → 关于 FlyingClawdPet → 接入压缩提醒，确认后给 Claude Code 补上开始和结束两条提醒，再重新打开已有会话。全新安装时勾选“接上 Claude Code”即可。没有开始信号时不会猜测睡眠，若本地记录里有压缩前后用量，仍会显示结果。
+
 <a name="screens"></a>
 
 ### 哪个会话在等我？
@@ -82,11 +101,13 @@ Claude 还在写代码，它可能先把笔记本合上，拿块饼干、刷一�
 
 </details>
 
-### 42 个动作，14 顶帽子
+### 62 个动作，14 顶帽子
 
 ![14 种帽子搭配，包含毛线帽、皇冠、猫耳、草帽和蝴蝶结](docs/media/wardrobe.gif)
 
-右键选 **服装**，给它固定一顶、随机换一顶，或者干脆不戴。**做个动作** 可以点播当前场景适合的动作。冬天会堆雪人、滑冰，12 月 31 日到 1 月 2 日还会玩仙女棒。
+右键选 **服装**，给它固定一顶、随机换一顶，或者干脆不戴。**做个动作** 可以点播当前场景适合的动作。47 个动作不挑帽子，15 个有服装条件。随机换装看每只实际戴的那一顶。
+
+**坐在窗沿晃腿和看金鱼都不挑帽子。** 想钓鱼就换上草帽。冬天戴蓝色毛线帽才会滑冰，戴圣诞帽能堆雪人。12 月 31 日到 1 月 2 日，戴派对帽还会玩仙女棒。其余老动作彩蛋有牛仔帽弹吉他、小花种花、棒球帽拍球、蝴蝶结跳舞、光环吹泡泡。
 
 <details>
 <summary><b>展开看实际菜单 · 换装、番茄钟和托盘</b></summary>
@@ -102,7 +123,7 @@ Claude 还在写代码，它可能先把笔记本合上，拿块饼干、刷一�
 
 ### 第一次用
 
-想领养一只回去陪你写代码？装好后打开 FlyingClawd，它就会打着伞落下来。没有 Claude 也能当普通桌宠玩。要跟踪工作，使用本机 Claude Desktop 的 Code 会话或 Claude Code CLI。安装到 `%USERPROFILE%\FlyingClawd`，勾选“接上 Claude Code”会写入 4 条提醒钩子，已有设置会先备份。钩子的参数需要 Claude Code 2.1.139 或更高版本。卸载时会移除本程序添加的钩子。
+想领养一只回去陪你写代码？装好后打开 FlyingClawd，它就会打着伞落下来。没有 Claude 也能当普通桌宠玩。要跟踪工作，使用本机 Claude Desktop 的 Code 会话或 Claude Code CLI。安装到 `%USERPROFILE%\FlyingClawd`，勾选“接上 Claude Code”会写入 6 条提醒钩子，已有设置会先备份。钩子的参数需要 Claude Code 2.1.139 或更高版本。卸载时会移除本程序添加的钩子。
 
 **切换语言**　默认跟随 Windows。安装时可在左下角选择语言，装好后右键任意小螃蟹或托盘图标，打开 **语言 / Language**，选择 **跟随系统、简体中文、English**。所有小螃蟹立即切换，下次启动仍记得你的选择。会话原文和文件名保持原样。
 
@@ -180,6 +201,8 @@ Claude 还在写代码，它可能先把笔记本合上，拿块饼干、刷一�
 
 会话提醒机制参考了 [ClawdPet](https://github.com/JasperYubo/ClawdPet)。本项目是非官方个人作品，与 Anthropic 无隶属关系。
 
+新动作的设计参考了风花叶的 [Clawd 400](https://github.com/khiqwq/clawd-400)。原作美术采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，详见[原项目声明](https://github.com/khiqwq/clawd-400/blob/main/NOTICE.md)。这 20 个动作按本项目的方眼、配色和服装重新绘制，调整了节奏和衔接。
+
 原创代码 © 2026 PrincessCirno9，采用 [GNU GPL 第 3 版](LICENSE)（`GPL-3.0-only`）。Clawd 形象及官方动画归 Anthropic 所有，美术素材不在代码许可范围内。历史版本以对应标签中的许可证为准。
 
 ---
@@ -197,6 +220,25 @@ When you code, it gets out a laptop. When Claude needs a decision, it raises a c
 <img src=".github/qq-group.png" width="28" height="28" align="absmiddle" alt="Crab community icon">　**QQ group** `1139689914`　·　[Watch on Bilibili](https://www.bilibili.com/video/BV1FK21zfEJC/) · [Vertical short](https://princesscirno9.github.io/FlyingClawdPet/?lang=en&film=vertical#film)
 
 <sub>In release assets, choose the file ending in `-Setup.exe`. The installer has no Windows Authenticode signature. Verify it against `SHA256SUMS.txt` on the same page.</sub>
+
+### v1.0.6 · A blanket nap and 19 more moves
+
+When Claude needs time to compact the conversation, your crab pulls up a blanket. Once it wakes up, it shows how many tokens were saved and refreshes the context gauge. A result precomputed during idle time appears on resume without another nap.
+
+**[Play all 20 new moves](https://princesscirno9.github.io/FlyingClawdPet/?lang=en#actions)** · Pause, slow down, step through the frames and see what triggers each one.
+
+![Twenty desktop animations, from rubber duck debugging to a blanket nap, bubble tea and a pancake flip](docs/media/companions-en.gif)
+
+**14 new moves work with any outfit. Six are hat-specific.**
+
+| When | What to look for |
+| --- | --- |
+| Working | Log watching after 8 seconds or a build clock after 5. Three reads bring out a long scroll. Edit, read and edit the same file to meet the rubber duck. A finished task gets a check mark. Thinking before using a tool can spark a light bulb. |
+| Waiting and feedback | An hourglass after 30 seconds without progress, a question mark for a reply and a thumbs-up when you open the result. A manual or active automatic compaction must still be pending after 0.65 seconds for the blanket to come out. |
+| Break time | Bubble tea, jelly, a goldfish on a window ledge and juggling on the desktop. |
+| Outfit surprises | Chef hat for pancakes, cat ears for purring, top hat for cards, party hat for confetti, Santa hat for a snow globe and graduation cap for dozing over a book. |
+
+**Upgrading from an older installation?** Right-click → About FlyingClawdPet → Connect compaction hooks. Confirm the two additions and reopen existing Claude Code sessions. For a fresh install, select Connect to Claude Code in Setup. Without a start event the pet skips the nap. It can still report token savings when the local transcript includes them.
 
 <a name="screens-en"></a>
 
@@ -262,11 +304,13 @@ Clicking an idle crab can put it in watch mode. There's a 35% chance it starts c
 
 </details>
 
-### 42 actions, 14 hats
+### 62 actions, 14 hats
 
 ![Fourteen hats, from a blue beanie to cat ears](docs/media/wardrobe.gif)
 
-Right-click **Hats** to pick one, shuffle or go bareheaded. The **Actions** menu offers moves that suit the current spot. Watch for snowmen and ice skating in winter, and sparklers from December 31 through January 2.
+Right-click **Hats** to pick one, shuffle or go bareheaded. The **Actions** menu offers moves that suit the current spot. 47 moves work with any outfit and 15 require a matching hat. In shuffle mode each crab uses the hat it is actually wearing.
+
+**Swinging legs and watching goldfish on a ledge are open to all.** Wear a straw hat to fish. In winter, the blue beanie unlocks skating and the Santa hat unlocks snowmen. Wear the party hat for sparklers from December 31 through January 2. Other pairings include the cowboy hat for guitar, daisy for planting, baseball cap for bouncing a ball, bow for dancing and halo for bubbles.
 
 <details>
 <summary><b>See the menus · Hats, focus timer and tray controls</b></summary>
@@ -282,7 +326,7 @@ Right-click **Hats** to pick one, shuffle or go bareheaded. The **Actions** menu
 
 ### First run
 
-The pet works on its own without Claude. For session tracking, use local Claude Desktop Code sessions or Claude Code CLI. Setup installs to `%USERPROFILE%\FlyingClawd`. Connecting Claude Code adds four notification hooks after backing up existing settings. Hook arguments require Claude Code 2.1.139 or later. Uninstalling removes the hooks added by the app.
+The pet works on its own without Claude. For session tracking, use local Claude Desktop Code sessions or Claude Code CLI. Setup installs to `%USERPROFILE%\FlyingClawd`. Connecting Claude Code adds six notification hooks after backing up existing settings. Hook arguments require Claude Code 2.1.139 or later. Uninstalling removes the hooks added by the app.
 
 **Change the language** in the lower-left corner of Setup, or right-click any crab or the tray icon and open **语言 / Language**. Choose **System default**, **简体中文** or **English**. All pets switch immediately and remember your choice on restart. Session text and filenames stay as written.
 
@@ -351,5 +395,7 @@ To turn them off, uncheck **Occasional support requests** under **About FlyingCl
 ### Credits and license
 
 [ClawdPet](https://github.com/JasperYubo/ClawdPet) inspired the session notifications. This is an unofficial fan project with no affiliation with Anthropic.
+
+The new action concepts draw on [Clawd 400 by 风花叶](https://github.com/khiqwq/clawd-400). The original artwork is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [upstream notice](https://github.com/khiqwq/clawd-400/blob/main/NOTICE.md). All 20 moves were redrawn for FlyingClawdPet's square eyes, palette and hats, with new timing and transitions.
 
 Original code © 2026 PrincessCirno9, licensed under the [GNU GPL version 3](LICENSE) (`GPL-3.0-only`). Anthropic owns the Clawd character and the official animations. The code license excludes artwork. For earlier releases, see the license at the corresponding tag.
