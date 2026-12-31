@@ -1,4 +1,4 @@
-// Festive hats are separate layers. All three poses return their props before standing.
+// Festive hats stay on their own layer. Coordinates are relative to the pet's feet.
 exports.colors = { H:'ffe580', E:'327661', A:'ef6051', F:'9c2f2e', Q:'333663' };
 
 const hat = (half,overlap=1) => ({
@@ -160,4 +160,55 @@ exports.moves = (add, wave, round) => {
     shot(27,40,45,10,['P','A','Y'],8);
     shot(36,14,27,5,['T','Y','A'],5);
   },'newyear');
+
+  // Hand-letter the three gold characters on red silk. Each cell is one
+  // actual sprite pixel, independent of installed fonts or the UI language.
+  const greeting = [
+    '..#......##', '#####.###..', '.#.#..#....', '#####.#....', '......#####',
+    '..#...#..#.', '#####.#..#.', '.###..#..#.', '#.#.##...#.', '..#..#...#.',
+    '...........',
+    '..#........', '.#########.', '#....#.....', '.....#.....', '.########..',
+    '.#...#.....', '###########', '.....#.....', '.....#.....',
+    '...........',
+    '..#..######', '..#......#.', '#####...#..', '.#..#..#...', '.#..#..#...',
+    '.#..#######', '.#.#...#...', '..#....#...', '.#.#...#...', '#...#.##...'
+  ].map(row=>row.replaceAll('#','H'));
+  add('springScroll',55,90,({crab,hand,box,stamp,star},i,n,e,u)=>{
+    const reach=ease(e/4), height=round(31*ease((e-6)/9));
+    const bottom=37-round(5*reach)-round((wave(u,21)+1)*.5*ease((e-15)/3));
+    const top=bottom-height;
+    crab({x:1,y:height>14?-1:1,bob:round(2*(1-reach)),shut:i===4||i===23||i===40,right:null});
+    if(height>0){
+      box('F',38,top+2,15,height);
+      box('R',39,top+2,13,height);
+      for(const x of [38,52])box('T',x,top+2,1,height);
+      stamp(40,top+2,greeting.slice(0,height));
+    }
+    // Twin lacquered rollers cap the text as the top one rises.
+    for(const y of [bottom+2,top])reveal(stamp,37,y,['TYYYYYYYYYYYYYYYT','MZTTTTTTTTTTTTTZM']);
+    if(height===31){
+      if(Math.floor(u/3)%2)star(36,8,'H');else star(53,17,'Y');
+      box('H',45,bottom+4,1,1);
+    }
+    hand(35,round(25+reach*(6-height*.37)));
+  },'caishen');
+
+  // The last visible packet is also the source for the independent flight
+  // sprite. Keep the complete seal and flap clear of the hand at release.
+  const packet=[
+    'FAAAAAAAAF','ARAAAAAARF','ARRAAAARRF','ARRRAARRRF',
+    'ARRYYYYRRF','ARYYHHYYRF','ARYHTTHYRF','ARYHTTHYRF',
+    'ARYYHHYYRF','ARRYYYYRRF','ARRRRRRRRF','ARRRRRRRRF',
+    'ARRRRRRRRF','FFFFFFFFFF'
+  ];
+  add('redPacket',42,88,({crab,hand,stamp},i,n,e,u)=>{
+    const scoop=ease(u/4), lift=ease((u-3)/6), wind=ease((u-11)/3), toss=ease((u-14)/2);
+    const down=ease((u-17)/6);
+    const px=36-round(lift+wind-5*toss), py=37-round(15*lift-2*wind+10*toss);
+    const hop=round(2*Math.max(0,1-Math.abs(u-16)/2));
+    crab({x:u<30?1:0,y:u<6?1:u<23?-1:0,right:null,hop,
+      bob:round(2*(scoop-lift)+wind-toss),shut:i===3||i===13||i===29});
+    if(u<=16)reveal(stamp,px,py,packet);
+    hand(u<16?35-round(2*lift-2*toss):35,round(25+6*scoop-3*lift+2*wind-10*toss+5*down));
+  },'caishen');
 };

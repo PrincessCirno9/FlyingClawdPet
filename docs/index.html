@@ -8,13 +8,13 @@
 <meta property="og:title" content="Claude 桌面宠物 · FlyingClawdPet">
 <meta property="og:image" content="https://princesscirno9.github.io/FlyingClawdPet/media/helpers-wide.jpg">
 <meta name="theme-color" content="#fffaf0">
-<link rel="icon" href="media/crab.png"><link rel="stylesheet" href="style.css?v=helpers">
-<script defer src="poses.js"></script><script defer src="action-data.js?v=109"></script><script defer src="site.js?v=helpers"></script><script defer src="action-gallery.js?v=109"></script><script defer src="sharing.js?v=109"></script>
+<link rel="icon" href="media/crab.png"><link rel="stylesheet" href="style.css?v=spring">
+<script defer src="poses.js"></script><script defer src="action-data.js?v=110"></script><script defer src="site.js?v=helpers"></script><script defer src="action-gallery.js?v=110"></script><script defer src="sharing.js?v=109"></script>
 </head>
 <body>
 <header><div class="bar wrap">
 <a class="brand" href="./"><img width="36" height="24" src="media/crab.png" alt="">FlyingClawdPet</a>
-<nav><a href="#try" data-en="Try it">逗逗它</a><a href="#actions" data-en="63 moves">63 个动作</a><a href="#film" data-en="Watch">看短片</a><a href="#guide" data-en="Guide">怎么玩</a><a href="https://github.com/PrincessCirno9/FlyingClawdPet">GitHub ↗</a></nav>
+<nav><a href="#try" data-en="Try it">逗逗它</a><a href="#actions" data-en="65 moves">65 个动作</a><a href="#film" data-en="Watch">看短片</a><a href="#guide" data-en="Guide">怎么玩</a><a href="https://github.com/PrincessCirno9/FlyingClawdPet">GitHub ↗</a></nav>
 <button id="lang" type="button" lang="en">English</button>
 </div></header>
 <main>
@@ -102,13 +102,13 @@
   </div>
 </section>
 <section class="wrap" id="actions">
-<div class="eyebrow" data-en="63 MOVES  /  CLICK TO PLAY">63 个动作　/　点一个看看</div>
+<div class="eyebrow" data-en="65 MOVES  /  CLICK TO PLAY">65 个动作　/　点一个看看</div>
 <h2><span data-en="What’s your crab ">等 Claude 的时候，</span><span data-en="up to?">它在忙什么？</span></h2>
 <div class="batchTabs" role="group" aria-label="动作集 / Collections">
   <button type="button" data-batch="1" data-range="01–20" data-en="Blanket naps">盖被子睡觉</button>
   <button type="button" data-batch="2" data-range="21–40" data-en="Feeding birds">窗沿喂小鸟</button>
   <button type="button" data-batch="3" data-range="41–60" data-en="Kite flying">窗沿放风筝</button>
-  <button type="button" data-batch="4" data-range="61–63" data-en="Festive hats">节日装扮</button>
+  <button type="button" data-batch="4" data-range="61–65" data-en="Festive hats">节日装扮</button>
 </div>
 <div class="showcase">
   <div class="projector">
@@ -131,6 +131,11 @@
     <div id="actionGrid"></div>
     <small data-en="Rendered from the desktop app. The token counts in this demo are examples.">取自桌宠程序实际渲染的帧。演示中的上下文数字为示例。</small>
   </div>
+</div>
+<div class="spring-links">
+  <strong data-en="Lunar New Year">财神爷来拜年</strong>
+  <button type="button" data-motion="springScroll" data-en="Unroll the greeting">展开「新年好」竖幅</button>
+  <button type="button" data-motion="redPacket" data-en="See who catches the red envelope">看看谁接到红包</button>
 </div>
 <details id="outfitGuide"><summary data-en="Which moves come with each hat?">哪些动作要戴上特定的帽子？</summary>
 <p data-en="Any outfit works for sitting on a ledge, watching a goldfish, feeding birds, sipping cocoa, flying a kite, watching fireflies and blowing dandelion seeds. For fishing, wear a straw hat on a ledge. Window grabs, alerts, compaction and burrowing always work.">坐在窗沿晃腿、看金鱼、喂小鸟、喝热可可、放风筝、看萤火虫和吹蒲公英都不挑帽子。想钓鱼，要先戴上草帽，再找个窗沿。抓窗、会话提醒、压缩睡眠和卧沙一直可用。</p>
@@ -167,7 +172,7 @@
 <div><h3 data-en="Psst, you have mail!">它们在传什么小纸条？</h3><p data-en="When one Claude session messages another, nearby crabs can walk over to whisper. Farther apart, a little envelope takes flight.">Claude 会话之间发消息时，离得近的两只会凑到一起说悄悄话。隔得远，就会掏出手机，让一封小信飞过去。</p></div>
 <div><h3 data-en="Hold on tight!">抓稳了，别掉下去</h3><p data-en="It can fly up to fish on a window ledge. Move the window and it clings to the edge. Too fast? It can lose its grip and open a parachute.">它会自己飞上窗沿钓鱼。挪动窗口，它就扒住边沿来回晃。拖太快，可能只剩一只手挂着，最后掉下来开伞。</p></div>
 <div><h3 data-en="A well-earned break">老板没在看吧？</h3><p data-en="While Claude works, your crab might sneak a snack or check its phone. After 55 idle minutes it starts to burrow. At 60 minutes it fades into the sand or flies away if it's still above ground.">Claude 还在工作，小螃蟹已经开始偷吃饼干、刷手机。会话闲置约 55 分钟，它会找机会卧沙。满 60 分钟，卧沙的淡出，没卧沙的就飞走。</p></div>
-<div><h3 data-en="Pick a hat, or leave it to luck.">今天戴哪一顶？</h3><p data-en="105 moves, 17 hats and 26 outfit specials. Try antlers to unwrap a present, celebrate with fireworks, or dress up as the God of Wealth and offer a gold ingot.">105 个动作，17 款头饰，26 个服装专属动作。戴上鹿角拆礼物，换上礼花帽放烟花。想讨个好彩头，就请小财神捧一只金元宝。</p></div>
+<div><h3 data-en="Pick a hat, or leave it to luck.">今天戴哪一顶？</h3><p data-en="107 moves, 17 hats and 28 outfit specials. Try antlers to unwrap a present, celebrate with fireworks, or dress up as the God of Wealth to share a red envelope.">107 个动作，17 款头饰，28 个服装专属动作。戴上鹿角拆礼物，换上礼花帽放烟花。戴上财神爷头饰，捧元宝、挂竖幅，还能给旁边的小螃蟹发红包。</p></div>
 </div>
 <img class="wide" src="media/wardrobe.gif" width="900" height="316" alt="Some of the hats for your pixel crab">
 <a href="?batch=4#actions" id="festivalLink"><img class="wide" src="media/festivals.gif" width="900" height="225" loading="lazy" alt="财神爷、圣诞驯鹿、跨年礼花帽 / God of Wealth, reindeer and fireworks"></a>

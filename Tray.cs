@@ -73,6 +73,7 @@ namespace FlyingClawd
             Mini.HideAll();
             foreach (Pet pet in All)
             {
+                if(pet.exchange!=null)pet.exchange.Interrupt(null);
                 pet.CancelVisit();
                 pet.DismissSupport(); pet.EndHang();
                 pet.bubble.Put("", "", 0, 0, dpi, Rectangle.Empty);

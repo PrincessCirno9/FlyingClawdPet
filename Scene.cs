@@ -257,6 +257,7 @@ namespace FlyingClawd
         Frame CurrentPose()
         {
             var pose=cur.F[idx];
+            if(scrollLeft && cur.Name=="springScroll")return ReadableScroll(pose);
             if(fromRight && !approaching && cur.Scene!=null)
                 return cur.Scene.FromRight(pose,cur.F[cur.Scene.Ready]);
             return pose;

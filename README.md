@@ -71,15 +71,23 @@ Claude 每启动一个子 Agent，主蟹身边就多一只迷你蟹。它们不�
 
 **钢琴、鱼缸、电视、打碟机**能在原地留约 80 秒。同一窗沿或桌面上，附近合适的螃蟹有机会接手。看鱼要有窗沿，打碟要戴棒球帽。交接时道具留在原位，闲置到期才冒烟消失。钢琴和打碟机都是无声动画。[看看它们怎么接手](https://princesscirno9.github.io/FlyingClawdPet/#sharing)
 
-### 105 个动作，17 款头饰
+### 107 个动作，17 款头饰
 
-右键选 **服装**，可以固定一款、随机换装或不戴。**做个动作** 只列出当前服装和位置适合的动作。其中 **26 个动作需要特定服装**。给它戴上草帽去钓鱼，戴上猫耳再摸摸头，或者换上厨师帽，看看蒸笼里有什么。
+右键选 **服装**，可以固定一款、随机换装或不戴。**做个动作** 只列出当前服装和位置适合的动作。其中 **28 个动作需要特定服装**。给它戴上草帽去钓鱼，戴上猫耳再摸摸头，或者换上厨师帽，看看蒸笼里有什么。
 
 ![财神爷捧元宝、圣诞驯鹿拆礼物、跨年礼花帽放烟花](docs/media/festivals.gif)
 
-戴上财神爷头饰捧元宝，扮成圣诞驯鹿拆礼物，换上跨年礼花帽放烟花。原来的圣诞帽也还在，冬天戴它能堆雪人。
+戴上财神爷头饰，除了捧元宝，还能给隔壁拜年。
 
-**[在线预览 63 个动作](https://princesscirno9.github.io/FlyingClawdPet/#actions)**　·　[窗沿喂鸟](https://princesscirno9.github.io/FlyingClawdPet/?batch=2#actions)　·　[放风筝](https://princesscirno9.github.io/FlyingClawdPet/?batch=3#actions)　·　[节日换装](https://princesscirno9.github.io/FlyingClawdPet/?batch=4#actions)
+![小财神展开新年好竖幅，抛出红包，旁边的螃蟹抬起钳子接住](docs/media/new-year.gif)
+
+右键选 **做个动作 → 当前服装专属**。小财神会展开一幅红底金字的「新年好」。选「发红包」，同屏空闲的螃蟹就会抬钳接住，拆出一枚金币。只有一只大螃蟹时，迷你蟹也能接。没有合适的伙伴时，发红包会暂时变灰。红包是桌宠动画，不涉及支付。
+
+[挂起竖幅](https://princesscirno9.github.io/FlyingClawdPet/?batch=4&move=springScroll#actions)　·　[看看谁接到红包](https://princesscirno9.github.io/FlyingClawdPet/?batch=4&move=redPacket#actions)
+
+扮成圣诞驯鹿能拆礼物，换上跨年礼花帽能放烟花。原来的圣诞帽也还在，冬天戴它能堆雪人。
+
+**[在线预览 65 个动作](https://princesscirno9.github.io/FlyingClawdPet/#actions)**　·　[窗沿喂鸟](https://princesscirno9.github.io/FlyingClawdPet/?batch=2#actions)　·　[放风筝](https://princesscirno9.github.io/FlyingClawdPet/?batch=3#actions)　·　[节日换装](https://princesscirno9.github.io/FlyingClawdPet/?batch=4#actions)
 
 <details>
 <summary><b>怎么逗它玩？</b></summary>
@@ -250,15 +258,23 @@ They also share things. A crab can leave its piano behind for the next one to pl
 
 A **piano, fishbowl, TV or DJ deck** can stay in place for about 80 seconds. A nearby crab on the same ledge or desktop may take over. Fishbowls need a ledge and DJ decks need a baseball cap. The prop stays put during handoffs, then vanishes in a puff of smoke when left alone. The piano and DJ deck are silent. [Watch a handoff](https://princesscirno9.github.io/FlyingClawdPet/?lang=en#sharing)
 
-### 105 actions and 17 hats
+### 107 actions and 17 hats
 
-Right-click **Hats** to pick one, shuffle or go bareheaded. **Actions** lists moves that suit the outfit and location. **26 moves depend on what your crab wears.** Try a straw hat for fishing, cat ears for purring or a chef’s hat to peek inside the steamer.
+Right-click **Hats** to pick one, shuffle or go bareheaded. **Actions** lists moves that suit the outfit and location. **28 moves depend on what your crab wears.** Try a straw hat for fishing, cat ears for purring or a chef’s hat to peek inside the steamer.
 
 ![A gold ingot, a Christmas reindeer opening a gift and New Year fireworks](docs/media/festivals.gif)
 
-The God of Wealth holds a gold ingot, the Christmas reindeer unwraps a gift, and the New Year hat sets off fireworks. The original Santa hat is still there for building snowmen in winter.
+The God of Wealth can offer a gold ingot, unroll a Lunar New Year greeting or give a red envelope.
 
-**[Preview 63 actions](https://princesscirno9.github.io/FlyingClawdPet/?lang=en#actions)** · [Feed a bird](https://princesscirno9.github.io/FlyingClawdPet/?lang=en&batch=2#actions) · [Fly a kite](https://princesscirno9.github.io/FlyingClawdPet/?lang=en&batch=3#actions) · [Holiday outfits](https://princesscirno9.github.io/FlyingClawdPet/?lang=en&batch=4#actions)
+![The God of Wealth unrolls a festive scroll, then a nearby crab catches a red envelope](docs/media/new-year.gif)
+
+Right-click **Actions → Outfit specials**. Pick **New Year scroll** to reveal the gold lettering, or **Give a red envelope** to watch a nearby idle crab catch it and unwrap a gold coin. Even a tiny helper can catch it. The option is disabled until a suitable friend is on the same screen. The envelope is purely visual and involves no money.
+
+[Unroll the scroll](https://princesscirno9.github.io/FlyingClawdPet/?lang=en&batch=4&move=springScroll#actions) · [Catch a red envelope](https://princesscirno9.github.io/FlyingClawdPet/?lang=en&batch=4&move=redPacket#actions)
+
+The Christmas reindeer unwraps a gift and the New Year hat sets off fireworks. The original Santa hat is still there for building snowmen in winter.
+
+**[Preview 65 actions](https://princesscirno9.github.io/FlyingClawdPet/?lang=en#actions)** · [Feed a bird](https://princesscirno9.github.io/FlyingClawdPet/?lang=en&batch=2#actions) · [Fly a kite](https://princesscirno9.github.io/FlyingClawdPet/?lang=en&batch=3#actions) · [Holiday outfits](https://princesscirno9.github.io/FlyingClawdPet/?lang=en&batch=4#actions)
 
 <details>
 <summary><b>How do I play with it?</b></summary>

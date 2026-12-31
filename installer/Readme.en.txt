@@ -10,7 +10,7 @@ Closed the terminal? Double-click the crab to resume the CLI session in its orig
 
 Subagents and playtime
 Each subagent gets a tiny, draggable crab. Click it to return to its parent session. The helper stays for five minutes after work and can be called back during that time. After upgrading, choose About FlyingClawdPet → Connect subagent hooks and reopen existing Claude Code sessions. Without these events, only some foreground tasks are visible.
-Crabs can take turns at a piano, TV, fishbowl or DJ deck for about 80 seconds after the previous use. Try the God of Wealth hat, reindeer antlers or New Year hat for a special move.
+Crabs can take turns at a piano, TV, fishbowl or DJ deck for about 80 seconds after the previous use. Try the God of Wealth hat for a greeting scroll and a lucky red envelope. A nearby idle crab or a tiny helper can catch it. The envelope is an animation with no payment involved.
 
 Compaction
 After an upgrade, use About → Connect compaction hooks. Your pet sleeps only while a manual or active automatic compaction is pending. A precomputed result updates the context count on resume without another nap.

@@ -190,7 +190,7 @@ namespace FlyingClawd
         public int LookX, LookY, Breath; public bool Blink;   // 站着时眼睛往哪边看、正吸气还是呼气、是不是在眨眼
         int headX2, headY, headOver; bool headOn, headFlip, headZzz;   // 头在哪：中线（两倍）、头顶那一行、帽子最多压住几行；帽子只照着这里贴
         void Head(double cx, int top) { headOn = true; headFlip = false; headX2 = R(2 * (FX + cx)); headY = FY + top; headOver = 9; headZzz = false; }
-        public void Draw(Flight f, bool resting)
+        public void Draw(Flight f, bool resting, int raisedClaw=0)
         {
             Array.Clear(Px, 0, Px.Length);
             // 看不见的抓手（透明度 1/255）：腿缝、眼睛旁边也能点到
@@ -202,7 +202,14 @@ namespace FlyingClawd
                 int s = 3 - (int)Math.Floor(p.Age / p.Life * 3); if (s <= 0) continue;
                 Rect(Grey, R((p.X - f.At.X) / Flight.Cell - s / 2.0), R((p.Y - f.At.Y) / Flight.Cell - s / 2.0), s, s);
             }
-            if (resting) { int b = Breath; Head(0, -16 + b); Rect(Body, -8, -16 + b, 16, 12 - b); Rect(Body, -12, -12 + b, 4, 4); Rect(Body, 8, -12 + b, 4, 4); foreach (int x in new int[] { -8, -4, 2, 6 }) Rect(Body, x, -4, 2, 4); Eyes(Rect, Blink ? "shut" : "open", LookX, -14 + LookY + b); }
+            if (resting)
+            {
+                int b = Breath; Head(0, -16 + b); Rect(Body, -8, -16 + b, 16, 12 - b);
+                Rect(Body, -12, -12 + b + Math.Min(0,raisedClaw), 4, 4);
+                Rect(Body, 8, -12 + b - Math.Max(0,raisedClaw), 4, 4);
+                foreach (int x in new int[] { -8, -4, 2, 6 }) Rect(Body, x, -4, 2, 4);
+                Eyes(Rect, Blink ? "shut" : "open", LookX, -14 + LookY + b);
+            }
             else if (f.Phase == Phase.Landed) Landed(f);
             else Airborne(f);
         }

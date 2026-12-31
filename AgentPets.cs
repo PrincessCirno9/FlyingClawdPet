@@ -25,6 +25,19 @@ namespace FlyingClawd
 
     partial class Pet
     {
+        static void ShowLayer(Form overlay,Bitmap frame,int ox,int oy)
+        {
+            IntPtr dc=Native.CreateCompatibleDC(IntPtr.Zero),bmp=frame.GetHbitmap(Color.FromArgb(0)),old=Native.SelectObject(dc,bmp);
+            try
+            {
+                Native.PT dst=new Native.PT{x=ox,y=oy},src=new Native.PT(),sz=new Native.PT{x=frame.Width,y=frame.Height};
+                int blend=0x01FF0000;
+                if(!overlay.Visible)overlay.Show();
+                Native.UpdateLayeredWindow(overlay.Handle,IntPtr.Zero,ref dst,ref sz,dc,ref src,0,ref blend,2);
+            }
+            finally { Native.SelectObject(dc,old);Native.DeleteObject(bmp);Native.DeleteDC(dc); }
+        }
+
         void TrackAgents(Session session, double now)
         {
             if(session.ForegroundAgents.Count==0)return;
@@ -372,18 +385,7 @@ namespace FlyingClawd
                 {
                     if(ox!=paintedX||oy!=paintedY)Native.MoveTo(Handle,ox,oy);
                 }
-                else using(var frame=Picture(key,K))
-                {
-                    IntPtr dc=Native.CreateCompatibleDC(IntPtr.Zero),bmp=frame.GetHbitmap(Color.FromArgb(0)),old=Native.SelectObject(dc,bmp);
-                    try
-                    {
-                        Native.PT dst=new Native.PT{x=ox,y=oy},src=new Native.PT(),sz=new Native.PT{x=frame.Width,y=frame.Height};
-                        int blend=0x01FF0000;
-                        if(!Visible) Show();
-                        Native.UpdateLayeredWindow(Handle,IntPtr.Zero,ref dst,ref sz,dc,ref src,0,ref blend,2);
-                    }
-                    finally { Native.SelectObject(dc,old);Native.DeleteObject(bmp);Native.DeleteDC(dc); }
-                }
+                else using(var frame=Picture(key,K))ShowLayer(this,frame,ox,oy);
                 paintedKey=stamp;paintedX=ox;paintedY=oy;
             }
             internal void Press(Point pt)

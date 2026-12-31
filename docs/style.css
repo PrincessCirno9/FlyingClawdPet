@@ -139,6 +139,10 @@ html[lang="en"] #actions h2 span+span{margin-left:.22em}
 #agents .sharedStage{aspect-ratio:2.35}
 .sharingText p+p{margin-top:12px}
 #actionGrid.festive{grid-template-columns:repeat(3,minmax(0,1fr))}
+.spring-links{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:#fff1d9;border-radius:10px;padding:12px 18px;margin-bottom:18px;color:#87301f}
+.spring-links button{font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.spring-links button:hover{color:var(--ink)}
+@media(max-width:560px){.spring-links{padding:12px}.spring-links strong{width:100%}.spring-links button{font-size:14px;padding:0}}
 .spotlight.night{background:#1c3544 radial-gradient(ellipse at bottom,#344a61,transparent 90%)}
 #actionGrid.festive canvas{width:100%}
 #actionGrid.festive button{padding:12px 0}

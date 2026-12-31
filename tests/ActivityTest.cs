@@ -99,11 +99,12 @@ namespace FlyingClawd
                 atlas.Save(OutFile("actions.png"),ImageFormat.Png);
             }
             File.WriteAllText(OutFile("actions.json"),new JavaScriptSerializer().Serialize(meta));
-            VerifyActivity(meta.Count==63 && Art.Anims.Count==105 && Art.Hats.Count==17,
+            VerifyActivity(meta.Count==65 && Art.Anims.Count==107 && Art.Hats.Count==17,
                 count+" frames, "+checkedFrames+" hat/frame checks and square or closed eyes");
         }
         void ResetDemo()
         {
+            EndGift(); watchUntil=0;
             CancelVisit();
             Prop.ClearSurfaceItems();
             if(perch==new IntPtr(1)) { perchR=new Rectangle(40,400,700,200);perchOff=330; }
@@ -117,6 +118,7 @@ namespace FlyingClawd
             foreach(string n in CompanionCatalog.CompanionNames.Keys)
             {
                 Anim a=Art.Anims[n];
+                if(n=="redPacket")continue; // Needs a partner. Covered by TestSpring.
                 perch=IntPtr.Zero;
                 ResetDemo();
                 int allowed=0;
@@ -191,9 +193,9 @@ namespace FlyingClawd
                     if (OutfitAllows(a.Name) != (h.Name == a.OnlyHat)) throw new Exception("wardrobe "+a.Name);
                 }
             }
-            VerifyActivity(count == 26, "17 new and 9 previous outfit actions");
+            VerifyActivity(count == 28, "19 new and 9 previous outfit actions");
             WearHat("straw");
-            foreach(string name in new[]{"ingot","gift","fireworks"})
+            foreach(string name in new[]{"ingot","gift","fireworks","springScroll"})
             {
                 WearHat(Art.Anims[name].OnlyHat); lastSpecial.Clear(); lastActive=Now-21;
                 var choices=new List<string>();AddBreaks(choices,Now,6);
@@ -423,7 +425,7 @@ namespace FlyingClawd
             TestAtlas();
             var pet=new Pet(0);pet.Show();pet.timer.Stop();fakeFront="none";
             try { pet.Stay(Screen.PrimaryScreen,Screen.PrimaryScreen.WorkingArea.Left+Screen.PrimaryScreen.WorkingArea.Width*.5);
-                pet.TestTransitions();pet.TestWardrobe();pet.TestAgents();pet.TestSharing();pet.TestSmoke();pet.TestBlanketLoop();pet.TestCompaction();pet.TestCues();
+                pet.TestTransitions();pet.TestWardrobe();pet.TestSpring();pet.TestAgents();pet.TestSharing();pet.TestSmoke();pet.TestBlanketLoop();pet.TestCompaction();pet.TestCues();
             } finally {pet.Close();}
         }
     }

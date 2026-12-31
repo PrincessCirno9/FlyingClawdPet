@@ -21,7 +21,7 @@ namespace FlyingClawd
             string preference = Ui.Preference;
             string[] tools = { "看", "改", "跑命令", "找", "上网搜", "派帮手", "看技能", "用工具", "传话" };
             string[] required = { "mini:work", "mini:rest", "free:ingot", "free:gift", "free:fireworks",
-                "free:piano", "free:fishbowl", "free:channels", "free:dj" };
+                "free:springScroll", "free:redPacket", "free:piano", "free:fishbowl", "free:channels", "free:dj" };
             foreach (string key in required)
                 if (!groups.ContainsKey(key)) throw new Exception("Missing dialogue group: " + key);
             int total = 0;

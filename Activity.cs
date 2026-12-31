@@ -259,7 +259,8 @@ namespace FlyingClawd
             {"steamer",new Ui.Phrase("揭蒸笼","Open a steamer")}, {"balloon",new Ui.Phrase("牵爱心气球","Heart balloon")},
             {"lantern",new Ui.Phrase("放孔明灯","Sky lantern")}, {"tumbleweed",new Ui.Phrase("风滚草路过","Tumbleweed")},
             {"ingot",new Ui.Phrase("捧金元宝","Offer a gold ingot")}, {"gift",new Ui.Phrase("拆圣诞礼物","Open a present")},
-            {"fireworks",new Ui.Phrase("放跨年烟花","New Year fireworks")}
+            {"fireworks",new Ui.Phrase("放跨年烟花","New Year fireworks")},
+            {"springScroll",new Ui.Phrase("新年好竖幅","New Year scroll")}, {"redPacket",new Ui.Phrase("发红包","Give a red envelope")}
         };
         internal static void RegisterCompanions(Dictionary<string,Ui.Phrase> names)
         {
@@ -311,6 +312,8 @@ namespace FlyingClawd
         bool CanShowProp(string name)
         {
             if (!CompanionCatalog.CompanionNames.ContainsKey(name)) return true;
+            if(name=="redPacket")return FreeForGift() && GiftTarget()!=null;
+            if(name=="springScroll")return ScrollRoom(false)||ScrollRoom(true);
             if (LedgeOnly(name) && (perch == IntPtr.Zero || grip > 0)) return false;
             if (GroundOnly(name) && perch != IntPtr.Zero) return false;
             Anim action=Art.Anims[name];
@@ -406,7 +409,7 @@ namespace FlyingClawd
             if (idle >= 20 && perch != IntPtr.Zero && now - movedAt >= 20 && Ready("fishbowl",now,300)) pool.Add("fishbowl");
             // Each festive outfit can show off its own trick year-round.
             if (idle >= 20)
-                foreach(string move in new[]{"ingot","gift","fireworks"})
+                foreach(string move in new[]{"ingot","gift","fireworks","springScroll","redPacket"})
                     if(Ready(move,now,180) && CanShowProp(move))pool.Add(move);
             if (idle >= 45 && Ready("jelly",now,300)) pool.Add("jelly");
             if (idle >= 45 && Ready("pancake",now,300)) pool.Add("pancake");

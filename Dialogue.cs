@@ -503,6 +503,16 @@ namespace FlyingClawd
                 P("金灿灿，分你一半", "Half the gold for you"),
                 P("双钳捧福，送给你", "Good luck in both claws"),
                 P("元宝比我的壳还亮", "Shinier than my shell!"));
+            AddLines("free:springScroll",
+                P("新年好，给你拜年啦！", "Happy Lunar New Year!"),
+                P("福气挂好啦", "Good luck, hung up high!"),
+                P("新的一年，顺顺利利", "A smooth year ahead!"),
+                P("帮我看看，挂正了吗？", "Is my scroll straight?"));
+            AddLines("free:redPacket",
+                P("来，接个红包！", "Catch a lucky envelope!"),
+                P("这份福气送给你", "A little luck for you"),
+                P("小钳子，接稳啦", "Claws up, here it comes!"),
+                P("隔壁的，给你拜年啦", "Happy New Year, neighbor!"));
             AddLines("free:gift",
                 P("鹿角差点勾住丝带", "Ribbon on my antlers!"),
                 P("一起拆这份礼物？", "Open this gift with me?"),
