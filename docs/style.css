@@ -96,6 +96,8 @@ footer .wrap{gap:24px;flex-wrap:wrap}footer a{margin-left:auto;color:#ffca9f}foo
 .player button:hover{background:#fff}
 .program{padding:18px 20px 21px}
 .program h3{font-size:20px;margin-bottom:5px}
+.action-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#finishCompact{font-size:14px;padding:0 0 3px;font-weight:650;color:var(--wine);text-decoration:underline;text-underline-offset:3px}
 .program p{font-size:15px}
 #actionGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
 #actionGrid button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;background:#f6f0e3;border:2px solid transparent;font-size:13px;line-height:1.32;font-weight:650;padding:1px 2px 10px;border-radius:8px}
@@ -109,7 +111,10 @@ footer .wrap{gap:24px;flex-wrap:wrap}footer a{margin-left:auto;color:#ffca9f}foo
 @media(max-width:390px){#actionGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-height:620px){.projector{position:relative;top:0}}
 .batchTabs{display:flex;gap:12px;flex-wrap:wrap;margin:-5px 0 23px}
+.batchTabs button:before{content:attr(data-range);margin-right:12px;font-family:Consolas,monospace}
+#actions h2 span{display:inline-block}
+html[lang="en"] #actions h2 span+span{margin-left:.22em}
 .batchTabs button{padding:6px 13px;font-size:15px;border:1px solid var(--ink);border-radius:7px;font-weight:600}
 .batchTabs [aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .batchTabs [aria-pressed=false]:hover{background:#ffcf9f}
-@media(max-width:480px){.batchTabs{gap:6px}.batchTabs button{font-size:12px;padding:6px;flex:1}}
+@media(max-width:650px){.batchTabs{gap:6px}.batchTabs button{font-size:12px;line-height:1.5;padding:6px 2px;flex:1}.batchTabs button:before{display:block;margin-right:0}}

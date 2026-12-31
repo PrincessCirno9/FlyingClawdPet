@@ -132,7 +132,16 @@ namespace FlyingClawd
                 "cached action and hat names switch languages");
             string text = Talk.Doing("看 Hello.cs");
             Check(text.Contains("Hello.cs") && System.Text.RegularExpressions.Regex.IsMatch(text, @"[\u4E00-\u9FFF]") == Ui.Chinese, "speech refreshes without translating file names");
-            Check(FindItem(Ui.T("做个动作", "Actions")).DropDownItems.Count > 20 && other.FindItem(Ui.T("检查更新", "Check for updates")).Enabled,
+            var actions=FindItem(Ui.T("做个动作", "Actions"));
+            var unique=new System.Collections.Generic.HashSet<string>();
+            foreach (ToolStripMenuItem group in actions.DropDownItems)
+            {
+                if(group.DropDownItems.Count<1 || group.DropDownItems.Count>18)throw new Exception("invalid action menu size");
+                foreach(ToolStripItem item in group.DropDownItems)
+                    if (!unique.Add((string)item.Tag)) throw new Exception("duplicate action");
+            }
+            Shot(actions.DropDown,"action-groups.png");
+            Check(unique.Count > 20 && unique.Contains("wave") && !unique.Contains("blanket") && other.FindItem(Ui.T("检查更新", "Check for updates")).Enabled,
                 "actions and update menus on secondary pet");
             var languages = FindItem("语言 / Language");
             int selected = 0;

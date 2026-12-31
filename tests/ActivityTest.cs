@@ -36,7 +36,8 @@ namespace FlyingClawd
         static void TestAtlas()
         {
             string[] previewHats={"cap","grad","straw","bow","tophat","beanie","cowboy","cap","crown","beanie","cat","daisy","straw","cap",null,null,null,null,null,null,
-                "cap","grad","straw","tophat","bow","beanie","party","cat","chef","santa","halo","bow","cap","straw","beanie","daisy"};
+                "cap","grad","straw","tophat","bow","beanie","party","cat","chef","santa","halo","bow","cap","straw","beanie","daisy",null,null,null,null,
+                "cap","straw","tophat","bow","daisy","beanie","cap","halo","straw","cowboy","daisy","cap","chef","bow","cat","santa"};
             var meta=new List<object>();
             const int cols=24;
             int count=0, checkedFrames=0;
@@ -95,7 +96,7 @@ namespace FlyingClawd
                 atlas.Save(OutFile("actions.png"),ImageFormat.Png);
             }
             File.WriteAllText(OutFile("actions.json"),new JavaScriptSerializer().Serialize(meta));
-            VerifyActivity(meta.Count==40 && Art.Anims.Count==82 && Art.Hats.Count==14,
+            VerifyActivity(meta.Count==60 && Art.Anims.Count==102 && Art.Hats.Count==14,
                 count+" frames, "+checkedFrames+" hat/frame checks and square or closed eyes");
         }
         void ResetDemo()
@@ -128,13 +129,7 @@ namespace FlyingClawd
                     WearHat(null);
                     if(cur!=null||todo.Count!=1||todo.Peek()!="wave")throw new Exception(n+" failed to clear on change");
                     WearHat(a.OnlyHat); todo.Clear();
-                    FillMenu(); ToolStripItem found=null;
-                    foreach(ToolStripItem item in menu.Items)
-                    {
-                        if(item.Text!=Ui.T("做个动作","Actions"))continue;
-                        foreach(ToolStripItem action in ((ToolStripMenuItem)item).DropDownItems)
-                            if(action.Text==Art.Names[n].Text)found=action;
-                    }
+                    ToolStripItem found=FindAction(n);
                     if(found==null)throw new Exception("matching hat menu "+n);
                     WearHat(null); found.PerformClick();
                     if(todo.Count!=0)throw new Exception("stale menu "+n);
@@ -161,16 +156,18 @@ namespace FlyingClawd
                 VerifyActivity(true,n+" · all hats, finish, work, approval, clock, sand, drag");
             }
         }
-        bool Offers(string name)
+        bool Offers(string name) { return FindAction(name)!=null; }
+        ToolStripItem FindAction(string name)
         {
             FillMenu();
             foreach (ToolStripItem menuItem in menu.Items)
             {
                 if (menuItem.Text != Ui.T("做个动作","Actions")) continue;
-                foreach (ToolStripItem action in ((ToolStripMenuItem)menuItem).DropDownItems)
-                    if (action.Text.StartsWith(Art.Names[name].Text, StringComparison.Ordinal)) return true;
+                foreach (ToolStripMenuItem group in ((ToolStripMenuItem)menuItem).DropDownItems)
+                    foreach(ToolStripItem action in group.DropDownItems)
+                        if ((string)action.Tag==name && action.Text.StartsWith(Art.Names[name].Text, StringComparison.Ordinal)) return action;
             }
-            return false;
+            return null;
         }
         void TestWardrobe()
         {
@@ -187,7 +184,7 @@ namespace FlyingClawd
                     if (OutfitAllows(a.Name) != (h.Name == a.OnlyHat)) throw new Exception("wardrobe "+a.Name);
                 }
             }
-            VerifyActivity(count == 19, "10 new and 9 previous outfit actions");
+            VerifyActivity(count == 23, "14 new and 9 previous outfit actions");
             WearHat("straw");
             VerifyActivity(!Offers("sit") && !Offers("fishing") && !Offers("fishbowl"),"ledge actions require a window");
             perch = new IntPtr(1); perchR = new Rectangle(40,400,700,200); perchOff = 330;
@@ -213,6 +210,53 @@ namespace FlyingClawd
             return Json(new { type="system",subtype="compact_boundary",uuid=id,
                 timestamp=DateTime.UtcNow.ToString("o"), compactMetadata=new {
                     trigger="auto", precomputed, preTokens=180000,postTokens=after,cumulativeDroppedTokens=780000 } });
+        }
+        void TestBlanketLoop()
+        {
+            ResetDemo(); WearHat("beanie");
+            Anim a=Art.Anims["blanket"];
+            Frame first=a.F[a.A], last=a.F[a.B];
+            VerifyActivity(a.A>0 && a.F.Count-1-a.B==a.A && first.Differs(last.Px)==0 &&
+                first.HeadX2==last.HeadX2 && first.HeadY==last.HeadY,"sleep loop joins on an identical pose");
+            int duration=0, movement=0;
+            for(int i=a.A;i<=a.B;i++)
+            {
+                Frame f=a.F[i], next=a.F[i==a.B?a.A:i+1];
+                int eyes=Array.FindAll(f.Px,p=>p==unchecked((int)0xFF000000)).Length;
+                if (eyes!=4 || f.HeadY!=first.HeadY || f.HeadX2!=first.HeadX2)
+                    throw new Exception("wake pose leaked into the sleep loop at "+i);
+                for(int x=14;x<40;x++)
+                    if (f.Px[36*Art.W+x]!=first.Px[36*Art.W+x]) throw new Exception("hem moved at "+i);
+                if(f.Ms>120 || f.Differs(next.Px)>24) throw new Exception("sleep discontinuity at "+i);
+                movement+=f.Differs(next.Px); duration+=f.Ms;
+            }
+            VerifyActivity(movement>0 && first.Ms+last.Ms<=120,"closed eyes, anchored hat and hem, no extra pause at wrap");
+            var s=new Session { Id="loop", Seen=Now };
+            sessions.Add(s);
+            s.BeginCompact("manual",Now-1);
+            double t=Now; Act(t);
+            int wraps=0, previous=idx;
+            double finish=t+duration*5/1000.0;
+            for(int i=0;i<a.A;i++) finish+=a.F[i].Ms/1000.0;
+            for(int tick=0;t<finish+.07;tick++)
+            {
+                t+=tick%3==0?.017:.015; Act(t);
+                if(cur!=a || idx>a.B)throw new Exception("sleep stopped before completion");
+                if(idx<previous)wraps++;
+                if(wraps>0 && idx<a.A)throw new Exception("sleep replayed the entrance");
+                previous=idx;
+            }
+            VerifyActivity(wraps==5,"five timed breathing cycles without waking or replaying the entrance");
+            for(int step=0;step<a.A;step++)
+            {
+                ResetDemo(); sessions.Add(s); s.CancelCompact(); s.BeginCompact("manual",Now-1);
+                Act(Now);
+                for(int i=0;i<step;i++){frameEnd=Now-.001;Act(Now);}
+                Frame partial=a.F[idx]; s.EndCompact(Now); Act(Now);
+                if(idx<=a.B || partial.Differs(a.F[idx].Px)!=0)
+                    throw new Exception("short compact jumped at pose "+step);
+            }
+            VerifyActivity(true,"early completion reverses the tuck from every entrance frame");
         }
         void TestCompaction()
         {
@@ -309,6 +353,14 @@ namespace FlyingClawd
             s.Reset();s.Start=Now-13;File.AppendAllText(path,ToolRow("Read","r5",file));s.Read();
             VerifyActivity(s.TakeCue(Now)=="idea"&&s.TakeCue(Now+31)=="hourglass"&&s.TakeCue(Now+32)==null,"idea and wait occur once per turn");
             s.Reset();s.Start=Now;
+            foreach(string[] pair in new[]{
+                new[]{"git push origin main","cloudPush"},new[]{"Copy-Item sample.txt another.txt","copyPages"},
+                new[]{"mv a b","fileAway"},new[]{"ping example.invalid","ping"},new[]{"Test-Connection example.invalid","ping"},
+                new[]{"echo git push origin main",""},new[]{"echo cp a b",""},new[]{"mvn test",""}})
+            {
+                File.AppendAllText(path,ToolRow("Bash","cmd",new{command=pair[0]}));s.Read();
+                VerifyActivity((s.TakeCue(Now)??"")==pair[1],"command classification "+pair[0]);
+            }
             File.AppendAllText(path,ToolRow("Bash","git",new{command="git merge feature"}));s.Read();
             VerifyActivity(s.TakeCue(Now)=="mergePaths","actual Git branch command");
             File.AppendAllText(path,ToolRow("Bash","log",new{command="echo git merge feature"}));s.Read();
@@ -332,13 +384,29 @@ namespace FlyingClawd
             pool.Clear();AddBreaks(pool,Now,1); VerifyActivity(pool.Contains("snowglobe"),"winter with Santa hat");
             Play("snowglobe",Now);pool.Clear();AddBreaks(pool,Now+200,1);
             VerifyActivity(!pool.Contains("snowglobe"),"cooldown enforced");
+            ResetDemo(); WearHat(null); lastSpecial.Clear(); previousPat=-99;
+            VerifyActivity(PatReaction(Now)=="love" && PatReaction(Now+5)=="blush","second head rub gets a blush");
+            WearHat("cat");VerifyActivity(PatReaction(Now+6)=="purr","cat ears keep priority");
+            WearHat("chef");
+            VerifyActivity(IdleTreats(Now,13).Contains("steamer") && !IdleTreats(Now,13).Contains("balloon"),"outfit-only selection");
+            VerifyActivity(!IdleTreats(Now,13).Contains("wish") && IdleTreats(Now,21).Contains("wish"),"wish only at night");
+            VerifyActivity(!IdleTreats(Now,13).Contains("kite") && IdleTreats(Now,13).Contains("skipRope"),"ground activities");
+            perch = new IntPtr(1); perchR = new Rectangle(40,400,700,200); perchOff=330; movedAt=Now-21;
+            VerifyActivity(IdleTreats(Now,13).Contains("kite") && !IdleTreats(Now,13).Contains("fireflies") &&
+                !IdleTreats(Now,13).Contains("skipRope") && IdleTreats(Now,20).Contains("fireflies"),"day and evening ledge activities");
+            perch=IntPtr.Zero; BeginFocus(25); Act(Now);
+            VerifyActivity(cur.Name=="meditate" && focusEnd>Now,"focus starts with one breath");
+            for(int tick=0;tick<180 && cur.Name=="meditate";tick++){frameEnd=Now-.001;Act(Now);}
+            VerifyActivity(cur.Name=="read","focus continues with reading");
+            ResetDemo(); quiet=true; BeginFocus(25); Act(Now);
+            VerifyActivity(cur.Name=="read","quiet mode skips the focus intro");
         }
         public static void TestActivity()
         {
             TestAtlas();
             var pet=new Pet(0);pet.Show();pet.timer.Stop();fakeFront="none";
             try { pet.Stay(Screen.PrimaryScreen,Screen.PrimaryScreen.WorkingArea.Left+Screen.PrimaryScreen.WorkingArea.Width*.5);
-                pet.TestTransitions();pet.TestWardrobe();pet.TestCompaction();pet.TestCues();
+                pet.TestTransitions();pet.TestWardrobe();pet.TestBlanketLoop();pet.TestCompaction();pet.TestCues();
             } finally {pet.Close();}
         }
     }

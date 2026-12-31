@@ -535,6 +535,7 @@ namespace FlyingClawd
             { "pokeBusy", new[] { new Ui.Phrase("忙着呢，等会儿陪你", "Busy now. Play later?"), new Ui.Phrase("嘘，正写到关键处", "Shh, tricky bit"), new Ui.Phrase("马上就好！", "Almost done!"), new Ui.Phrase("别催别催", "Patience, please") } }, { "pokeWake", new[] { new Ui.Phrase("嗯？！天亮了？", "Morning already?!"), new Ui.Phrase("没睡，我在思考", "I was thinking!"), new Ui.Phrase("再睡五分钟…", "Five more minutes…") } }, { "pokeTrip", new[] { new Ui.Phrase("让一让——！", "Coming through!"), new Ui.Phrase("嘀嘀！", "Beep beep!"), new Ui.Phrase("刹不住啦！", "Can't brake!") } }, { "pokePeek", new[] { new Ui.Phrase("被发现了！", "You found me!"), new Ui.Phrase("你没看见我…", "You saw nothing…") } }, { "pokeOk", new[] { new Ui.Phrase("来啦~", "Coming!"), new Ui.Phrase("带你过去", "This way!") } }, { "pat", new[] { new Ui.Phrase("嘿嘿，舒服~", "That feels nice"), new Ui.Phrase("再摸摸", "More pets, please"), new Ui.Phrase("呼噜呼噜", "Purr…") } },
             { "dizzy", new[] { new Ui.Phrase("晕……", "Dizzy…"), new Ui.Phrase("好多星星", "So many stars!"), new Ui.Phrase("别晃了别晃了", "Stop shaking!") } }, { "grab", new[] { new Ui.Phrase("哇！抓稳了！", "Whoa! Hold tight!"), new Ui.Phrase("慢点慢点！", "Slow down!"), new Ui.Phrase("怎么开起来了！", "We're moving?!"), new Ui.Phrase("别晃啦~", "Easy there!") } }, { "phew", new[] { new Ui.Phrase("呼……好险", "Whew, close one"), new Ui.Phrase("下次先说一声嘛", "A little warning next time!"), new Ui.Phrase("差点就掉下去了", "Almost fell off!") } }, { "fell", new[] { new Ui.Phrase("哎哟，屁股…", "Ouch, my shell…"), new Ui.Phrase("手滑了…", "Lost my grip…"), new Ui.Phrase("谁开的车！", "Who's driving?!"), new Ui.Phrase("我没事~", "I'm okay!") } }, { "gone", new[] { new Ui.Phrase("咦，脚下呢？", "Where's the ledge?"), new Ui.Phrase("我的地板呢！", "Where'd the floor go?!") } },
             { "fish:boba", new[] { new Ui.Phrase("吸一口就回来", "Just one sip!") } },
+            { "fish:recharge", new[] { new Ui.Phrase("给自己充格电", "Just topping up!") } },
             { "fish:giggle", new[] { new Ui.Phrase("就笑一下，马上继续", "Just one giggle…") } },
             { "fish:race", new[] { new Ui.Phrase("溜出去兜一圈", "Going for a spin"), new Ui.Phrase("五分钟就回来！", "Back in five!") } },
             { "free:snack", new[] { new Ui.Phrase("真香", "Yum!"), new Ui.Phrase("饼干自由", "All the cookies!") } }, { "free:flower", new[] { new Ui.Phrase("快快长大~", "Grow, little one"), new Ui.Phrase("今天也开花了", "Another bloom!") } }, { "free:music", new[] { new Ui.Phrase("啦啦啦~", "La la la…") } }, { "free:ball", new[] { new Ui.Phrase("看我的！", "Watch this!"), new Ui.Phrase("新纪录！", "New record!") } }, { "free:bubbles", new[] { new Ui.Phrase("呼——", "Whoosh!") } },
@@ -973,7 +974,14 @@ namespace FlyingClawd
 
         // ---------------- 菜单
         static ToolStripMenuItem Item(string t, bool on, Action a) { ToolStripMenuItem m = new ToolStripMenuItem(t) { Checked = on }; if (a != null) m.Click += (s, e) => a(); return m; }
-        ToolStripMenuItem Sub(string t) { ToolStripMenuItem m = Item(t, false, null); m.DropDown.Font = menu.Font; m.DropDown.Renderer = menu.Renderer; m.DropDown.ImageScalingSize = menu.ImageScalingSize; m.DropDown.Padding = menu.Padding; menu.Items.Add(m); return m; }
+        ToolStripMenuItem Sub(string t, ToolStripMenuItem parent = null)
+        {
+            ToolStripMenuItem m = Item(t, false, null);
+            m.DropDown.Font = menu.Font; m.DropDown.Renderer = menu.Renderer;
+            m.DropDown.ImageScalingSize = menu.ImageScalingSize; m.DropDown.Padding = menu.Padding;
+            if (parent==null) menu.Items.Add(m); else parent.DropDownItems.Add(m);
+            return m;
+        }
         void FillMenu()
         {
             menu.Items.Clear(); Session top = Mine();
@@ -981,12 +989,20 @@ namespace FlyingClawd
             ToolStripMenuItem hat = Img(Sub(Ui.T("服装", "Hats")), Pic(null, wear ?? "beanie")); hat.DropDownItems.Add(Img(Item(Ui.T("随机（点我换一顶）", "Random (shuffle)"), hats[slot] == null, () => SetHat(null)), Ico("dizzy"))); hat.DropDownItems.Add(Img(Item(Ui.T("不戴", "No hat"), hats[slot] == "none", () => SetHat("none")), Pic(null, null)));
             foreach (Hat h in Art.Hats) { string n = h.Name; hat.DropDownItems.Add(Img(Item(Art.Names[n].Text + (h.Own ? "" : Ui.T("（官方）", " (original)")), hats[slot] == n, () => SetHat(n)), Pic(null, n))); }
             bool edge; ToolStripMenuItem act = Img(Sub(Ui.T("做个动作", "Actions")), Pic("wave", wear));
+            var actionGroups = new Dictionary<string,ToolStripMenuItem>();
             foreach (Anim a in Art.Anims.Values)
             {
                 if (!a.Fits(wear) || !Art.Names.ContainsKey(a.Name) || a.Name == "blanket" || !CanShowProp(a.Name)) continue;
                 string n = a.Name;
                 if (n == "lurk" ? !CanPeek(260 * K, out edge) : perch == IntPtr.Zero && LedgeOnly(n)) continue;
-                act.DropDownItems.Add(Img(Item(Art.Names[n].Text + (a.Own ? "" : Ui.T("（官方）", " (original)")), false, () => {
+                string title = ActionGroup(a);
+                ToolStripMenuItem category;
+                if (!actionGroups.TryGetValue(title,out category))
+                {
+                    category = Img(Sub(title,act),Pic(n,a.OnlyHat));
+                    actionGroups[title] = category;
+                }
+                var action = Img(Item(Art.Names[n].Text + (a.Own ? "" : Ui.T("（官方）", " (original)")), false, () => {
                     if (!a.Fits(wear) || !CanShowProp(n)) return;
                     lastActive = Now; todo.Clear(); trip = null; peek = 0;
                     if (n == "walk") { StartWalk(); return; }
@@ -994,14 +1010,16 @@ namespace FlyingClawd
                     if (n == "race" || n == "skate" || n == "sweep") { if (Want0() == null) StartTrip(n); return; }
                     walking = false; napUntil = 0; todo.Enqueue(n);
                     if (cur != null && Want() == null) Cut(Now);
-                }), Pic(n, a.OnlyHat)));
+                }), Pic(n, a.OnlyHat));
+                action.Tag = n;
+                category.DropDownItems.Add(action);
             }
             ToolStripMenuItem size = Img(Sub(Ui.T("大小", "Size")), Ico("search")); foreach (int k in new int[] { 1, 2, 3, 4, 5, 6 }) { int kk = k; size.DropDownItems.Add(Item(k + Ui.T(" 倍像素", "× pixels"), k == K, () => { K = kk; foreach (Pet p in All) { p.fly.Settle(p.Home()); p.force = true; } Save(); })); }
             menu.Items.Add(Img(Item(Ui.T("安静点（少动）", "Quiet mode"), quiet, () => { quiet = !quiet; foreach (Pet p in All) p.walking = false; Save(); }), Ico("zzz")));
             if (Main)
             {
                 ToolStripMenuItem t = Img(Sub(Ui.T("番茄钟和提醒", "Focus && reminders") + (focusEnd > 0 ? Ui.T("（专注 ", " (focus ") + TimeLeft(focusEnd) + Ui.T("）", ")") : breakEnd > 0 ? Ui.T("（休息 ", " (break ") + TimeLeft(breakEnd) + Ui.T("）", ")") : "")), Ico("clock"));
-                foreach (int m in new int[] { 25, 50 }) { int mm = m; t.DropDownItems.Add(Item(Ui.T("专注 ", "Focus for ") + m + Ui.T(" 分钟", " min"), false, () => { focusEnd = Now + mm * 60; breakEnd = 0; })); }
+                foreach (int m in new int[] { 25, 50 }) { int mm = m; t.DropDownItems.Add(Item(Ui.T("专注 ", "Focus for ") + m + Ui.T(" 分钟", " min"), false, () => BeginFocus(mm))); }
                 if (focusEnd > 0 || breakEnd > 0) t.DropDownItems.Add(Item(Ui.T("停止番茄钟", "Stop timer"), false, () => focusEnd = breakEnd = 0));
                 foreach (int m in new int[] { 10, 30, 60 }) { int mm = m; t.DropDownItems.Add(Item(m + Ui.T(" 分钟后提醒我", " min reminder"), false, () => remind.Add(new double[] { Now + mm * 60, mm }))); }
                 if (remind.Count > 0) t.DropDownItems.Add(Item(Ui.T("清空提醒（", "Clear reminders (") + remind.Count + Ui.T(" 个）", ")"), false, () => remind.Clear()));
@@ -1418,7 +1436,7 @@ namespace FlyingClawd
                 string a = b.ActAt(Now); if (a != workAct && Now - workSince >= 2.2) { workAct = a; workSince = Now; }
                 return fish == null && Now - b.ReportAt < 3 ? "wave" : fish ?? workAct;   // 有进展：举手汇报
             }
-            if (Main && focusEnd > 0 && todo.Count == 0) return "read";   // 专注时间：陪你看书
+            if (Main && focusEnd > 0 && todo.Count == 0 && (cur == null || cur.Name != "meditate")) return "read";   // 专注时间：陪你看书
             return null;
         }
         string BubbleIcon()
@@ -1631,6 +1649,7 @@ namespace FlyingClawd
             {
                 var pool = new List<string> { "ball", "snack", "music", "bubbles", "dance", "sneeze", "flower", "coffee", "look", "stretch", "race", "phone", "phone", "guitar", "sweep" };
                 if (now - b.Start >= 30 && Ready("boba",now,300) && CanShowProp("boba")) pool.Add("boba");
+                if (now - b.Start >= 90 && Ready("recharge",now,300) && CanShowProp("recharge")) pool.Add("recharge");
                 pool.RemoveAll(n => !OutfitAllows(n));
                 if (pool.Count == 0) { nextFish = 0; return; }
                 fish = pool[rnd.Next(pool.Count)]; if (fish == "flower" && Blocked(fish)) fish = "snack";
@@ -1705,7 +1724,15 @@ namespace FlyingClawd
             if (cur != null && cur.Name != want && (want != null || held))
             {
                 // 要换动作了：笔记本先收起来，别的直接换
-                if (cur.Name == "laptop" || cur.Name == "race" || cur.Name == "sand" || (cur.Name == "blanket" && want != "call")) { if (idx <= cur.B) { idx = cur.B + 1; frameEnd = now + cur.F[idx].Ms / 1000.0; force = true; } }
+                if (cur.Name == "laptop" || cur.Name == "race" || cur.Name == "sand" || (cur.Name == "blanket" && want != "call"))
+                {
+                    if (idx <= cur.B)
+                    {
+                        // 压缩在拉被子途中结束时，从当前姿势反向收起，不跳到熟睡姿势。
+                        idx = cur.Name == "blanket" && idx < cur.A ? cur.F.Count - 1 - idx : cur.B + 1;
+                        frameEnd = now + cur.F[idx].Ms / 1000.0; force = true;
+                    }
+                }
                 else { if (cur.Name == "snooze" && want == null) todo.Enqueue("stretch"); Cut(now); }   // 睡醒了先伸个懒腰
                 if (want == null) held = false;
             }
@@ -1768,7 +1795,7 @@ namespace FlyingClawd
             Anim anim;
             if (!Art.Anims.TryGetValue(n, out anim) || !anim.Fits(wear)) return false;
             if (LedgeOnly(n) && (perch == IntPtr.Zero || grip > 0)) return false;
-            if (n == "juggle" && perch != IntPtr.Zero) return false;
+            if (GroundOnly(n) && perch != IntPtr.Zero) return false;
             if (n == "blanket" && SleepingSession() == null) return false;
             if (CompanionCatalog.CompanionNames.ContainsKey(n)) lastSpecial[n] = now;
             Rectangle need = anim.Need; if (need.Right > 38 && !Smooth(n)) { double x = HomePx(), y = Home().Y * F; bool m = Mirrored(n); double a = x + (m ? Art.Mid - need.Right : need.Left - Art.Mid) * K, b = x + (m ? Art.Mid - need.Left : need.Right - Art.Mid) * K; foreach (Prop p in Prop.All.ToArray()) if (p.Hits(a, b, y)) p.Fade(); }
@@ -1887,7 +1914,7 @@ namespace FlyingClawd
         void Rub(int x)
         {
             if (Math.Abs(x - rubX) < 2 * K) return; int d = Math.Sign(x - rubX); rubX = x; if (d == rubDir) return; rubDir = d; rubs.Add(Now); rubs.RemoveAll(t => Now - t > 1.3);
-            if (rubs.Count < 4 || leaving || !atHome || (cur != null && (cur.Name == "love" || cur.Name == "purr"))) return; rubs.Clear(); lastActive = Now; if (trip != null || peek > 0) return; napUntil = 0; walking = false; watchUntil = 0; todo.Clear(); Say(Talk.Say("pat", ""), 1.8, "heart"); if (Want() == null) { Cut(Now); Play(Ready("purr",Now,30) ? "purr" : "love", Now); } else Pop("heart", 4);
+            if (rubs.Count < 4 || leaving || !atHome || (cur != null && (cur.Name == "love" || cur.Name == "purr" || cur.Name == "blush"))) return; rubs.Clear(); lastActive = Now; if (trip != null || peek > 0) return; napUntil = 0; walking = false; watchUntil = 0; todo.Clear(); Say(Talk.Say("pat", ""), 1.8, "heart"); if (Want() == null) { Cut(Now); Play(PatReaction(Now), Now); } else Pop("heart", 4);
         }
         protected override void OnMouseUp(MouseEventArgs e) { if (e.Button == MouseButtons.Left) Drop(); }
         protected override void OnMouseCaptureChanged(EventArgs e) { base.OnMouseCaptureChanged(e); if (!Capture) Drop(); }

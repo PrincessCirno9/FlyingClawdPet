@@ -130,6 +130,10 @@ namespace FlyingClawd
         static readonly Regex BranchCommand = new Regex(
             @"(?:^|&&|\|\||;|\|)\s*git(?:\.exe)?\s+(?:merge|rebase|cherry-pick)(?:\s|$)",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        // Observe existing command names only. These cues never execute a command.
+        static readonly Regex FileCommand = new Regex(
+            @"(?:^|&&|\|\||;|\|)\s*(?:(?<push>git(?:\.exe)?\s+push)|(?<copy>cp|copy|copy-item|xcopy)|(?<move>mv|move|move-item)|(?<ping>ping|test-connection))(?:\.exe)?(?:\s|$)",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         static readonly Regex MissingPage = new Regex(
             @"\b(?:HTTP(?:/\d(?:\.\d)?)?\s*:?\s*404|404\s+Not Found|(?:status(?: code)?|error)\s*[:=]?\s*404)\b",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -171,8 +175,15 @@ namespace FlyingClawd
             else if (name == "Bash" || name == "PowerShell" || name == "Monitor")
             {
                 commandId = id; commandShown = false; commandAt = now;
-                build = BuildCommand.IsMatch(Str(input,"command"));
-                if (BranchCommand.IsMatch(Str(input,"command"))) Cue = "mergePaths";
+                string command = Str(input,"command");
+                build = BuildCommand.IsMatch(command);
+                if (BranchCommand.IsMatch(command)) Cue = "mergePaths";
+                else
+                {
+                    Match m = FileCommand.Match(command);
+                    if (m.Success) Cue = m.Groups["push"].Success ? "cloudPush" : m.Groups["copy"].Success ?
+                        "copyPages" : m.Groups["move"].Success ? "fileAway" : "ping";
+                }
             }
             else if (name == "TaskUpdate" && Str(input,"status") == "completed")
             {
@@ -232,7 +243,17 @@ namespace FlyingClawd
             {"yoyo",new Ui.Phrase("玩溜溜球","Play yo-yo")}, {"feedBird",new Ui.Phrase("窗沿喂小鸟","Feed a bird")},
             {"stargaze",new Ui.Phrase("望远镜观星","Stargaze")}, {"cocoa",new Ui.Phrase("窗边热可可","Window cocoa")},
             {"royal",new Ui.Phrase("国王挥手","Royal wave")}, {"dj",new Ui.Phrase("打碟","Spin records")},
-            {"bee",new Ui.Phrase("逗小蜜蜂","Meet a bee")}, {"picnic",new Ui.Phrase("野餐篮","Go on a picnic")}
+            {"bee",new Ui.Phrase("逗小蜜蜂","Meet a bee")}, {"picnic",new Ui.Phrase("野餐篮","Go on a picnic")},
+            {"cloudPush",new Ui.Phrase("推送到云端","Push to the cloud")}, {"copyPages",new Ui.Phrase("复制文件","Copy files")},
+            {"ping",new Ui.Phrase("探探信号","Check the signal")}, {"fileAway",new Ui.Phrase("移动文件","Move files")},
+            {"meditate",new Ui.Phrase("深呼吸","Deep breath")}, {"recharge",new Ui.Phrase("给自己充电","Recharge")},
+            {"blush",new Ui.Phrase("害羞冒烟","Blush")}, {"wish",new Ui.Phrase("对流星许愿","Make a wish")},
+            {"kite",new Ui.Phrase("放风筝","Fly a kite")}, {"fireflies",new Ui.Phrase("看萤火虫","Fireflies")},
+            {"dandelion",new Ui.Phrase("吹蒲公英","Dandelion")}, {"skipRope",new Ui.Phrase("跳绳","Skip rope")},
+            {"burger",new Ui.Phrase("叠汉堡","Stack a burger")}, {"violin",new Ui.Phrase("拉小提琴","Play violin")},
+            {"umbrella",new Ui.Phrase("给小苗撑伞","Shelter a seedling")}, {"channels",new Ui.Phrase("电视换台","Switch channels")},
+            {"steamer",new Ui.Phrase("揭蒸笼","Open a steamer")}, {"balloon",new Ui.Phrase("牵爱心气球","Heart balloon")},
+            {"lantern",new Ui.Phrase("放孔明灯","Sky lantern")}, {"tumbleweed",new Ui.Phrase("风滚草路过","Tumbleweed")}
         };
         internal static void RegisterCompanions(Dictionary<string,Ui.Phrase> names)
         {
@@ -285,16 +306,79 @@ namespace FlyingClawd
         {
             if (!CompanionCatalog.CompanionNames.ContainsKey(name)) return true;
             if (LedgeOnly(name) && (perch == IntPtr.Zero || grip > 0)) return false;
-            if (name == "juggle" && perch != IntPtr.Zero) return false;
+            if (GroundOnly(name) && perch != IntPtr.Zero) return false;
             Rectangle area = HomeScreen().WorkingArea;
             double x = HomePx(), y = Home().Y * F;
-            int margin = name == "juggle" ? 22 : 14;
+            int margin = name == "juggle" ? 22 : NeedsRoomOnLeft(name) ? 27 : 14;
             if (x - margin * K < area.Left || x + 28 * K >= area.Right || y - 37 * K < area.Top) return false;
             return !Blocked(name);
         }
         static bool LedgeOnly(string name)
         {
-            return name == "sit" || name == "fishing" || name == "fishbowl" || name == "feedBird" || name == "cocoa";
+            return name == "sit" || name == "fishing" || name == "fishbowl" || name == "feedBird" || name == "cocoa" ||
+                name == "kite" || name == "fireflies" || name == "dandelion";
+        }
+        static string ActionGroup(Anim a)
+        {
+            if (a.OnlyHat!=null) return Ui.T("当前服装专属","Outfit specials");
+            if (LedgeOnly(a.Name)) return Ui.T("窗沿","Window ledge");
+            switch (a.Name)
+            {
+                case "laptop": case "cmd": case "search": case "web": case "logs": case "buildWait":
+                case "duck": case "indent": case "notFound": case "mergePaths": case "cloudPush":
+                case "copyPages": case "fileAway": case "ping":
+                    return Ui.T("代码与工具","Code and tools");
+                case "read": case "write": case "helper": case "hammer": case "scrollDocs": case "checklist":
+                case "idea": case "hourglass": case "reportChart": case "think": case "call": case "question":
+                    return Ui.T("工作与等待","Work and waiting");
+                case "send": case "mail": case "whisper": case "listen": case "phone": case "wave":
+                case "wink": case "thumb": case "love": case "happy": case "giggle": case "blush": case "startle":
+                    return Ui.T("互动与表情","Reactions");
+                case "coffee": case "snack": case "pizza": case "boba": case "jelly": case "noodles":
+                case "popcorn": case "burger":
+                    return Ui.T("吃吃喝喝","Snacks and drinks");
+                case "snooze": case "look": case "yawn": case "meditate": case "sand": case "recharge":
+                case "stretch": case "stargaze": case "wish": case "sneeze": case "dizzy":
+                    return Ui.T("休息与发呆","Rest and relax");
+                default:
+                    return Ui.T("玩耍与运动","Play and exercise");
+            }
+        }
+        static bool GroundOnly(string name) { return name=="juggle" || name=="skipRope" || name=="tumbleweed"; }
+        static bool NeedsRoomOnLeft(string name)
+        {
+            return name=="wish" || name=="tumbleweed" || name=="skipRope" || name=="meditate" ||
+                name=="blush" || name=="fireflies";
+        }
+        void BeginFocus(int minutes)
+        {
+            bool breathe = !quiet && atHome && !down && trip==null && peek==0 && !leaving &&
+                Pending()==null && Want0()==null && !Burying() && CanShowProp("meditate");
+            focusEnd = Now + minutes * 60; breakEnd = 0;
+            if (!breathe) return;
+            walking=false; napUntil=0; Cut(Now); Play("meditate",Now);
+        }
+        double previousPat = -99;
+        string PatReaction(double now)
+        {
+            bool again=now-previousPat<=15;
+            previousPat=now;
+            if(Ready("purr",now,30))return "purr";
+            return again && Ready("blush",now,30) && CanShowProp("blush") ? "blush" : "love";
+        }
+        List<string> IdleTreats(double now,int hour)
+        {
+            var treats = new List<string> { "pizza","noodles","popcorn","piano","yoyo","royal","dj","bee","picnic",
+                "skipRope","burger","violin","umbrella","channels","steamer","balloon","lantern","tumbleweed" };
+            bool dark=hour>=19 || hour<6;
+            if (perch != IntPtr.Zero && now - movedAt >= 20)
+            {
+                treats.AddRange(new[]{"feedBird","cocoa","kite","dandelion"});
+                if (dark) treats.Add("fireflies");
+            }
+            if (dark) { treats.Add("stargaze"); treats.Add("wish"); }
+            treats.RemoveAll(n => !Ready(n,now,300) || !CanShowProp(n));
+            return treats;
         }
         void AddBreaks(List<string> pool, double now, int month)
         {
@@ -308,11 +392,7 @@ namespace FlyingClawd
             if (idle >= 60)
             {
                 // One extra slot in the random pool keeps the older moves in rotation.
-                var treats = new List<string> { "pizza","noodles","popcorn","piano","yoyo","royal","dj","bee","picnic" };
-                if (perch != IntPtr.Zero && now - movedAt >= 20) { treats.Add("feedBird"); treats.Add("cocoa"); }
-                int hour = DateTime.Now.Hour;
-                if (hour>=19 || hour<6) treats.Add("stargaze");
-                treats.RemoveAll(n => !Ready(n,now,300) || !CanShowProp(n));
+                var treats = IdleTreats(now,DateTime.Now.Hour);
                 if (treats.Count > 0) pool.Add(treats[rnd.Next(treats.Count)]);
             }
         }

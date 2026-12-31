@@ -8,13 +8,13 @@
 <meta property="og:title" content="Claude 桌面宠物 · FlyingClawdPet">
 <meta property="og:image" content="https://princesscirno9.github.io/FlyingClawdPet/media/cover.jpg">
 <meta name="theme-color" content="#fffaf0">
-<link rel="icon" href="media/crab.png"><link rel="stylesheet" href="style.css">
-<script defer src="poses.js"></script><script defer src="action-data.js?v=107"></script><script defer src="site.js"></script><script defer src="action-gallery.js?v=107"></script>
+<link rel="icon" href="media/crab.png"><link rel="stylesheet" href="style.css?v=108">
+<script defer src="poses.js"></script><script defer src="action-data.js?v=108"></script><script defer src="site.js"></script><script defer src="action-gallery.js?v=108"></script>
 </head>
 <body>
 <header><div class="bar wrap">
 <a class="brand" href="./"><img width="36" height="24" src="media/crab.png" alt="">FlyingClawdPet</a>
-<nav><a href="#try" data-en="Try it">逗逗它</a><a href="#actions" data-en="40 new moves">40 个新动作</a><a href="#film" data-en="Watch">看短片</a><a href="#guide" data-en="Guide">怎么玩</a><a href="https://github.com/PrincessCirno9/FlyingClawdPet">GitHub ↗</a></nav>
+<nav><a href="#try" data-en="Try it">逗逗它</a><a href="#actions" data-en="60 new moves">60 个新动作</a><a href="#film" data-en="Watch">看短片</a><a href="#guide" data-en="Guide">怎么玩</a><a href="https://github.com/PrincessCirno9/FlyingClawdPet">GitHub ↗</a></nav>
 <button id="lang" type="button" lang="en">English</button>
 </div></header>
 <main>
@@ -25,7 +25,7 @@
 <p data-en="Open a Claude session and a little crab parachutes in. Hover to check context, double-click to pick up where you left off. It has a coffee break while you wait.">新开一个 Claude 会话，桌上就空降一只小螃蟹。鼠标放上去看上下文，双击接着聊。等代码跑完的工夫，它可能已经喝了三杯咖啡。</p>
 <div class="cta"><a class="primary" href="https://github.com/PrincessCirno9/FlyingClawdPet/releases/latest"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M1 4l9-1v8H1zM12 2.8L23 1v10H12zM1 13h9v8l-9-1zM12 13h11v10l-11-1.8z"/></svg><span data-en="Get it for Windows">下载 Windows 版</span></a><a href="#film" class="play"><span aria-hidden="true">▶</span> <b data-en="Watch the film">看它摸鱼</b></a></div>
 <small data-en="Free forever · Open source · Chinese and English">永久免费　·　开源　·　中文 / English</small>
-<a class="newlink" href="#actions" data-en="Try 40 moves, from blanket naps to feeding birds ↓">盖被子、喂小鸟，点播 40 个新动作 ↓</a>
+<a class="newlink" href="#actions" data-en="Try 60 moves, from blanket naps to feeding birds ↓">盖被子、喂小鸟，点播 60 个新动作 ↓</a>
 </div>
 <div class="demo">
 <div class="rail"><span class="dots"><i></i><i></i><i></i></span><span data-en="Try the demo">桌面小剧场</span><button id="pause" type="button" aria-label="暂停动画">Ⅱ</button></div>
@@ -53,11 +53,12 @@
 <div><h3 data-en="Closed your terminal?">终端关了，螃蟹还在。</h3><p data-en="Double-click to try resuming a CLI session used within the past hour, in its original folder. Desktop crabs try to reopen the matching Code session.">最近一小时用过的 CLI 会话，关掉窗口后双击还能尝试在原目录接着聊。Desktop 的小螃蟹会尝试跳回对应的 Code 会话。</p></div>
 </div></div></section>
 <section class="wrap" id="actions">
-<div class="eyebrow" data-en="40 NEW MOVES  /  CLICK TO PLAY">40 个新动作　/　点一个看看</div>
-<h2 data-en="What’s your crab up to?">等 Claude 的时候，它在忙什么？</h2>
+<div class="eyebrow" data-en="60 NEW MOVES  /  CLICK TO PLAY">60 个新动作　/　点一个看看</div>
+<h2><span data-en="What’s your crab ">等 Claude 的时候，</span><span data-en="up to?">它在忙什么？</span></h2>
 <div class="batchTabs" role="group" aria-label="动作集 / Collections">
-  <button type="button" data-batch="1" data-en="01–20 · Blanket naps">01–20　盖被子睡觉</button>
-  <button type="button" data-batch="2" data-en="21–40 · Birds at the window">21–40　窗沿喂小鸟</button>
+  <button type="button" data-batch="1" data-range="01–20" data-en="Blanket naps">盖被子睡觉</button>
+  <button type="button" data-batch="2" data-range="21–40" data-en="Feeding birds">窗沿喂小鸟</button>
+  <button type="button" data-batch="3" data-range="41–60" data-en="Kite flying">窗沿放风筝</button>
 </div>
 <div class="showcase">
   <div class="projector">
@@ -71,7 +72,10 @@
       <button id="speedAction" type="button" aria-label="播放速度 / Speed">1×</button>
       <button id="nextFrame" type="button" data-en="Step">逐帧</button>
     </div>
-    <div class="program"><h3 id="actionTitle"></h3><p id="actionWhen"></p></div>
+    <div class="program">
+      <div class="action-heading"><h3 id="actionTitle"></h3><button type="button" id="finishCompact" hidden></button></div>
+      <p id="actionWhen"></p>
+    </div>
   </div>
   <div id="actionLibrary">
     <div id="actionGrid"></div>
@@ -79,7 +83,7 @@
   </div>
 </div>
 <details id="outfitGuide"><summary data-en="Which moves come with each hat?">哪些动作要戴上特定的帽子？</summary>
-<p data-en="Any outfit works for sitting on a ledge, watching a goldfish, feeding birds and sipping cocoa. For fishing, wear a straw hat on a ledge. Window grabs, alerts, compaction and burrowing always work.">坐在窗沿晃腿、看金鱼、喂小鸟和喝热可可都不挑帽子。想钓鱼，要先戴上草帽，再找个窗沿。抓窗、会话提醒、压缩睡眠和卧沙一直可用。</p>
+<p data-en="Any outfit works for sitting on a ledge, watching a goldfish, feeding birds, sipping cocoa, flying a kite, watching fireflies and blowing dandelion seeds. For fishing, wear a straw hat on a ledge. Window grabs, alerts, compaction and burrowing always work.">坐在窗沿晃腿、看金鱼、喂小鸟、喝热可可、放风筝、看萤火虫和吹蒲公英都不挑帽子。想钓鱼，要先戴上草帽，再找个窗沿。抓窗、会话提醒、压缩睡眠和卧沙一直可用。</p>
 <ul id="hatList"></ul>
 <p data-en="Random outfits follow the hat your crab is actually wearing. Changing hats ends an incompatible move. Seasonal and location rules still apply to automatic play.">随机换装按每只当前实际戴的帽子判断。换掉帽子会结束对应的专属动作，自动播放还要看季节和位置。</p></details>
 <details><summary data-en="When does it sleep?">什么时候会盖被子？</summary>
@@ -101,7 +105,7 @@
 <div><h3 data-en="It might grab your cursor.">它盯上你的鼠标了</h3><p data-en="Click when it's idle and slowly move the pointer away. It may follow, jump up and hang on. Rub back and forth to see hearts.">趁它闲着点一下，再慢慢挪开鼠标。它会盯着看，偶尔追上来抱住指针。来回摸摸它，还会冒出爱心。</p></div>
 <div><h3 data-en="Hold on tight!">抓稳了，别掉下去</h3><p data-en="It can fly up to fish on a window ledge. Move the window and it clings to the edge. Too fast? It can lose its grip and open a parachute.">它会自己飞上窗沿钓鱼。挪动窗口，它就扒住边沿来回晃。拖太快，可能只剩一只手挂着，最后掉下来开伞。</p></div>
 <div><h3 data-en="A well-earned break">老板没在看吧？</h3><p data-en="While Claude works, your crab might sneak a snack or check its phone. After 55 idle minutes it starts to burrow. At 60 minutes it fades into the sand or flies away if it's still above ground.">Claude 还在工作，小螃蟹已经开始偷吃饼干、刷手机。会话闲置约 55 分钟，它会找机会卧沙。满 60 分钟，卧沙的淡出，没卧沙的就飞走。</p></div>
-<div><h3 data-en="Pick a hat, or leave it to luck.">今天戴哪一顶？</h3><p data-en="82 moves and 14 hats. In winter try the blue beanie for skating or the Santa hat for snowmen. The party hat brings out sparklers at New Year.">82 个动作，14 顶帽子。冬天戴蓝色毛线帽滑冰、戴圣诞帽堆雪人。跨年时试试派对帽和仙女棒。</p></div>
+<div><h3 data-en="Pick a hat, or leave it to luck.">今天戴哪一顶？</h3><p data-en="102 moves and 14 hats. In winter try the blue beanie for skating or the Santa hat for snowmen. The party hat brings out sparklers at New Year.">102 个动作，14 顶帽子。冬天戴蓝色毛线帽滑冰、戴圣诞帽堆雪人。跨年时试试派对帽和仙女棒。</p></div>
 </div>
 <img class="wide" src="media/wardrobe.gif" width="900" height="316" alt="14 hats for your pixel crab">
 </div></section>

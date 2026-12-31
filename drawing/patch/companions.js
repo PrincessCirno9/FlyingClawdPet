@@ -17,7 +17,7 @@ module.exports = (A, { blank, rect, B, D, K }) => {
     for(let i=0;i<count;i++){
       const steps=i>=2&&i<count-3?subdivisions:1;
       const duration=i<2||i>=count-2?65:ms;
-      if(loop && i===loop[0])loops[name]=[frames.length,-1];
+      if(loop && i===loop.first)loops[name]=[frames.length,-1];
       for(let j=0;j<steps;j++){
         const q=blank(), time=i-2+j/steps;
         function box(c,x,y,w=1,h=1){
@@ -35,11 +35,11 @@ module.exports = (A, { blank, rect, B, D, K }) => {
           for(let k=0;k<=steps;k++)box(c,round(x+(a-x)*k/steps),round(y+(b-y)*k/steps));
         }
         function hand(x,y){ box('B',x,y,4,4) }
-        function crab({x=0,y=0,shut=false,bob=0,left=4,right=4}={}){
-          const t=21+bob;
+        function crab({x=0,y=0,shut=false,bob=0,left=4,right=4,hop=0}={}){
+          const t=21+bob-hop;
           q.head=[54,t];
           box('B',19,t,16,12-bob);
-          for(const foot of [19,23,29,33])box('B',foot,33,2,4);
+          for(const foot of [19,23,29,33])box('B',foot,33-hop,2,4);
           if(left!=null)hand(15,t+left);
           if(right!=null)hand(35,t+right);
           for(const eye of [21,31])box('K',eye+x,t+(shut?3:2+y),2,shut?1:2);
@@ -51,11 +51,19 @@ module.exports = (A, { blank, rect, B, D, K }) => {
         else draw(drawFrame,i-2,count-4,Math.min(time,count-5-time),time);
         const stampKey=q.map(r=>r.map(p=>p||'.').join('')).join('/')+'|'+q.head;
         const delta=round(duration*(j+1)/steps)-round(duration*j/steps);
-        if(stampKey===previous && !(j===0&&loop&&(i===loop[0]||i===loop[1]+1))) frames[frames.length-1].ms+=delta;
+        const boundary=j===0 && loop && (i===loop.first || i===loop.last+1);
+        if(stampKey===previous && !boundary) frames[frames.length-1].ms+=delta;
         else frames.push({g:q,ms:delta});
         previous=stampKey;
       }
-      if(loop&&i===loop[1])loops[name][1]=frames.length-1;
+      if(loop && i===loop.last){
+        loops[name][1]=frames.length-1;
+        if(loop.reverseExit){
+          // A quick completion can turn around at any pose in the entrance.
+          frames.push(...frames.slice(0,loops[name][0]).reverse());
+          break;
+        }
+      }
     }
   }
   // Work. Information on props is decorative, never copied from a transcript.
@@ -138,21 +146,39 @@ module.exports = (A, { blank, rect, B, D, K }) => {
     stamp(39,y,['....YY.....','....YY.....','...YYY.....','...YYY.....','UUYYYYYYYYY','UUYYYYYYYYT','UUYYYYYYYYY','UUYYYYYYYYT','UUYYYYYYYY.','UUYYYYYYYT.','..TTTTTTT..']);
     if(i>=3&&i<9){star(49,12-round((u-3)*0.9));star(39,13-round(wave(u,6)))}
   });
-  // Enter and leave once. Only the breathing section loops while the request is pending.
-  add('blanket',29,110,({box,crab,stamp,hand},i,n,e,u)=>{
-    const sleep=e>=3, height=round(Math.min(9,3+e*2)), bob=sleep?(i%10<5?2:3):1;
-    crab({shut:sleep,bob,left:null,right:null});
-    const y=37-height;
-    box('J',14,y+1,26,height-1);box('U',15,y,24,height-1);
+  // The helper supplies two standing frames at each end. The loop is inclusive
+  // in the player, but the drawing phase is half-open, including all subframes.
+  const tuck=4, breath=30;
+  add('blanket',4+2*tuck+breath,100,({box,crab,stamp,hand},i,n,e,u)=>{
+    const asleep=i>=tuck;
+    const cover=asleep?1:u/tuck;
+    const lift=.5-.5*Math.cos(Math.PI*cover);
+    const y=34-round(6*lift);
+    crab({shut:true,bob:1+round(lift),left:null,right:null});
+    box('J',14,y+1,26,36-y);box('U',15,y,24,36-y);
     box('I',15,y,24,2);box('V',16,y+2,22);
-    for(let x=17;x<38;x+=6)if(height>=7)box('I',x,y+4,2,2);
-    hand(14,y-2);hand(36,y-2);
-    if(sleep&&i<n-5){
-      const d=round((u-3)%9);
-      stamp(41+Math.floor(d/3),17-d,['GGGG','..G.','.G..','GGGG']);
-      if(d>3)stamp(47,7-d+4,['GGG','.G.','GGG']);
+    if(y<=30)for(let x=17;x<38;x+=6)box('I',x,y+4,2,2);
+    const reach=round(6*Math.min(1,2*u));
+    const palms=Math.min(y-2,26+reach);
+    hand(14,palms);hand(36,palms);
+    if(!asleep)return;
+
+    // A shallow wave rolls out from the centre. The hem, face and hat stay put.
+    const phase=(u-tuck)/breath;
+    const radius=round(8*(.5-.5*Math.cos(2*Math.PI*phase)));
+    if(radius){
+      box('I',27-radius,y-1,2*radius,2);
+      box('V',27-radius,y+1,2*radius);
+      box('U',27-radius,y+2,2*radius);
     }
-  },null,[5,23]);
+    // Two complete drifts per breath. Start and finish at a speck, away from the hat.
+    const age=(phase*2)%1, x=40+round(6*age), zy=20-round(17*age);
+    const life=Math.min(age,1-age);
+    if(life<.03)return;
+    if(life<.1)box('S',x+1,zy+1);
+    else if(life<.23)stamp(x,zy,['GGG','.G.','GGG']);
+    else stamp(x,zy,['GGGG','..G.','.G..','GGGG']);
+  },null,{first:2+tuck,last:2+tuck+breath-1,reverseExit:true});
   // Short breaks.
   add('boba',22,118,({box,crab,hand,line},i,n,e,u)=>{
     const sip=round(Math.min(4,e)), x=39-sip,y=26-Math.min(3,sip);
@@ -257,5 +283,6 @@ module.exports = (A, { blank, rect, B, D, K }) => {
     if(d>0)stamp(41,11-Math.floor((u*1.4)%6),['GGGG','..G.','.G..','GGGG']);
   },'grad');
   require('./pastimes.js')(add,wave,round);
+  require('./diversions.js')(add,wave,round);
   return {names,loops};
 };

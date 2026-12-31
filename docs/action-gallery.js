@@ -4,7 +4,7 @@
  const $ = id => document.getElementById(id);
  const picture = new Image();
  const title = $('actionTitle'), hint = $('actionWhen'), grid = $('actionGrid');
- const slider = $('actionTime'), button = $('playAction'), step = $('nextFrame');
+ const slider = $('actionTime'), button = $('playAction'), step = $('nextFrame'), finish = $('finishCompact');
  const speed = $('speedAction'), bubble = $('actionBubble'), main = $('actionCanvas');
  const list = companionFrames.map((a,i) => {
    let total=0;
@@ -13,11 +13,11 @@
  });
  const hats = [
    ['蓝色毛线帽','滑冰','Blue beanie','Ice skating'],['草帽','钓鱼、野餐篮','Straw hat','Fishing, picnic'],
-   ['牛仔帽','弹吉他','Cowboy hat','Guitar'],['小花','种花、逗小蜜蜂','Daisy','Planting, bees'],
+   ['牛仔帽','弹吉他、风滚草','Cowboy hat','Guitar, tumbleweed'],['小花','种花、逗小蜜蜂','Daisy','Planting, bees'],
    ['圣诞帽','堆雪人、摇雪景球','Santa hat','Snowman, snow globe'],
    ['派对帽','仙女棒、拉礼花筒','Party hat','Sparkler, party popper'],
-   ['棒球帽','拍球、打碟','Baseball cap','Basketball, DJ'],['蝴蝶结','跳舞','Bow','Dancing'],
-   ['光环','吹泡泡','Halo','Blow bubbles'],['厨师帽','翻松饼','Chef hat','Pancakes'],
+   ['棒球帽','拍球、打碟','Baseball cap','Basketball, DJ'],['蝴蝶结','跳舞、爱心气球','Bow','Dancing, balloon'],
+   ['光环','吹泡泡、放孔明灯','Halo','Bubbles, sky lantern'],['厨师帽','翻松饼、揭蒸笼','Chef hat','Pancakes, steamer'],
    ['猫耳','呼噜','Cat ears','Purring'],['礼帽','飞牌','Top hat','Card trick'],
    ['学士帽','读书打盹','Graduation cap','Doze over a book'],['皇冠','国王挥手','Crown','Royal wave']
  ];
@@ -37,21 +37,24 @@
    return {btn,c,word};
  });
  const tabs=[...document.querySelectorAll('[data-batch]')];
- const selected=[9,33];
+ const selected=[9,33,48];
  function showBatch(index,writeUrl){
    grid.replaceChildren(...items.slice(index*20,index*20+20).map(item=>item.btn));
    tabs.forEach((tab,k)=>tab.setAttribute('aria-pressed',String(index===k)));
    choose(selected[index],false);
    if(writeUrl){
      const url=new URL(location.href);
-     if(index===1)url.searchParams.set('batch','2');else url.searchParams.delete('batch');
+     if(index)url.searchParams.set('batch',String(index+1));else url.searchParams.delete('batch');
      url.hash='actions';
      history.replaceState(null,'',url);
    }
  }
  tabs.forEach((tab,index)=>tab.onclick=()=>showBatch(index,true));
  function labelControls() {
+   const a=list[current], asleep=a.key==='blanket'&&shown<=a.loop[1];
    button.textContent = running?tr('暂停','Pause'):tr('播放','Play');
+   finish.hidden=a.key!=='blanket';
+   if(!finish.hidden)finish.textContent=asleep?tr('模拟压缩完成','Finish compacting'):tr('重新演示','Replay');
    slider.setAttribute('aria-valuetext',tr('第 ','Frame ')+(Number(slider.value)+1)+' / '+list[current].ms.length);
  }
  function draw(force) {
@@ -89,7 +92,17 @@
  function seek(k){
    running=false;prev=0;elapsed=k?list[current].ends[k-1]:0;draw(true);
  }
- button.onclick=()=>{running=!running;prev=0;labelControls()};
+ button.onclick=()=>{
+   if(!running&&elapsed>=list[current].total){choose(current,true);return}
+   running=!running;prev=0;labelControls();
+ };
+ finish.onclick=()=>{
+   const a=list[current], [first,last]=a.loop;
+   if(shown>last){choose(current,true);return}
+   // As in the desktop player, a short wait can reverse a partial tuck.
+   const exit=shown<first?a.ms.length-1-shown:last+1;
+   elapsed=a.ends[exit-1]; prev=0; running=true; draw(true);
+ };
  step.onclick=()=>seek((Number(slider.value)+1)%list[current].ms.length);
  slider.oninput=()=>seek(Number(slider.value));
  speed.onclick=()=>{slow=slow===1 ? .5 : slow===.5 ? .25 : 1; speed.textContent=slow+'×'};
@@ -98,7 +111,13 @@
    if(!inView)return;
    if(running&&!document.hidden&&picture.naturalWidth){
       const a=list[current];
-      elapsed=(elapsed+(prev?Math.min(now-prev,100)*slow:0))%(a.total+(a.key==='blanket'?1500:550));
+      const next=elapsed+(prev?Math.min(now-prev,100)*slow:0);
+      if(a.key==='blanket'){
+         const start=a.ends[a.loop[0]-1], end=a.ends[a.loop[1]];
+         if(elapsed<end && next>=end)elapsed=start+(next-end)%(end-start);
+         else if(next>=a.total){elapsed=a.total;running=false;labelControls()}
+         else elapsed=next;
+      }else elapsed=next%(a.total+550);
       draw(false);
    }
    prev=now; requestAnimationFrame(render);
@@ -110,11 +129,13 @@
  }).observe($('actions'));
  picture.onload=()=>{
     items.forEach(({c},i)=>{
-      const a=list[i], k=a.ends.findIndex(v=>v>a.total*(i===17 ? .46 : .53));
+      const a=list[i], sample=({popper:.46,skipRope:.77,burger:.83,tumbleweed:.22})[a.key] || .53;
+      const k=a.ends.findIndex(v=>v>a.total*sample);
       paint(c,a.start+Math.max(0,k));
     });
     draw(true);
  };
- showBatch(new URLSearchParams(location.search).get('batch')==='2'?1:0,false);
- picture.src='media/companions.png?v=107';
+ const batch=new URLSearchParams(location.search).get('batch');
+ showBatch(Math.max(0,tabs.findIndex(tab=>tab.dataset.batch===batch)),false);
+ picture.src='media/companions.png?v=108';
 })();

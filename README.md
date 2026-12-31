@@ -16,6 +16,24 @@
 
 <sub>在 Releases 的 Assets 里下载以 `-Setup.exe` 结尾的文件。安装包没有 Windows Authenticode 签名，可用同页的 `SHA256SUMS.txt` 核对。</sub>
 
+### v1.0.8　小螃蟹睡安稳了，还学会了放风筝
+
+**[看第三批 20 个动作](https://princesscirno9.github.io/FlyingClawdPet/?batch=3#actions)**　·　[试试压缩睡眠和起床](https://princesscirno9.github.io/FlyingClawdPet/#actions)　·　[回看第二批](https://princesscirno9.github.io/FlyingClawdPet/?batch=2#actions)
+
+这次修好了盖被子时偶尔睁眼、被子抽动的问题。压缩还在等，它就闭着眼安稳呼吸。刚把被子拉到一半，压缩就结束了？它会顺手把被子放下。点开网页里的「盖被子睡觉」，再点「模拟压缩完成」就能叫醒它。
+
+![第三批 20 个动作，包含窗沿放风筝、萤火虫、跳绳、爱心气球和风滚草](docs/media/diversions.gif)
+
+这批有 **16 个通用动作和 4 个服装彩蛋**。右键打开「做个动作」，按分类找想看的动作。只有适合当前服装和位置的项目才会出现。
+
+| 场景 | 新动作 |
+| --- | --- |
+| Claude 跑命令 | 看到推送、复制、连通性检查和移动文件命令时，它会举起对应的小道具。桌宠只看本机事件，不替你运行命令。 |
+| 工作和互动 | 开番茄钟先深呼吸，长任务间隙给自己充电。等它摸头的反应结束，在 15 秒内再摸一次，有机会看到它害羞冒烟。 |
+| 待在窗沿 | 放风筝、吹蒲公英。晚上 7 点到次日早上 6 点还会有萤火虫飞来。 |
+| 自己玩 | 对流星许愿、跳绳、叠汉堡、拉小提琴、给小苗撑伞、电视换台。 |
+| 看帽子猜动作 | 厨师帽揭蒸笼，蝴蝶结牵爱心气球，光环放孔明灯，牛仔帽遇到风滚草。 |
+
 ### v1.0.7　它在窗沿交了个新朋友
 
 你等 Claude 写代码，它等小鸟来吃东西。小鸟飞近时，它会慢慢放低手里的食物。你一拖窗口，它还是得先抓住窗沿。
@@ -118,11 +136,11 @@ Claude 还在写代码，它可能先把笔记本合上，拿块饼干、刷一�
 
 </details>
 
-### 82 个动作，14 顶帽子
+### 102 个动作，14 顶帽子
 
 ![14 种帽子搭配，包含毛线帽、皇冠、猫耳、草帽和蝴蝶结](docs/media/wardrobe.gif)
 
-右键选 **服装**，给它固定一顶、随机换一顶，或者干脆不戴。**做个动作** 可以点播当前场景适合的动作。63 个动作不挑帽子，19 个有服装条件。随机换装看每只实际戴的那一顶。
+右键选 **服装**，给它固定一顶、随机换一顶，或者干脆不戴。**做个动作** 可以点播当前场景适合的动作。79 个动作不挑帽子，23 个有服装条件。随机换装看每只实际戴的那一顶。
 
 **坐在窗沿晃腿、看金鱼、喂小鸟和喝热可可都不挑帽子。** 想钓鱼就换上草帽。冬天戴蓝色毛线帽才会滑冰，戴圣诞帽能堆雪人。12 月 31 日到 1 月 2 日，戴派对帽还会玩仙女棒。其余老动作彩蛋有牛仔帽弹吉他、小花种花、棒球帽拍球、蝴蝶结跳舞、光环吹泡泡。
 
@@ -218,7 +236,7 @@ Claude 还在写代码，它可能先把笔记本合上，拿块饼干、刷一�
 
 会话提醒机制参考了 [ClawdPet](https://github.com/JasperYubo/ClawdPet)。本项目是非官方个人作品，与 Anthropic 无隶属关系。
 
-新动作的设计参考了风花叶的 [Clawd 400](https://github.com/khiqwq/clawd-400)。原作美术采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，详见[原项目声明](https://github.com/khiqwq/clawd-400/blob/main/NOTICE.md)。两批共 40 个动作按本项目的方眼、配色和服装重新绘制，调整了节奏和衔接。
+新动作的设计参考了风花叶的 [Clawd 400](https://github.com/khiqwq/clawd-400)。原作美术采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，详见[原项目声明](https://github.com/khiqwq/clawd-400/blob/main/NOTICE.md)。三批共 60 个动作按本项目的方眼、配色和服装重新绘制，调整了节奏和衔接。
 
 原创代码 © 2026 PrincessCirno9，采用 [GNU GPL 第 3 版](LICENSE)（`GPL-3.0-only`）。Clawd 形象及官方动画归 Anthropic 所有，美术素材不在代码许可范围内。历史版本以对应标签中的许可证为准。
 
@@ -237,6 +255,24 @@ When you code, it gets out a laptop. When Claude needs a decision, it raises a c
 <img src=".github/qq-group.png" width="28" height="28" align="absmiddle" alt="Crab community icon">　**QQ group** `1139689914`　·　[Watch on Bilibili](https://www.bilibili.com/video/BV1FK21zfEJC/) · [Vertical short](https://princesscirno9.github.io/FlyingClawdPet/?lang=en&film=vertical#film)
 
 <sub>In release assets, choose the file ending in `-Setup.exe`. The installer has no Windows Authenticode signature. Verify it against `SHA256SUMS.txt` on the same page.</sub>
+
+### v1.0.8 · A smoother nap and a kite on the window ledge
+
+**[Try the third set of 20 moves](https://princesscirno9.github.io/FlyingClawdPet/?lang=en&batch=3#actions)** · [Try the blanket nap](https://princesscirno9.github.io/FlyingClawdPet/?lang=en#actions) · [Replay the second set](https://princesscirno9.github.io/FlyingClawdPet/?lang=en&batch=2#actions)
+
+Your crab now keeps its eyes closed and breathes evenly while compaction is pending. If the request finishes halfway through pulling the blanket up, it simply puts it back down. In the interactive gallery, select the blanket nap and press **Finish compacting** to wake it up.
+
+![Twenty more moves, from kite flying and fireflies to skipping rope, a heart balloon and tumbleweed](docs/media/diversions-en.gif)
+
+**16 moves work with any outfit. Four need a particular hat.** Right-click **Actions** to browse by category. The menu shows moves that fit the current outfit and location.
+
+| When | What to look for |
+| --- | --- |
+| Terminal commands | Push, copy, connectivity check and file move cues. The pet observes local events and never runs these commands. |
+| Focus and interaction | A deep breath before a focus session, a playful recharge during a long task or a blush after a second head rub within 15 seconds. |
+| On a window ledge | Fly a kite, blow dandelion seeds or watch fireflies between 7 pm and 6 am. |
+| Off duty | Make a wish, skip rope, stack a burger, play the violin, shelter a seedling or change TV channels. |
+| Hat surprises | A steamer with the chef hat, a heart balloon with the bow, a sky lantern with the halo and tumbleweed with the cowboy hat. |
 
 ### v1.0.7 · A new friend on the window ledge
 
@@ -338,11 +374,11 @@ Clicking an idle crab can put it in watch mode. There's a 35% chance it starts c
 
 </details>
 
-### 82 actions, 14 hats
+### 102 actions, 14 hats
 
 ![Fourteen hats, from a blue beanie to cat ears](docs/media/wardrobe.gif)
 
-Right-click **Hats** to pick one, shuffle or go bareheaded. The **Actions** menu offers moves that suit the current spot. 63 moves work with any outfit and 19 require a matching hat. In shuffle mode each crab uses the hat it is actually wearing.
+Right-click **Hats** to pick one, shuffle or go bareheaded. The **Actions** menu offers moves that suit the current spot. 79 moves work with any outfit and 23 require a matching hat. In shuffle mode each crab uses the hat it is actually wearing.
 
 **Swinging legs, watching goldfish, feeding birds and sipping cocoa on a ledge are open to all.** Wear a straw hat to fish. In winter, the blue beanie unlocks skating and the Santa hat unlocks snowmen. Wear the party hat for sparklers from December 31 through January 2. Other pairings include the cowboy hat for guitar, daisy for planting, baseball cap for bouncing a ball, bow for dancing and halo for bubbles.
 
@@ -430,6 +466,6 @@ To turn them off, uncheck **Occasional support requests** under **About FlyingCl
 
 [ClawdPet](https://github.com/JasperYubo/ClawdPet) inspired the session notifications. This is an unofficial fan project with no affiliation with Anthropic.
 
-The new action concepts draw on [Clawd 400 by 风花叶](https://github.com/khiqwq/clawd-400). The original artwork is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [upstream notice](https://github.com/khiqwq/clawd-400/blob/main/NOTICE.md). All 40 moves were redrawn for FlyingClawdPet's square eyes, palette and hats, with new timing and transitions.
+The new action concepts draw on [Clawd 400 by 风花叶](https://github.com/khiqwq/clawd-400). The original artwork is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [upstream notice](https://github.com/khiqwq/clawd-400/blob/main/NOTICE.md). All 60 moves were redrawn for FlyingClawdPet's square eyes, palette and hats, with new timing and transitions.
 
 Original code © 2026 PrincessCirno9, licensed under the [GNU GPL version 3](LICENSE) (`GPL-3.0-only`). Anthropic owns the Clawd character and the official animations. The code license excludes artwork. For earlier releases, see the license at the corresponding tag.

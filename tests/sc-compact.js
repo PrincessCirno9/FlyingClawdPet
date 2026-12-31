@@ -18,6 +18,7 @@ module.exports = async t => {
     const state=fs.readFileSync(path.join(t.dir,'dump.txt'),'utf8').trim().split('\n').pop();
     assert.match(state,match);
     if(except)assert.doesNotMatch(state,except);
+    return state;
   };
   await t.go(async()=>{
     await t.wait(6800);
@@ -25,6 +26,16 @@ module.exports = async t => {
     await check('90 percent is not an event',/ctx=180000/,/anim=blanket/);
     conn('precompact','manual');await t.wait(2300);
     await check('waiting on manual compact',/anim=blanket.*正在压缩/);
+    const {a,b}=require('../drawing/patch/audit.js').A.blanket;
+    let previous=-1,wraps=0;
+    for(let j=0;j<20&&wraps<2;j++){
+      const state=await check('manual sleep '+j,/anim=blanket.*正在压缩/);
+      const index=Number(state.match(/anim=blanket\[(\d+)\]/)[1]);
+      assert(index>=a&&index<=b,'sleep left the loop before the request completed');
+      if(index<previous)wraps++;
+      previous=index;
+    }
+    assert.equal(wraps,2,'the running pet must complete two full loop transitions');
     marker('manual',180000,42000);
     conn('postcompact','manual');await t.wait(1100);
     await check('real measurements after wake',/ctx=42000.*138,000/,/anim=blanket/);
